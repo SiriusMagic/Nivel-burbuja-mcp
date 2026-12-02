@@ -34,6 +34,10 @@ import com.zirakusa.nivel.R
 import com.zirakusa.nivel.ui.theme.Accent
 import com.zirakusa.nivel.ui.theme.LevelColors
 import com.zirakusa.nivel.ui.theme.ThemeMode
+import com.zirakusa.familia.ui.AccentChoices
+import com.zirakusa.familia.ui.LookPage
+import com.zirakusa.familia.ui.ThemeChoices
+import com.zirakusa.nivel.IconCard
 
 /** A rounded card of settings. */
 @Composable fun Group(content: @Composable ColumnScope.() -> Unit) =
@@ -60,24 +64,17 @@ import com.zirakusa.nivel.ui.theme.ThemeMode
         Switch(on, onChange, colors = SwitchDefaults.colors(checkedTrackColor = LevelColors.Accent, checkedThumbColor = LevelColors.OnAccent))
     }
 
-/** «Temas»: Sistema, Claro, Oscuro or Negro, and the accent colour. */
-@Composable fun ThemeCard(mode: ThemeMode, accent: Accent, onMode: (ThemeMode) -> Unit, onAccent: (Accent) -> Unit) = Group {
-    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.themes), fontSize = 17.sp)
-        Segmented(listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark, R.string.theme_black).map { stringResource(it) },
-            mode.ordinal, Modifier.fillMaxWidth()) { onMode(ThemeMode.entries[it]) }
-        Text(stringResource(R.string.accent), fontSize = 15.sp, color = LevelColors.Muted)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Accent.entries.forEach { a ->
-                val name = stringResource(accentNames.getValue(a))
-                Box(Modifier.size(40.dp).clip(CircleShape).background(a.color)
-                    .border(3.dp, if (a == accent) LevelColors.Text else Color.Transparent, CircleShape)
-                    .clickable(onClickLabel = name) { onAccent(a) }.semantics { contentDescription = name },
-                    contentAlignment = Alignment.Center) { if (a == accent) Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = a.ink) }
-            }
-        }
-    }
-}
+/**
+ * Ajustes › Temas y personalización: the family's page (module `familia`, copied from Stone) with this app's themes,
+ * accents (plus Stone's «Mío») and icon. «Restablecer personalización» brings back the app's own (DARK, LIMA).
+ */
+@Composable fun ColumnScope.AppLook(mode: ThemeMode, accent: Accent, onMode: (ThemeMode) -> Unit, onAccent: (Accent) -> Unit) = LookPage(
+    theme = { ThemeChoices(listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark, R.string.theme_black).map { stringResource(it) }, mode.ordinal) { onMode(ThemeMode.entries[it]) } },
+    accent = { AccentChoices(Accent.entries.map { it.color }, Accent.entries.map { stringResource(accentNames.getValue(it)) }, accent.ordinal) {
+        onAccent(Accent.entries[it])
+    } },
+    icon = { IconCard(LevelColors.Card, LevelColors.Text, LevelColors.Muted, LevelColors.Accent) },
+    onReset = { onMode(ThemeMode.DARK); onAccent(Accent.LIMA) })
 
 private val accentNames = mapOf(
     Accent.LIMA to R.string.accent_lime, Accent.AMARILLO to R.string.accent_yellow, Accent.NARANJA to R.string.accent_orange,

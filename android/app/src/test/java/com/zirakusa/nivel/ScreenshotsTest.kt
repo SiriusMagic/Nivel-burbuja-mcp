@@ -111,7 +111,12 @@ class ScreenshotsTest {
         state.tab = Tab.SETTINGS
         compose.onNodeWithText("Restablecer calibración").assertExists()
         shot("settings")
-        compose.onNodeWithText("Lo controla Arka", substring = true).performScrollTo().assertExists()
+        // The family's settings from Stone (module familia).
+        listOf("Pantalla inmersiva", "Idioma", "Modo MCP", "Opiniones y sugerencias", "Sobre Nivel").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
+        compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
+        compose.onNodeWithText("Restablecer personalización").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
+        compose.onNodeWithText("Sobre Nivel").performScrollTo().assertExists()
     }
 
     @Test fun lightAndBlackThemes() {
@@ -120,10 +125,12 @@ class ScreenshotsTest {
         lean(-4.0, 2.5)
         shot("level-light")
         state.tab = Tab.SETTINGS
+        compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
         compose.onNodeWithText("Negro").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Lima").performScrollTo().performClick()
         assertEquals(ThemeMode.BLACK, state.themeMode); assertEquals(Accent.LIMA, state.accent)
         shot("settings-black")
+        compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
         state.tab = Tab.LEVEL
         shot("level-black")
     }

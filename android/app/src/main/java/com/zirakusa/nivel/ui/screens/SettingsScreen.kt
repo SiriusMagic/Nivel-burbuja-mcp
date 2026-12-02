@@ -1,6 +1,5 @@
 package com.zirakusa.nivel.ui.screens
 
-import com.zirakusa.nivel.IconCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,20 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.zirakusa.nivel.BuildConfig
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.SlopeUnit
 import com.zirakusa.nivel.mcp.McpMode
@@ -32,10 +27,23 @@ import com.zirakusa.nivel.ui.AppActions
 import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.Page
 import com.zirakusa.nivel.ui.theme.LevelColors
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.zirakusa.familia.ui.FamiliaPage
+import com.zirakusa.familia.ui.FamiliaPageScreen
+import com.zirakusa.familia.ui.FamiliaSettingsRows
+import com.zirakusa.familia.ui.FamiliaMcp
 
-/** «Ajustes»: calibration, screen, unit, sound, Temas, saved measurements, Modo MCP, privacy and version. */
+/**
+ * «Ajustes»: calibration, screen, unit, sound and saved measurements, then the family's settings from Stone (module
+ * `familia`): Temas y personalización, Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and
+ * Sobre Nivel.
+ */
 @Composable fun SettingsScreen(state: LevelState, actions: AppActions) {
-    var privacy by remember { mutableStateOf(false) }
+    var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    page?.let { shown ->
+        FamiliaPageScreen(shown, { page = it }) { AppLook(state.themeMode, state.accent, state::changeTheme, state::changeAccent) }
+        return
+    }
     Column(Modifier.fillMaxSize().background(LevelColors.Background).statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.settings), Modifier.padding(start = 4.dp, top = 8.dp), fontSize = 28.sp)
@@ -55,25 +63,13 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                     Modifier.fillMaxWidth()) { state.changeUnit(SlopeUnit.entries[it]) }
             }
         }
-        IconCard(LevelColors.Card, LevelColors.Text, LevelColors.Muted, LevelColors.Accent)
-        ThemeCard(state.themeMode, state.accent, state::changeTheme, state::changeAccent)
-        Group {
-            Item(stringResource(R.string.measurements), state.measurements.size.toString()) { state.page = Page.MEASUREMENTS }
-            HorizontalDivider(color = LevelColors.Chip)
-            val status = when {
-                !McpMode.remote -> stringResource(R.string.mcp_status_off)
-                McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
-                McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
-                else -> stringResource(R.string.mcp_offline)
-            }
-            Item(stringResource(R.string.mcp_title), "$status · ${stringResource(R.string.mcp_settings_hint)}", onClick = actions.openArka)
+        Group { Item(stringResource(R.string.measurements), state.measurements.size.toString()) { state.page = Page.MEASUREMENTS } }
+        val status = when {
+            !McpMode.remote -> stringResource(R.string.mcp_status_off)
+            McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
+            McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
+            else -> stringResource(R.string.mcp_offline)
         }
-        Group {
-            Item(stringResource(R.string.privacy), null) { privacy = true }
-            HorizontalDivider(color = LevelColors.Chip)
-            Item(stringResource(R.string.about), stringResource(R.string.version, BuildConfig.VERSION_NAME), null)
-        }
+        FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, status, actions.openArka))
     }
-    if (privacy) AlertDialog({ privacy = false }, confirmButton = { TextButton({ privacy = false }) { Text(stringResource(R.string.done)) } },
-        title = { Text(stringResource(R.string.privacy)) }, text = { Text(stringResource(R.string.privacy_text)) })
 }
