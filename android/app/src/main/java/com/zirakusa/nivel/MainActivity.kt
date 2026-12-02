@@ -25,9 +25,14 @@ import com.zirakusa.nivel.ui.Page
 import com.zirakusa.nivel.ui.Tab
 import com.zirakusa.nivel.ui.theme.LevelColors
 import com.zirakusa.nivel.ui.theme.LevelTheme
+import android.content.Context
+import com.zirakusa.familia.Languages
 
 /** Creates the state, feeds it the sensor while on screen, and does what the screens ask (torch, camera, beep, copy). */
 class MainActivity : ComponentActivity() {
+    /** Ajustes › Idioma (family module, as in Stone). */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     private lateinit var state: LevelState
     private lateinit var sensor: TiltSensor
     private lateinit var torch: Torch
