@@ -1,3 +1,13 @@
+# Nivel 0.6.0: conexión IPC con Gateway Hub
+
+- **Sin Modo MCP, relay ni tokens:** las herramientas de Nivel solo llegan a **Arka (Gateway Hub)** por IPC nativo de
+  Android firmado (`FAMILIA.md` §3): solo el paquete oficial de Arka con la misma firma, cada petición firmada con
+  HMAC-SHA256 por sesión y sin puertos ni enlace público.
+- **Ajustes › «Conexión IPC con Gateway Hub»:** un interruptor (apagado de fábrica), «Ir al Hub» y las últimas llamadas
+  (cuándo, qué herramienta, resultado; nunca argumentos ni respuestas). Si Arka deja de llegar a Nivel, enciéndelo.
+- Se borran del teléfono el token y la clave del relay que guardaba la versión anterior.
+- **Sin permiso de internet:** Nivel ya no lo necesita.
+
 # Nivel 0.5.0
 
 - **Historial de accesos del Modo MCP:** cada petición que llega por el enlace público, o desde otra app del

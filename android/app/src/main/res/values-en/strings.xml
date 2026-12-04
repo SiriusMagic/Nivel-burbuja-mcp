@@ -59,9 +59,6 @@
     <string name="accent_pink">Pink</string>
     <string name="accent_blue">Blue</string>
     <string name="accent_green">Green</string>
-    <string name="mcp_online">Connected to the internet</string>
-    <string name="mcp_connecting">Connecting…</string>
-    <string name="mcp_offline">Offline</string>
     <string name="hub_link_permission">Link with Gateway Hub</string>
     <string name="mcp_status_off">Off</string>
     <string name="privacy_text">Level has no ads or analytics. Your settings and measurements are kept only on this phone, out of cloud backups. The camera is only used to draw the horizon and saves no images. Only if you turn on MCP mode can the AI you connect with a token read the tilt, the calibration and your measurements through the relay.</string>
