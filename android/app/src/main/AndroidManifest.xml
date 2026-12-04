@@ -1,6 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Modo MCP through the relay, only when the user turns it on (off by default). -->
-    <uses-permission android:name="android.permission.INTERNET" />
     <!-- «Cámara»: the preview under the horizon lines (asked when that screen opens); the flashlight needs no permission. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

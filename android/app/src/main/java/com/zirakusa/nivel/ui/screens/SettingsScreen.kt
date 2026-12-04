@@ -1,6 +1,7 @@
 package com.zirakusa.nivel.ui.screens
 
 import androidx.compose.foundation.background
+import com.zirakusa.familia.hub.HubIpc
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,8 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.SlopeUnit
-import com.zirakusa.nivel.mcp.McpMode
-import com.zirakusa.nivel.mcp.RelayLink
 import com.zirakusa.nivel.ui.AppActions
 import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.Page
@@ -64,12 +63,7 @@ import com.zirakusa.familia.ui.FamiliaMcp
             }
         }
         Group { Item(stringResource(R.string.measurements), state.measurements.size.toString()) { state.page = Page.MEASUREMENTS } }
-        val status = when {
-            !McpMode.remote -> stringResource(R.string.mcp_status_off)
-            McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
-            McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
-            else -> stringResource(R.string.mcp_offline)
-        }
-        FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, status, actions.openArka))
+        val status = stringResource(if (HubIpc.enabled) com.zirakusa.familia.R.string.familia_hub_status_on else R.string.mcp_status_off)
+        FamiliaSettingsRows({ page = it }, FamiliaMcp(HubIpc.enabled, status, ipc = true) { page = FamiliaPage.HUB })
     }
 }

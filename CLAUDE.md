@@ -8,7 +8,7 @@
 - Matemáticas puras (ángulos desde la gravedad, calibración, unidades de pendiente, formato español, plomada,
   inclinómetro, regla mm↔px) en `data/`, sin Android y con pruebas. Las pantallas solo pintan y avisan.
 - Privacidad: ajustes y mediciones viven solo en el teléfono (fuera de copias). La cámara solo dibuja el horizonte y no
-  guarda imágenes. Nada sale salvo por el Modo MCP que el usuario active; internet es solo para eso.
+  guarda imágenes. Nada sale salvo a Arka por IPC firmado (`familia` › hub, `FAMILIA.md` §3) con el interruptor que la persona enciende; sin permiso de internet.
 - Las herramientas MCP solo leen. Cada herramienta nueva lleva su prueba en `McpTest`: lista de herramientas, llamada
   correcta, argumentos malos y «no encontrado».
 - Prohibido: `eval`, motores de scripts, SQL concatenado.

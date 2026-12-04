@@ -59,9 +59,6 @@
     <string name="accent_pink">Rosa</string>
     <string name="accent_blue">Azul</string>
     <string name="accent_green">Verde</string>
-    <string name="mcp_online">Conectado a internet</string>
-    <string name="mcp_connecting">Conectando…</string>
-    <string name="mcp_offline">Sin conexión</string>
     <string name="hub_link_permission">Vincular con Gateway Hub</string>
     <string name="mcp_status_off">Apagado</string>
     <string name="privacy_text">Nivel no tiene anuncios ni estadísticas. Tus ajustes y mediciones se guardan solo en este teléfono, fuera de las copias en la nube. La cámara solo se usa para dibujar el horizonte y no guarda imágenes. Solo si activas el Modo MCP, la IA que conectes con un token puede leer la inclinación, la calibración y tus mediciones a través del relay.</string>

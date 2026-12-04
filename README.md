@@ -15,12 +15,12 @@ MCP.
 - **Cámara:** horizonte sobre la imagen de la cámara con el ángulo («-9°»). Pide el permiso con explicación.
 - **Guardar medición** y **Mediciones guardadas** (en el teléfono), con eliminar.
 - **Ajustes:** Restablecer calibración, Mantener la pantalla encendida, Unidad de pendiente (°, %, mm/m), Sonido de
-  nivelación, Temas (Sistema, Claro, Oscuro, Negro y color de acento) y **Modo MCP**.
-- **Modo MCP:** `level_reading`, `level_calibration` y `level_measurements` (solo lectura). Mismo relay y Gateway Hub
+  nivelación, Temas (Sistema, Claro, Oscuro, Negro y color de acento) y **Conexión IPC con Gateway Hub**.
+- **Herramientas para Arka (IPC firmado):** `level_reading`, `level_calibration` y `level_measurements` (solo lectura). Mismo canal IPC con Gateway Hub
   (módulo `level_`) que las demás apps.
-- Sin anuncios ni estadísticas; internet solo para el Modo MCP (apagado de fábrica).
+- Sin anuncios ni estadísticas; sin permiso de internet.
 
-APK: [`android/Nivel-0.1.0.apk`](android/Nivel-0.1.0.apk) (`com.zirakusa.nivel`, firmado como Stone y Gateway Hub).
+APK: [`android/Nivel-0.6.0.apk`](android/Nivel-0.6.0.apk) (`com.zirakusa.nivel`, firmado como Stone y Gateway Hub).
 
 ## Compilar y probar
 
