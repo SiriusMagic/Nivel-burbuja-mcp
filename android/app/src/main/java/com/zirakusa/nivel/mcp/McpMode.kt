@@ -10,7 +10,6 @@ import com.zirakusa.nivel.data.MeasurementStore
 import com.zirakusa.nivel.data.Reading
 import com.zirakusa.nivel.data.Settings
 import com.zirakusa.nivel.data.SharedValues
-import com.zirakusa.nivel.data.Tilt
 
 /**
  * The Modo MCP, run by Arka (same developer, through [HubLinkProvider]): «connect» turns the public link on (the relay,
