@@ -63,8 +63,8 @@ class AppActions(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (state.tab) {
                 Tab.LEVEL -> LevelScreen(state, actions)
-                Tab.PLUMB -> PlumbScreen(state, actions)
-                Tab.INCLINE -> InclineScreen(state, actions)
+                Tab.PLUMB -> PlumbScreen(state, actions, preview)
+                Tab.INCLINE -> InclineScreen(state, actions, preview)
                 Tab.RULER -> RulerScreen(state)
                 Tab.SETTINGS, Tab.CAMERA -> SettingsScreen(state, actions)
             }

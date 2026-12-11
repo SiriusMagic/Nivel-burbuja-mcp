@@ -1,3 +1,9 @@
+# Nivel 0.7.0: plomada e inclinómetro sobre la cámara
+
+- **Plomada e inclinómetro con la cámara de fondo:** la imagen de la cámara queda detrás de la plomada y del ángulo,
+  con un velo oscuro para leer los números. Si no has permitido la cámara, aparece **Ver con la cámara** y pide permiso.
+  Las imágenes no se guardan ni salen del teléfono.
+
 # Nivel 0.6.0: conexión IPC con Gateway Hub
 
 - **Sin Modo MCP, relay ni tokens:** las herramientas de Nivel solo llegan a **Arka (Gateway Hub)** por IPC nativo de

@@ -40,10 +40,18 @@ import com.zirakusa.nivel.ui.AppActions
 import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.theme.LevelColors
 
-/** «Inclinómetro»: the surface's angle (pitch) in a circle at the top, a target in the centre and the roll at the bottom. */
-@Composable fun InclineScreen(state: LevelState, actions: AppActions) {
+/** «Inclinómetro»: the surface's angle (pitch) in a circle at the top, a target in the centre and the roll at the bottom.
+ *  Behind it: the camera's picture when the person allowed it ([CameraBackdrop]). */
+@Composable fun InclineScreen(state: LevelState, actions: AppActions, preview: @Composable (Modifier) -> Unit = {}) {
+    Box(Modifier.fillMaxSize()) {
+        CameraBackdrop(state, actions, preview)
+        InclineContent(state, actions)
+    }
+}
+
+@Composable private fun InclineContent(state: LevelState, actions: AppActions) {
     val incline = state.incline
-    Column(Modifier.fillMaxSize().topo().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         TopRow(stringResource(R.string.incline_title)) { MeasureButtons(state, actions) }
         Column(Modifier.padding(top = 8.dp).size(190.dp).clip(CircleShape).background(LevelColors.Card),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

@@ -1,6 +1,7 @@
 package com.zirakusa.nivel.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,11 +33,19 @@ import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.theme.LevelColors
 import kotlin.math.abs
 
-/** «Plomada»: a weight hanging from a pin near the top, always towards true down; the deviation big at the top. */
-@Composable fun PlumbScreen(state: LevelState, actions: AppActions) {
+/** «Plomada»: a weight hanging from a pin near the top, always towards true down; the deviation big at the top.
+ *  Behind it: the camera's picture when the person allowed it ([CameraBackdrop]). */
+@Composable fun PlumbScreen(state: LevelState, actions: AppActions, preview: @Composable (Modifier) -> Unit = {}) {
+    Box(Modifier.fillMaxSize()) {
+        CameraBackdrop(state, actions, preview)
+        PlumbContent(state, actions)
+    }
+}
+
+@Composable private fun PlumbContent(state: LevelState, actions: AppActions) {
     val angle = state.plumb
     val straight = state.gravity != null && abs(angle) <= Tilt.TOLERANCE
-    Column(Modifier.fillMaxSize().topo().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TopRow(stringResource(R.string.plumb_title)) { MeasureButtons(state, actions) }
         Text(Format.angle(angle), Modifier.align(Alignment.CenterHorizontally), fontSize = 56.sp, fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold, color = if (straight) LevelColors.Accent else LevelColors.Text)

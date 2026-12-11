@@ -36,6 +36,7 @@
     <string name="camera_title">Camera level</string>
     <string name="camera_permission">To draw the horizon over what you see, Level needs the camera. Images are not saved and never leave the phone.</string>
     <string name="camera_allow">Allow camera</string>
+    <string name="camera_see_here">See with the camera</string>
     <string name="camera_not_now">Not now</string>
     <string name="camera_settings">If you refused it, allow it in the phone\'s Settings › Apps › Level.</string>
     <string name="reset_calibration">Reset calibration</string>

@@ -36,6 +36,7 @@
     <string name="camera_title">Nivel con cámara</string>
     <string name="camera_permission">Para dibujar el horizonte sobre lo que ves, Nivel necesita usar la cámara. Las imágenes no se guardan ni salen del teléfono.</string>
     <string name="camera_allow">Permitir cámara</string>
+    <string name="camera_see_here">Ver con la cámara</string>
     <string name="camera_not_now">Ahora no</string>
     <string name="camera_settings">Si lo rechazaste, permítelo en Ajustes del teléfono › Apps › Nivel.</string>
     <string name="reset_calibration">Restablecer calibración</string>
