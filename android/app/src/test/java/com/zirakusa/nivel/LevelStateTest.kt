@@ -37,6 +37,17 @@ class LevelStateTest {
         assertEquals(Tilt.ZERO, Settings(values).calibration)
     }
 
+    @Test fun turningTheScreenMovesTheBubbleAtOnce() {
+        // A real filter (not the tests' 1.0): the phone is still, leaning 3° in its own axes, and the display turns to landscape.
+        val smoothed = LevelState(MapValues(), now = { 5_000 }, smoothing = 0.15)
+        val phone = gravityFor(3.0, 0.0)
+        repeat(200) { smoothed.onGravity(phone[0], phone[1], phone[2], rotation = 0, at = 5_000) }
+        assertEquals(3.0, smoothed.raw.x, 0.01)
+        smoothed.onGravity(phone[0], phone[1], phone[2], rotation = 1, at = 5_000)   // the very first sample after turning
+        assertEquals(0.0, smoothed.raw.x, 0.01)                                    // no sweep through the old reading
+        assertEquals(3.0, smoothed.raw.y, 0.01)
+    }
+
     @Test fun beepsOnceWhenItBecomesLevel() {
         feed(3.0, 0.0); feed(0.2, 0.1)
         assertEquals(0, beeps)                                        // sound off by default

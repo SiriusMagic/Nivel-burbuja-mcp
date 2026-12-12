@@ -69,8 +69,11 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
 
     /** One sensor sample in the phone's axes; [rotation] is the display's (0–3). */
     fun onGravity(gx: Double, gy: Double, gz: Double, rotation: Int = 0, at: Long = now()) {
-        val (sx, sy) = Angles.toScreen(gx, gy, rotation)
-        val g = filter.filter(doubleArrayOf(sx, sy, gz))
+        // Smoothed in the phone's own axes and turned into the screen's afterwards: when the display turns, the bubble
+        // moves at once instead of sweeping across the screen while a filter over the old axes catches up.
+        val smooth = filter.filter(doubleArrayOf(gx, gy, gz))
+        val (sx, sy) = Angles.toScreen(smooth[0], smooth[1], rotation)
+        val g = doubleArrayOf(sx, sy, smooth[2])
         gravity = g
         plumb = pendulum.step(Plumb.deviation(g[0], g[1]), if (lastAt == 0L) 0.0 else (at - lastAt) / 1000.0)
         lastAt = at
