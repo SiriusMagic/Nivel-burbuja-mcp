@@ -85,6 +85,17 @@ class ScreenshotsTest {
         shot("ruler-inches")
     }
 
+    /** En horizontal cada pestaña cabe sin solaparse (antes se reutilizaba la vertical aplastada). */
+    @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
+    @Test fun landscapeTabs() {
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
+        lean(2.8, 1.5); shot("land-level")
+        compose.onNodeWithText("Plomada").performClick(); upright(-0.9); shot("land-plumb")
+        compose.onNodeWithText("Ángulo").performClick(); feed(-0.15, -9.45, 2.64); shot("land-incline")
+        compose.onNodeWithText("Regla").performClick(); shot("land-ruler")
+        state.tab = Tab.CAMERA; shot("land-camera")
+    }
+
     @Test fun cameraMeasurementsSettingsAndMcp() {
         compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
         state.tab = Tab.CAMERA
