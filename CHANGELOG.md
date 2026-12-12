@@ -1,3 +1,15 @@
+# Nivel 0.7.1: arreglos en horizontal
+
+- **Teléfono en horizontal:** las pestañas pasan a una columna a la izquierda y cada pantalla pone sus partes una al lado
+  de la otra, sin taparse:
+  - **Nivel:** el tubo vertical y el nivel redondo (ya no se cortan) a la izquierda; botones, tubo horizontal, X/Y y
+    «Calibrar» a la derecha.
+  - **Plomada:** el ángulo a la izquierda (con «Ver con la cámara» debajo) y la plomada a la derecha con toda la altura.
+  - **Inclinómetro:** inclinación a la izquierda, la diana en el centro y el giro y la referencia a la derecha.
+  - La muesca de la cámara y la barra de navegación ya no tapan nada.
+- **En vertical:** la pesa de la plomada ya no toca el botón «Ver con la cámara».
+- Sin herramienta MCP nueva: es solo dibujo.
+
 # Nivel 0.7.0: plomada e inclinómetro sobre la cámara
 
 - **Plomada e inclinómetro con la cámara de fondo:** la imagen de la cámara queda detrás de la plomada y del ángulo,

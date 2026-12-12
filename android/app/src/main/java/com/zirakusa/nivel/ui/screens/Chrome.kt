@@ -1,5 +1,7 @@
 package com.zirakusa.nivel.ui.screens
 
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +33,9 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+/** True when the phone is sideways: the measuring screens then put their parts side by side. */
+@Composable fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
 /** Round button with one icon (flashlight, save, settings, back…). [on] paints it with the accent. */
 @Composable fun RoundButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, on: Boolean = false, onClick: () -> Unit) =
     Box(modifier.size(48.dp).clip(CircleShape).background(if (on) LevelColors.Accent else LevelColors.Card).clickable(onClickLabel = label, onClick = onClick),
@@ -51,7 +56,7 @@ import kotlin.math.sin
             Text(label, Modifier.weight(1f).clip(CircleShape).background(if (i == selected) LevelColors.Accent else LevelColors.Chip)
                 .clickable { onSelect(i) }.padding(horizontal = 10.dp, vertical = 9.dp),
                 color = if (i == selected) LevelColors.OnAccent else LevelColors.Text, fontSize = 14.sp, textAlign = TextAlign.Center,
-                maxLines = 1, fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal)
+                maxLines = 2, fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal)
         }
     }
 

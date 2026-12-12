@@ -2,7 +2,14 @@ package com.zirakusa.nivel.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +46,7 @@ import com.zirakusa.nivel.ui.screens.MeasurementsScreen
 import com.zirakusa.nivel.ui.screens.PlumbScreen
 import com.zirakusa.nivel.ui.screens.RulerScreen
 import com.zirakusa.nivel.ui.screens.SettingsScreen
+import com.zirakusa.nivel.ui.screens.isLandscape
 import com.zirakusa.nivel.ui.theme.LevelColors
 
 /** What the screens ask of the phone (the activity gives the real ones; tests leave the defaults). */
@@ -59,16 +67,22 @@ class AppActions(
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)
-    Column(Modifier.fillMaxSize().background(LevelColors.Background)) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (state.tab) {
-                Tab.LEVEL -> LevelScreen(state, actions)
-                Tab.PLUMB -> PlumbScreen(state, actions, preview)
-                Tab.INCLINE -> InclineScreen(state, actions, preview)
-                Tab.RULER -> RulerScreen(state)
-                Tab.SETTINGS, Tab.CAMERA -> SettingsScreen(state, actions)
-            }
+    val tab: @Composable () -> Unit = {
+        when (state.tab) {
+            Tab.LEVEL -> LevelScreen(state, actions)
+            Tab.PLUMB -> PlumbScreen(state, actions, preview)
+            Tab.INCLINE -> InclineScreen(state, actions, preview)
+            Tab.RULER -> RulerScreen(state)
+            Tab.SETTINGS, Tab.CAMERA -> SettingsScreen(state, actions)
         }
+    }
+    // Sideways the tabs go to a column at the start, so the screens keep their height; the notch and the navigation bar
+    // (which then sit on the sides) never cover anything.
+    if (isLandscape()) Row(Modifier.fillMaxSize().background(LevelColors.Background)) {
+        SideBar(state.tab) { state.tab = it }
+        Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))) { tab() }
+    } else Column(Modifier.fillMaxSize().background(LevelColors.Background)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) { tab() }
         BottomBar(state.tab) { state.tab = it }
     }
 }
@@ -87,8 +101,16 @@ private val tabs = listOf(
         tabs.forEach { (tab, icon, label) -> TabButton(icon, stringResource(label), tab == selected, Modifier.weight(1f)) { onSelect(tab) } }
     }
 
+@Composable private fun SideBar(selected: Tab, onSelect: (Tab) -> Unit) =
+    Column(Modifier.fillMaxHeight().background(LevelColors.Card)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)).width(84.dp),
+        verticalArrangement = Arrangement.Center) {
+        tabs.forEach { (tab, icon, label) -> TabButton(icon, stringResource(label), tab == selected, Modifier.fillMaxWidth().weight(1f)) { onSelect(tab) } }
+    }
+
 @Composable private fun TabButton(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) =
-    Column(modifier.clickable(onClick = onClick).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.clickable(onClick = onClick).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
         Box(Modifier.width(52.dp).height(30.dp).clip(CircleShape).background(if (on) LevelColors.Accent else LevelColors.Card),
             contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), tint = if (on) LevelColors.OnAccent else LevelColors.Muted) }
         Text(label, Modifier.padding(top = 3.dp), fontSize = 11.sp, maxLines = 1, color = if (on) LevelColors.Text else LevelColors.Muted,

@@ -4,7 +4,7 @@ Nivel de burbuja para Android, con fondo azul marino de curvas de nivel y acento
 Luma, Calculadora, Notas y Filem: tu IA (Claude, ChatGPT…) puede **leer la inclinación del teléfono y tus mediciones** por
 MCP.
 
-## Estado (0.7.0)
+## Estado (0.7.1)
 
 - **Nivel:** tubo horizontal (X), tubo vertical (Y) y ojo de buey con anillos y cruz; burbujas brillantes que se mueven
   con la gravedad suavizada y se ponen en color de acento dentro de ±0,5°. Lecturas «X: 02,8°» y «Y: 01,5°», botón
@@ -20,7 +20,7 @@ MCP.
   (módulo `level_`) que las demás apps.
 - Sin anuncios ni estadísticas; sin permiso de internet.
 
-APK: [`android/Nivel-0.7.0.apk`](android/Nivel-0.7.0.apk) (`com.zirakusa.nivel`, firmado como Stone y Gateway Hub).
+APK: [`android/Nivel-0.7.1.apk`](android/Nivel-0.7.1.apk) (`com.zirakusa.nivel`, firmado como Stone y Gateway Hub).
 
 ## Compilar y probar
 

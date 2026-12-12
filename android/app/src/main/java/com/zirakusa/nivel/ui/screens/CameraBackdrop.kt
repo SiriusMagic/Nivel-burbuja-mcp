@@ -23,13 +23,14 @@ import com.zirakusa.nivel.ui.theme.LevelColors
  * What lies behind the plumb line and the angle: the camera's picture (with a dark veil so the numbers read) once the
  * person allowed the camera; until then the usual hills and a button that asks for it. Images are never saved.
  */
-@Composable fun CameraBackdrop(state: LevelState, actions: AppActions, preview: @Composable (Modifier) -> Unit) {
+@Composable fun CameraBackdrop(state: LevelState, actions: AppActions, preview: @Composable (Modifier) -> Unit,
+    button: Alignment = Alignment.BottomCenter) {
     if (state.cameraAllowed) {
         preview(Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
     } else {
         Box(Modifier.fillMaxSize().topo()) {
-            Button(actions.askCamera, Modifier.align(Alignment.BottomCenter).systemBarsPadding().padding(bottom = 12.dp),
+            Button(actions.askCamera, Modifier.align(button).systemBarsPadding().padding(12.dp),
                 colors = ButtonDefaults.buttonColors(LevelColors.Accent, LevelColors.OnAccent)) {
                 Text(stringResource(R.string.camera_see_here))
             }
