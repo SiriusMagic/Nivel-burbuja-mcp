@@ -12,18 +12,30 @@ import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import kotlin.math.abs
 import kotlin.math.max
+
+/**
+ * Whether the camera could not be opened (no back camera, another app holds it, it failed or was taken away), so
+ * «Cámara» shows what happened with «Volver» and «Reintentar» instead of a black picture. The screen resets it.
+ */
+object CameraStatus {
+    var failed by mutableStateOf(false)
+}
 
 /**
  * «Cámara»: the back camera's live picture with the platform's Camera2 and a TextureView (no extra library). Nothing
@@ -44,6 +56,10 @@ private class BackCamera(private val context: Context) : TextureView.SurfaceText
     private var session: CameraCaptureSession? = null
     private var view: TextureView? = null
     private var closed = false
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Tells «Cámara» the picture will not come (ignored once the screen closed the camera). */
+    private fun fail() { if (!closed) main.post { if (!closed) CameraStatus.failed = true } }
 
     fun attach(texture: TextureView) {
         view = texture
@@ -55,7 +71,7 @@ private class BackCamera(private val context: Context) : TextureView.SurfaceText
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
         val id = manager?.cameraIdList?.firstOrNull {
             manager.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
-        } ?: return
+        } ?: return fail()
         val sizes = manager.getCameraCharacteristics(id).get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
             ?.getOutputSizes(SurfaceTexture::class.java).orEmpty()
         val size = sizes.filter { it.width <= 1920 && it.height <= 1080 }.minByOrNull { abs(it.width * 9 - it.height * 16) * 10_000 - it.width }
@@ -69,10 +85,10 @@ private class BackCamera(private val context: Context) : TextureView.SurfaceText
                     device = camera
                     start(camera, Surface(texture))
                 }
-                override fun onDisconnected(camera: CameraDevice) { camera.close(); device = null }
-                override fun onError(camera: CameraDevice, error: Int) { camera.close(); device = null }
+                override fun onDisconnected(camera: CameraDevice) { camera.close(); device = null; fail() }
+                override fun onError(camera: CameraDevice, error: Int) { camera.close(); device = null; fail() }
             }, handler)
-        } catch (_: CameraAccessException) { } catch (_: SecurityException) { }
+        } catch (_: CameraAccessException) { fail() } catch (_: SecurityException) { fail() }
     }
 
     @Suppress("DEPRECATION") // createCaptureSession(List) is the simple way that works from API 26 up.
@@ -83,9 +99,9 @@ private class BackCamera(private val context: Context) : TextureView.SurfaceText
                 session = s
                 try { s.setRepeatingRequest(request, null, handler) } catch (_: CameraAccessException) { } catch (_: IllegalStateException) { }
             }
-            override fun onConfigureFailed(s: CameraCaptureSession) = Unit
+            override fun onConfigureFailed(s: CameraCaptureSession) = fail()
         }, handler)
-    } catch (_: CameraAccessException) { } catch (_: IllegalStateException) { }
+    } catch (_: CameraAccessException) { fail() } catch (_: IllegalStateException) { fail() }
 
     /** Fills the view without stretching (centre crop): the camera's frames arrive turned to portrait. */
     private fun fit(width: Int, height: Int, size: Size) {
