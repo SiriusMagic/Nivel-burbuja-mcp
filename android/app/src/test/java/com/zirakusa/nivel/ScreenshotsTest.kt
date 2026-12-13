@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -90,10 +93,24 @@ class ScreenshotsTest {
     @Test fun landscapeTabs() {
         compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
         lean(2.8, 1.5); shot("land-level")
+        // X e Y van una debajo de la otra en el panel de la derecha: caben enteras aunque la unidad sea larga.
+        state.changeUnit(SlopeUnit.MM_PER_M); lean(2.8, 1.5)
+        compose.onAllNodesWithText("mm/m", substring = true).assertCountEquals(2)
+        shot("land-level-mm")
+        state.changeUnit(SlopeUnit.DEGREES)
         compose.onNodeWithText("Plomada").performClick(); upright(-0.9); shot("land-plumb")
         compose.onNodeWithText("Ángulo").performClick(); feed(-0.15, -9.45, 2.64); shot("land-incline")
         compose.onNodeWithText("Regla").performClick(); shot("land-ruler")
         state.tab = Tab.CAMERA; shot("land-camera")
+    }
+
+    /** Un teléfono pequeño en horizontal: el nivel redondo se ajusta a la altura y «Calibrar» sigue a la vista. */
+    @Config(qualifiers = "es-w640dp-h360dp-land-xhdpi")
+    @Test fun landscapeSmallPhone() {
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
+        lean(2.8, 1.5)
+        compose.onNodeWithText("Calibrar").assertIsDisplayed()
+        shot("land-level-small")
     }
 
     @Test fun cameraMeasurementsSettingsAndMcp() {
