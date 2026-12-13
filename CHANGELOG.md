@@ -1,3 +1,8 @@
+# Nivel 0.7.2
+
+- **La burbuja ya no cruza la pantalla al girar el teléfono:** la posición se calcula con el teléfono en su sitio y se gira después.
+- Sin herramienta MCP nueva: es solo dibujo.
+
 # Nivel 0.7.1: arreglos en horizontal
 
 - **Teléfono en horizontal:** las pestañas pasan a una columna a la izquierda y cada pantalla pone sus partes una al lado
