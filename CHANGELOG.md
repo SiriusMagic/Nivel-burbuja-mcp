@@ -1,3 +1,7 @@
+## Sin publicar
+
+- **Cámara que no abre:** si otra app la usa, no hay cámara trasera o falla, la pestaña Cámara lo dice con «Volver» y «Reintentar» en vez de quedarse en negro.
+
 # Nivel 0.7.2
 
 - **La burbuja ya no cruza la pantalla al girar el teléfono:** la posición se calcula con el teléfono en su sitio y se gira después.

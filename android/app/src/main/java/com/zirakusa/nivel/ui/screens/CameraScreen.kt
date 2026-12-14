@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.NoPhotography
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -19,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,12 +33,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.nivel.CameraStatus
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.ui.AppActions
 import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.Tab
 import com.zirakusa.nivel.ui.theme.LevelColors
+import com.zirakusa.familia.ui.FamiliaErrorState
 import kotlin.math.abs
 
 /**
@@ -45,8 +49,14 @@ import kotlin.math.abs
  */
 @Composable fun CameraScreen(state: LevelState, actions: AppActions, preview: @Composable (Modifier) -> Unit) {
     val close = { state.tab = Tab.LEVEL }
+    // A failure seen elsewhere (the backdrop of Plomada) does not count here: each visit starts clean.
+    DisposableEffect(Unit) { CameraStatus.failed = false; onDispose { CameraStatus.failed = false } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        if (!state.cameraAllowed) Permission(actions, close) else {
+        if (!state.cameraAllowed) Permission(actions, close)
+        else if (CameraStatus.failed) Box(Modifier.fillMaxSize().topo().systemBarsPadding()) {
+            FamiliaErrorState(close, title = stringResource(R.string.camera_failed_title), message = stringResource(R.string.camera_failed),
+                icon = Icons.Outlined.NoPhotography, onRetry = { CameraStatus.failed = false })
+        } else {
             preview(Modifier.fillMaxSize())
             val roll = state.roll
             val straight = abs(roll) < 0.5

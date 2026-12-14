@@ -71,4 +71,6 @@
     <string name="icon_cartoon">Cartoon</string>
     <string name="icon_hint">Changes the home-screen icon. Some launchers take a few seconds to show it.</string>
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
+    <string name="camera_failed_title">Could not open the camera</string>
+    <string name="camera_failed">Another app may be using it, or the phone has no back camera. Close that app and tap Try again.</string>
 </resources>

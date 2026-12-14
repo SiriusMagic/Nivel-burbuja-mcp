@@ -104,6 +104,24 @@ class ScreenshotsTest {
         state.tab = Tab.CAMERA; shot("land-camera")
     }
 
+    /** «Cámara» that cannot open: what happened, with «Volver» and «Reintentar», instead of a black picture. */
+    @Test fun cameraThatFails() {
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
+        state.cameraAllowed = true; state.tab = Tab.CAMERA
+        compose.waitForIdle()
+        CameraStatus.failed = true
+        compose.onNodeWithText("No se pudo abrir la cámara").assertExists()
+        shot("camera-failed")
+        compose.onNodeWithText("Reintentar").performClick()
+        compose.waitForIdle()
+        assertEquals(false, CameraStatus.failed)
+        CameraStatus.failed = true
+        compose.onNodeWithText("Volver").performClick()
+        compose.waitForIdle()
+        assertEquals(Tab.LEVEL, state.tab)
+        assertEquals(false, CameraStatus.failed)
+    }
+
     /** Un teléfono pequeño en horizontal: el nivel redondo se ajusta a la altura y «Calibrar» sigue a la vista. */
     @Config(qualifiers = "es-w640dp-h360dp-land-xhdpi")
     @Test fun landscapeSmallPhone() {
