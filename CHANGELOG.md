@@ -1,4 +1,4 @@
-## Sin publicar
+# Nivel 0.7.3
 
 - **Cámara que no abre:** si otra app la usa, no hay cámara trasera o falla, la pestaña Cámara lo dice con «Volver» y «Reintentar» en vez de quedarse en negro.
 
