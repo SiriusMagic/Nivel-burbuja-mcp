@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zirakusa.nivel.data.Angles
+import com.zirakusa.nivel.data.Distance
 import com.zirakusa.nivel.data.KeyValues
 import com.zirakusa.nivel.data.LowPass
 import com.zirakusa.nivel.data.Measurement
@@ -58,6 +59,13 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     var torch by mutableStateOf(false)
     var cameraAllowed by mutableStateOf(false)
 
+    /** Cámara › Metro (instead of the horizon). */
+    var metro by mutableStateOf(false)
+    /** Metro: how high the phone is held, in metres. */
+    var phoneHeight by mutableDoubleStateOf(settings.phoneHeight); private set
+    /** Metro: the distance fixed with «Fijar base»; then the cross measures heights. */
+    var base by mutableStateOf<Double?>(null); private set
+
     private var wasLevel = false
 
     val raw: Tilt get() = gravity?.let { Angles.tilt(it[0], it[1], it[2]) } ?: Tilt.ZERO
@@ -66,6 +74,20 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     val level get() = gravity != null && tilt.isLevel()
     val roll: Double get() = gravity?.let { Angles.roll(it[0], it[1]) } ?: 0.0
     val incline: Tilt get() = gravity?.let { Plumb.incline(it[0], it[1], it[2], front) } ?: Tilt.ZERO
+
+    /** How far below the horizon the back camera looks ([Distance.pitch]). */
+    val pitch: Double? get() = gravity?.let { Distance.pitch(it[0], it[1], it[2]) }
+    /** Metro: the distance to the floor under the cross; null when it points at or above the horizon. */
+    val distance: Double? get() = pitch?.let { Distance.toBase(phoneHeight, it) }
+    val uncertainty: Double? get() = pitch?.let { Distance.uncertainty(phoneHeight, it) }
+    /** Metro, after «Fijar base»: the height of what the cross points at. */
+    val objectHeight: Double? get() = base?.let { b -> pitch?.let { Distance.heightAt(phoneHeight, b, it) } }
+
+    /** «Fijar base»: the distance now is the object's; false when there is none (cross above the horizon). */
+    fun fixBase(): Boolean { base = distance ?: return false; return true }
+    fun clearBase() { base = null }
+    /** − / + next to «Altura del teléfono», in metres. */
+    fun changePhoneHeight(metres: Double) { phoneHeight = Distance.clampHeight(metres); settings.phoneHeight = phoneHeight }
 
     /** One sensor sample in the phone's axes; [rotation] is the display's (0–3). */
     fun onGravity(gx: Double, gy: Double, gz: Double, rotation: Int = 0, at: Long = now()) {
@@ -77,7 +99,7 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
         gravity = g
         plumb = pendulum.step(Plumb.deviation(g[0], g[1]), if (lastAt == 0L) 0.0 else (at - lastAt) / 1000.0)
         lastAt = at
-        LiveReading.latest = Reading(raw, at)
+        LiveReading.latest = Reading(raw, at, Distance.pitch(g[0], g[1], g[2]))
         val isLevel = level
         if (isLevel && !wasLevel && sound) onLevel()
         wasLevel = isLevel
@@ -97,6 +119,10 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     /** «Guardar medición» on the screen that is open. */
     fun save(): Measurement? {
         if (gravity == null) return null
+        if (tab == Tab.CAMERA && metro) {
+            val far = base ?: distance ?: return null
+            return store.add(Mode.DISTANCE, Tilt(far, if (base != null) objectHeight ?: 0.0 else 0.0), now()).also { measurements = store.list() }
+        }
         val (mode, value) = when (tab) {
             Tab.PLUMB -> Mode.PLUMB to Tilt(plumb, 0.0)
             Tab.INCLINE -> Mode.INCLINE to incline.let { Tilt(it.y, it.x) }

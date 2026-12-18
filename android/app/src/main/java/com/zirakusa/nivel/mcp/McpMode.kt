@@ -50,5 +50,6 @@ class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
     override fun reading() = LiveReading.latest
     override fun calibration() = settings.calibration
     override fun unit() = settings.unit
+    override fun phoneHeight() = settings.phoneHeight
     override fun measurements() = store.list()
 }

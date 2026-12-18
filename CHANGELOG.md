@@ -1,3 +1,14 @@
+# Nivel 0.8.0: metro sin láser
+
+- **Cámara › Metro:** mide distancias y alturas sin láser. Indicas a qué altura sostienes el teléfono (1,40 m de
+  fábrica, con − y +), apuntas la mira al pie del objeto, donde toca el suelo, y Nivel calcula la distancia con la
+  inclinación de la cámara (distancia = altura ÷ tan(ángulo)). Muestra el margen de error («± 2 cm» cerca, más lejos
+  crece). Con «Fijar base» y apuntando a lo alto del objeto, da su altura. Se guarda en Mediciones («↔ 3,24 m ↕ 1,85 m»).
+- Funciona en cualquier teléfono, sin internet ni permisos nuevos (la misma cámara de la pestaña). La precisión depende
+  de la altura indicada y del sensor: es buena hasta unos 5–8 m.
+- **Arka:** herramienta nueva `level_distance` (solo lectura: la distancia a la que apunta la mira, con su ±) y
+  `level_measurements` devuelve `distance_m` y `height_m` en las mediciones del metro. Frase: «a qué distancia está».
+
 # Nivel 0.7.3
 
 - **Cámara que no abre:** si otra app la usa, no hay cámara trasera o falla, la pestaña Cámara lo dice con «Volver» y «Reintentar» en vez de quedarse en negro.

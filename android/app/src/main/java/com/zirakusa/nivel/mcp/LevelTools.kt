@@ -1,7 +1,9 @@
 package com.zirakusa.nivel.mcp
 
+import com.zirakusa.nivel.data.Distance
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.data.Measurement
+import com.zirakusa.nivel.data.Mode
 import com.zirakusa.nivel.data.Reading
 import com.zirakusa.nivel.data.SlopeUnit
 import com.zirakusa.nivel.data.Tilt
@@ -16,6 +18,8 @@ interface LevelData {
     fun calibration(): Tilt
     fun unit(): SlopeUnit
     fun measurements(): List<Measurement>
+    /** Cámara › Metro: how high the phone is held, in metres. */
+    fun phoneHeight(): Double = Distance.DEFAULT_HEIGHT
     fun now(): Long = System.currentTimeMillis()
 }
 
@@ -42,8 +46,14 @@ object LevelTools {
             schema("unit" to JSONObject().put("type", "string").put("enum", JSONArray(SlopeUnit.entries.map { it.key }))
                 .put("description", "Slope unit; default the one chosen in Nivel › Ajustes."))),
         Tool("level_calibration", "The zero the user set with «Calibrar»: offsets in degrees (0 and calibrated=false when never set).", false, schema()),
-        Tool("level_measurements", "Measurements the user saved (newest first): mode level/plumb/incline, x and y in degrees, date.", false,
+        Tool("level_measurements", "Measurements the user saved (newest first): mode level/plumb/incline with x and y in degrees, " +
+            "or distance (Cámara › Metro) with distance_m and height_m (0 = not measured); date.", false,
             schema("limit" to JSONObject().put("type", "integer").put("description", "How many, 1–100 (default 20)."))),
+        Tool("level_distance", "Laser-free tape measure (Nivel › Cámara › Metro): the distance along the floor to the point under " +
+            "the camera's cross, from the camera's tilt and the height the phone is held at, with its ± (sensor error " +
+            "±${Distance.SENSOR_ERROR}°). The person must be aiming at the foot of the object with Nivel open.", false,
+            schema("height_m" to JSONObject().put("type", "number")
+                .put("description", "Phone height in metres, ${Distance.MIN_HEIGHT}–${Distance.MAX_HEIGHT}; default the one set in Metro."))),
     )
 
     fun available(@Suppress("UNUSED_PARAMETER") access: Access) = tools
@@ -54,6 +64,7 @@ object LevelTools {
         args.keys().forEach { if (it !in allowed) throw ToolFailure("BAD_ARGUMENT", "Unknown argument «$it».") }
         return when (name) {
             "level_reading" -> reading(args, data)
+            "level_distance" -> distance(args, data)
             "level_calibration" -> data.calibration().let { c ->
                 JSONObject().put("calibrated", c != Tilt.ZERO).put("offset_x_degrees", Format.round1(c.x)).put("offset_y_degrees", Format.round1(c.y))
             }
@@ -75,13 +86,30 @@ object LevelTools {
             .put("age_ms", data.now() - reading.at)
     }
 
+    private fun distance(args: JSONObject, data: LevelData): JSONObject {
+        val height = if (!args.has("height_m")) data.phoneHeight() else (args.opt("height_m") as? Number)?.toDouble()
+            ?.takeIf { it.isFinite() && it in Distance.MIN_HEIGHT..Distance.MAX_HEIGHT }
+            ?: throw ToolFailure("BAD_ARGUMENT", "height_m must be a number from ${Distance.MIN_HEIGHT} to ${Distance.MAX_HEIGHT}.")
+        val reading = data.reading()?.takeIf { data.now() - it.at <= FRESH_MS }
+            ?: throw ToolFailure("NO_READING", "No live reading: open Nivel › Cámara › Metro on the phone.")
+        val metres = Distance.toBase(height, reading.pitch)
+            ?: throw ToolFailure("NO_TARGET", "The camera points at or above the horizon (or farther than ${Distance.MAX_METRES.toInt()} m): " +
+                "aim the cross at the floor, at the foot of the object.")
+        val spread = Distance.uncertainty(height, reading.pitch)
+        return JSONObject().put("distance_m", Format.round2(metres)).put("text", Format.metres(metres))
+            .put("uncertainty_m", spread?.let(Format::round2) ?: JSONObject.NULL).put("phone_height_m", Format.round2(height))
+            .put("pitch_degrees", Format.round1(reading.pitch)).put("age_ms", data.now() - reading.at)
+    }
+
     private fun measurements(args: JSONObject, data: LevelData): JSONObject {
         val limit = if (!args.has("limit")) 20 else (args.opt("limit") as? Int)?.takeIf { it in 1..100 }
             ?: throw ToolFailure("BAD_ARGUMENT", "limit must be an integer from 1 to 100.")
         val all = data.measurements()
         return JSONObject().put("total", all.size).put("measurements", JSONArray(all.take(limit).map {
-            JSONObject().put("id", it.id).put("mode", it.mode.key).put("x_degrees", it.x).put("y_degrees", it.y)
-                .put("at", Instant.ofEpochMilli(it.at).toString())
+            JSONObject().put("id", it.id).put("mode", it.mode.key).apply {
+                if (it.mode == Mode.DISTANCE) put("distance_m", it.x).put("height_m", it.y)
+                else put("x_degrees", it.x).put("y_degrees", it.y)
+            }.put("at", Instant.ofEpochMilli(it.at).toString())
         }))
     }
 }

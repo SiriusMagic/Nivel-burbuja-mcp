@@ -31,6 +31,7 @@ class McpTest {
         override fun calibration() = calibration
         override fun unit() = SlopeUnit.DEGREES
         override fun measurements() = saved
+        override fun phoneHeight() = 1.4
         override fun now() = 10_000L
     }
     private val reader = Token("niv_" + "r".repeat(40), Access.READ)
@@ -48,7 +49,7 @@ class McpTest {
 
     @Test fun listsTheReadOnlyTools() {
         val tools = rpc(reader, "tools/list").getJSONArray("tools")
-        assertEquals(listOf("level_reading", "level_calibration", "level_measurements"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+        assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue((0 until tools.length()).all { tools.getJSONObject(it).getJSONObject("annotations").getBoolean("readOnlyHint") })
         val init = rpc(reader, "initialize")
         assertEquals("nivel", init.getJSONObject("serverInfo").getString("name"))
@@ -70,6 +71,23 @@ class McpTest {
         assertEquals(2, m.getInt("total")); assertEquals(1, m.getJSONArray("measurements").length())
         assertEquals("plumb", m.getJSONArray("measurements").getJSONObject(0).getString("mode"))
         assertEquals("2025-11-20T00:53:20Z", m.getJSONArray("measurements").getJSONObject(0).getString("at"))
+    }
+
+    @Test fun measuresDistanceWithTheCamera() {
+        data.reading = Reading(Tilt(0.0, 0.0), 9_500, pitch = 45.0)
+        val d = ok("level_distance")
+        assertEquals(1.4, d.getDouble("distance_m"), 1e-9); assertEquals("1,40 m", d.getString("text"))
+        assertEquals(1.4, d.getDouble("phone_height_m"), 1e-9); assertTrue(d.getDouble("uncertainty_m") > 0)
+        assertEquals(2.0, ok("level_distance", JSONObject().put("height_m", 2.0)).getDouble("distance_m"), 1e-9)
+        assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("height_m", 7)))
+        assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("height_m", "alto")))
+        data.reading = Reading(Tilt(0.0, 0.0), 9_500, pitch = -3.0)
+        assertEquals("NO_TARGET", code("level_distance"))
+        data.reading = Reading(Tilt(0.0, 0.0), 1_000, pitch = 45.0)
+        assertEquals("NO_READING", code("level_distance"))
+        data.saved = listOf(com.zirakusa.nivel.data.Measurement(3, Mode.DISTANCE, 3.24, 1.85, 1_763_600_000_000))
+        val m = ok("level_measurements").getJSONArray("measurements").getJSONObject(0)
+        assertEquals("distance", m.getString("mode")); assertEquals(3.24, m.getDouble("distance_m"), 1e-9); assertEquals(1.85, m.getDouble("height_m"), 1e-9)
     }
 
     @Test fun badArgumentsAreRefused() {

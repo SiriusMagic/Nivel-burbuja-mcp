@@ -40,6 +40,10 @@ class Settings(private val kv: KeyValues) {
     var inches: Boolean
         get() = kv.get(INCHES) == "1"
         set(value) = kv.put(INCHES, if (value) "1" else null)
+    /** Cámara › Metro: how high the phone is held (metres), for the distance. */
+    var phoneHeight: Double
+        get() = kv.get(PHONE_HEIGHT)?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(Distance::clampHeight) ?: Distance.DEFAULT_HEIGHT
+        set(value) = kv.put(PHONE_HEIGHT, Distance.clampHeight(value).toString())
     var theme: String?
         get() = kv.get(THEME)
         set(value) = kv.put(THEME, value)
@@ -50,11 +54,12 @@ class Settings(private val kv: KeyValues) {
     private companion object {
         const val CAL_X = "cal_x"; const val CAL_Y = "cal_y"; const val UNIT = "unit"; const val KEEP_ON = "keep_on"
         const val SOUND = "sound"; const val INCHES = "inches"; const val THEME = "theme"; const val ACCENT = "accent"
+        const val PHONE_HEIGHT = "phone_height"
     }
 }
 
-/** The latest smoothed reading (raw, before calibration) and when it was taken. */
-data class Reading(val raw: Tilt, val at: Long)
+/** The latest smoothed reading (raw, before calibration) and when it was taken; [pitch]: the back camera, see [Distance.pitch]. */
+data class Reading(val raw: Tilt, val at: Long, val pitch: Double = 0.0)
 
 /** The phone's preferences file «nivel» (kept out of backups). Shared with the MCP tools read the same. */
 class SharedValues(context: android.content.Context) : KeyValues {
