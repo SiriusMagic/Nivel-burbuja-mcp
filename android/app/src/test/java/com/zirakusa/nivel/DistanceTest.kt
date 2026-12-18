@@ -53,6 +53,14 @@ class DistanceTest {
         assertEquals("3,24 m", Format.metres(3.2449)); assertEquals("85 cm", Format.metres(0.849)); assertEquals(1.23, Format.round2(1.2345), e)
     }
 
+    @Test fun theCeilingIsTheFloorUpsideDown() {
+        assertEquals(1.0, Distance.toCeilingPoint(2.4, 1.4, -45.0)!!, e)
+        assertNull(Distance.toCeilingPoint(2.4, 1.4, 30.0))          // aiming down
+        assertNull(Distance.toCeilingPoint(1.4, 1.4, -45.0))         // the phone is at the ceiling
+        assertTrue(Distance.ceilingUncertainty(2.4, 1.4, -20.0)!! > 0)
+        assertEquals(15.0, Distance.clampCeiling(40.0), e); assertEquals(1.5, Distance.clampCeiling(0.5), e)
+    }
+
     /** Gravity (pointing up) with the phone upright and its back camera [pitch] degrees below the horizon. */
     private fun aimedDown(pitch: Double) = doubleArrayOf(0.0, 9.81 * cos(Math.toRadians(pitch)), 9.81 * sin(Math.toRadians(pitch)))
 }

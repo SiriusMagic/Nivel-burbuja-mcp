@@ -31,6 +31,27 @@ class TiltSensor(context: Context, private val rotation: () -> Int, private val 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 }
 
+/**
+ * Where the back camera points around you, in degrees (Área › «＋ Punto»): the game rotation vector (gyroscope and
+ * accelerometer, no compass, so iron and cables don't bend it). Its zero is wherever the phone started, which is fine:
+ * only the turns between corners matter. Null without the sensor.
+ */
+class HeadingSensor(context: Context, private val onHeading: (Double) -> Unit) : SensorEventListener {
+    private val manager = context.getSystemService(SensorManager::class.java)
+    private val sensor: Sensor? = manager?.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+    private val matrix = FloatArray(9)
+
+    fun start() { sensor?.let { manager?.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) } }
+    fun stop() { manager?.unregisterListener(this) }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        SensorManager.getRotationMatrixFromVector(matrix, event.values)
+        com.zirakusa.nivel.data.Area.cameraHeading(matrix[2].toDouble(), matrix[5].toDouble())?.let(onHeading)
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+}
+
 /** The flashlight, through the camera's torch (needs no permission). */
 class Torch(context: Context) {
     private val manager = context.getSystemService(CameraManager::class.java)

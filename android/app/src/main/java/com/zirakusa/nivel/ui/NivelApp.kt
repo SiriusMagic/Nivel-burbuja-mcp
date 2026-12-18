@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
+import com.zirakusa.nivel.ui.screens.AreaScreen
 import com.zirakusa.nivel.ui.screens.CameraScreen
 import com.zirakusa.nivel.ui.screens.InclineScreen
 import com.zirakusa.nivel.ui.screens.LevelScreen
@@ -64,6 +65,7 @@ class AppActions(
     when (state.page) {
         Page.MEASUREMENTS -> return MeasurementsScreen(state.measurements, state::delete,
             onStart = { state.page = Page.MAIN; state.tab = Tab.LEVEL }) { state.page = Page.MAIN }
+        Page.AREA -> return AreaScreen(state, actions) { state.page = Page.MAIN }
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)
@@ -72,7 +74,7 @@ class AppActions(
             Tab.LEVEL -> LevelScreen(state, actions)
             Tab.PLUMB -> PlumbScreen(state, actions, preview)
             Tab.INCLINE -> InclineScreen(state, actions, preview)
-            Tab.RULER -> RulerScreen(state)
+            Tab.RULER -> RulerScreen(state) { state.page = Page.AREA }
             Tab.SETTINGS, Tab.CAMERA -> SettingsScreen(state, actions)
         }
     }

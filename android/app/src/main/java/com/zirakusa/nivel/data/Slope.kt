@@ -48,6 +48,9 @@ object Format {
     fun metres(value: Double): String = if (abs(value) < 1.0) String.format(SPANISH, "%.0f cm", value * 100)
         else String.format(SPANISH, "%.2f m", value)
 
+    /** Área: «12,50 m²». */
+    fun squareMetres(value: Double): String = String.format(SPANISH, "%.2f m²", value)
+
     /** The camera's angle: whole degrees, «-9°». */
     fun wholeDegrees(value: Double): String = "${round(value).toInt().let { if (it == 0) 0 else it }}°"
 

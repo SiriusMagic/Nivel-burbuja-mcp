@@ -29,7 +29,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
  * «Regla»: a real-size scale on both long edges of the screen (left and right standing, top and bottom lying), from the
  * screen's density in each direction (xdpi, ydpi). A mark every mm (or 1/16″), the number every cm (or inch).
  */
-@Composable fun RulerScreen(state: LevelState) {
+@Composable fun RulerScreen(state: LevelState, openArea: () -> Unit = {}) {
     val metrics = LocalResources.current.displayMetrics
     val measurer = rememberTextMeasurer()
     val style = TextStyle(color = LevelColors.Text, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
@@ -72,6 +72,11 @@ import com.zirakusa.nivel.ui.theme.LevelColors
             Segmented(listOf(stringResource(R.string.ruler_cm), stringResource(R.string.ruler_inch)), if (state.inches) 1 else 0,
                 Modifier.padding(vertical = 12.dp)) { state.changeInches(it == 1) }
             Text(stringResource(R.string.ruler_hint), color = LevelColors.Muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+            // «Área por puntos»: its own page (m², distances, triangles and shapes of any number of corners).
+            androidx.compose.material3.Button(openArea, Modifier.padding(top = 16.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(LevelColors.Accent, LevelColors.OnAccent)) {
+                Text(stringResource(R.string.area_open), fontSize = 15.sp)
+            }
         }
     }
 }

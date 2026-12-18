@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var state: LevelState
     private lateinit var sensor: TiltSensor
+    private lateinit var heading: HeadingSensor
     private lateinit var torch: Torch
     private val beeper by lazy { Beeper() }
     private var refusals = 0
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
         state = LevelState(SharedValues(this), onLevel = { beeper.beep() })
         torch = Torch(this)
         @Suppress("DEPRECATION") // display is API 30+; the window manager's default display works on every version.
+        heading = HeadingSensor(this) { h -> runOnUiThread { state.heading = h } }
         sensor = TiltSensor(this, { windowManager.defaultDisplay.rotation }) { x, y, z, r -> runOnUiThread { state.onGravity(x, y, z, r) } }
         McpMode.load(this)
         val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast, openArka = ::openArka)
@@ -75,11 +77,13 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         state.cameraAllowed = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         sensor.start()
+        heading.start()
     }
 
     override fun onStop() {
         super.onStop()
         sensor.stop()
+        heading.stop()
         if (state.torch) setTorch(false)
     }
 

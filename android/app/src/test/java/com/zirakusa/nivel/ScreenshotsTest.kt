@@ -88,6 +88,26 @@ class ScreenshotsTest {
         shot("ruler-inches")
     }
 
+    /** Regla › «Área por puntos»: an L-shaped room by its corners, then a triangle by its sides; «Guardar» keeps it. */
+    @Test fun areaByPoints() {
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
+        compose.onNodeWithText("Regla").performClick()
+        compose.onNodeWithText("Área por puntos").performClick()
+        compose.onNodeWithText("Escribe al menos 3 esquinas (x, y en metros).").assertExists()
+        val a = state.area
+        compose.runOnIdle {
+            repeat(3) { a.addPoint() }
+            listOf("0" to "0", "4" to "0", "4" to "2", "2" to "2", "2" to "4", "0" to "4").forEachIndexed { i, (x, y) -> a.points[i].x = x; a.points[i].y = y }
+        }
+        compose.onNodeWithText("12,00 m²").assertExists()
+        shot("area-points")
+        compose.onNodeWithText("Triángulo por lados").performClick()
+        compose.runOnIdle { a.sides[0] = "3"; a.sides[1] = "4"; a.sides[2] = "5" }
+        compose.onNodeWithText("6,00 m²").assertExists()
+        shot("area-triangle")
+        assertEquals(6.0, state.saveArea()!!.x, 1e-9)
+    }
+
     /** En horizontal cada pestaña cabe sin solaparse (antes se reutilizaba la vertical aplastada). */
     @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
     @Test fun landscapeTabs() {

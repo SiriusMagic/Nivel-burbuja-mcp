@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,6 +86,9 @@ import kotlin.math.abs
             Text(Format.wholeDegrees(roll), Modifier.align(Alignment.TopCenter).systemBarsPadding().padding(top = 72.dp)
                 .clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 18.dp, vertical = 6.dp),
                 color = if (straight) LevelColors.Accent else Color.White, fontSize = 44.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.horizon_slope_hint), Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp)
+                .clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
 }
 
 @Composable private fun Permission(actions: AppActions, close: () -> Unit) =

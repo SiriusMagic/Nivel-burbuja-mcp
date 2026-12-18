@@ -49,7 +49,7 @@ class McpTest {
 
     @Test fun listsTheReadOnlyTools() {
         val tools = rpc(reader, "tools/list").getJSONArray("tools")
-        assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+        assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue((0 until tools.length()).all { tools.getJSONObject(it).getJSONObject("annotations").getBoolean("readOnlyHint") })
         val init = rpc(reader, "initialize")
         assertEquals("nivel", init.getJSONObject("serverInfo").getString("name"))
@@ -81,6 +81,17 @@ class McpTest {
         assertEquals(2.0, ok("level_distance", JSONObject().put("height_m", 2.0)).getDouble("distance_m"), 1e-9)
         assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("height_m", 7)))
         assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("height_m", "alto")))
+        // Ceiling: 2,4 m high, phone at 1,4 m, aiming 45° up → 1 m along the floor to under that point.
+        data.reading = Reading(Tilt(0.0, 0.0), 9_500, pitch = -45.0)
+        ok("level_distance", JSONObject().put("surface", "ceiling")).let {
+            assertEquals(1.0, it.getDouble("distance_m"), 1e-9); assertEquals("ceiling", it.getString("surface")); assertEquals(2.4, it.getDouble("ceiling_height_m"), 1e-9)
+        }
+        assertEquals(2.0, ok("level_distance", JSONObject().put("surface", "ceiling").put("ceiling_height_m", 3.4)).getDouble("distance_m"), 1e-9)
+        assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("surface", "pared")))
+        assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("ceiling_height_m", 3.0)))
+        assertEquals("BAD_ARGUMENT", code("level_distance", JSONObject().put("surface", "ceiling").put("ceiling_height_m", 40)))
+        data.reading = Reading(Tilt(0.0, 0.0), 9_500, pitch = 30.0)
+        assertEquals("NO_TARGET", code("level_distance", JSONObject().put("surface", "ceiling")))   // aiming down
         data.reading = Reading(Tilt(0.0, 0.0), 9_500, pitch = -3.0)
         assertEquals("NO_TARGET", code("level_distance"))
         data.reading = Reading(Tilt(0.0, 0.0), 1_000, pitch = 45.0)
@@ -88,6 +99,27 @@ class McpTest {
         data.saved = listOf(com.zirakusa.nivel.data.Measurement(3, Mode.DISTANCE, 3.24, 1.85, 1_763_600_000_000))
         val m = ok("level_measurements").getJSONArray("measurements").getJSONObject(0)
         assertEquals("distance", m.getString("mode")); assertEquals(3.24, m.getDouble("distance_m"), 1e-9); assertEquals(1.85, m.getDouble("height_m"), 1e-9)
+    }
+
+    @Test fun areaByPointsSidesOrRectangle() {
+        fun p(x: Double, y: Double) = JSONObject().put("x", x).put("y", y)
+        val room = ok("level_area", JSONObject().put("points", org.json.JSONArray(listOf(p(0.0, 0.0), p(4.0, 0.0), p(4.0, 3.0), p(0.0, 3.0)))))
+        assertEquals(12.0, room.getDouble("area_m2"), 1e-9); assertEquals(14.0, room.getDouble("perimeter_m"), 1e-9)
+        assertEquals("12,00 m², perímetro 14,00 m", room.getString("text"))
+        assertEquals(6.0, ok("level_area", JSONObject().put("a", 3).put("b", 4).put("c", 5)).getDouble("area_m2"), 1e-9)
+        assertEquals(7.5, ok("level_area", JSONObject().put("width", 2.5).put("length", 3)).getDouble("area_m2"), 1e-9)
+        // Bad arguments: none, two kinds at once, a missing side, a word, a negative length.
+        assertEquals("BAD_ARGUMENT", code("level_area"))
+        assertEquals("BAD_ARGUMENT", code("level_area", JSONObject().put("a", 3).put("width", 2)))
+        assertEquals("BAD_ARGUMENT", code("level_area", JSONObject().put("a", 3).put("b", 4)))
+        assertEquals("BAD_ARGUMENT", code("level_area", JSONObject().put("width", "ancho").put("length", 3)))
+        assertEquals("BAD_ARGUMENT", code("level_area", JSONObject().put("width", -2).put("length", 3)))
+        // No such shape: sides that don't close a triangle, corners out of order.
+        assertEquals("NOT_A_SHAPE", code("level_area", JSONObject().put("a", 1).put("b", 2).put("c", 3)))
+        assertEquals("NOT_A_SHAPE", code("level_area", JSONObject().put("points", org.json.JSONArray(listOf(p(0.0, 0.0), p(2.0, 2.0), p(2.0, 0.0), p(0.0, 2.0))))))
+        data.saved = listOf(com.zirakusa.nivel.data.Measurement(4, Mode.AREA, 12.0, 14.0, 1_763_600_000_000))
+        val m = ok("level_measurements").getJSONArray("measurements").getJSONObject(0)
+        assertEquals("area", m.getString("mode")); assertEquals(12.0, m.getDouble("area_m2"), 1e-9); assertEquals(14.0, m.getDouble("perimeter_m"), 1e-9)
     }
 
     @Test fun badArgumentsAreRefused() {

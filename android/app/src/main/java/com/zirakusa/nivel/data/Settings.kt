@@ -44,6 +44,10 @@ class Settings(private val kv: KeyValues) {
     var phoneHeight: Double
         get() = kv.get(PHONE_HEIGHT)?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(Distance::clampHeight) ?: Distance.DEFAULT_HEIGHT
         set(value) = kv.put(PHONE_HEIGHT, Distance.clampHeight(value).toString())
+    /** Cámara › Metro › Techo: how high the ceiling is (metres), measured or typed. */
+    var ceilingHeight: Double
+        get() = kv.get(CEILING)?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(Distance::clampCeiling) ?: Distance.DEFAULT_CEILING
+        set(value) = kv.put(CEILING, Distance.clampCeiling(value).toString())
     var theme: String?
         get() = kv.get(THEME)
         set(value) = kv.put(THEME, value)
@@ -55,6 +59,7 @@ class Settings(private val kv: KeyValues) {
         const val CAL_X = "cal_x"; const val CAL_Y = "cal_y"; const val UNIT = "unit"; const val KEEP_ON = "keep_on"
         const val SOUND = "sound"; const val INCHES = "inches"; const val THEME = "theme"; const val ACCENT = "accent"
         const val PHONE_HEIGHT = "phone_height"
+        const val CEILING = "ceiling_height"
     }
 }
 

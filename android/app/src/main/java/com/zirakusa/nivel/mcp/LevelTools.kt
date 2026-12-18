@@ -1,5 +1,6 @@
 package com.zirakusa.nivel.mcp
 
+import com.zirakusa.nivel.data.Area
 import com.zirakusa.nivel.data.Distance
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.data.Measurement
@@ -20,6 +21,8 @@ interface LevelData {
     fun measurements(): List<Measurement>
     /** Cámara › Metro: how high the phone is held, in metres. */
     fun phoneHeight(): Double = Distance.DEFAULT_HEIGHT
+    /** Cámara › Metro › Techo: how high the ceiling is, in metres. */
+    fun ceilingHeight(): Double = Distance.DEFAULT_CEILING
     fun now(): Long = System.currentTimeMillis()
 }
 
@@ -47,14 +50,29 @@ object LevelTools {
                 .put("description", "Slope unit; default the one chosen in Nivel › Ajustes."))),
         Tool("level_calibration", "The zero the user set with «Calibrar»: offsets in degrees (0 and calibrated=false when never set).", false, schema()),
         Tool("level_measurements", "Measurements the user saved (newest first): mode level/plumb/incline with x and y in degrees, " +
-            "or distance (Cámara › Metro) with distance_m and height_m (0 = not measured); date.", false,
+            "distance (Cámara › Metro) with distance_m and height_m (0 = not measured), or area (Área por puntos) with area_m2 and perimeter_m; date.", false,
             schema("limit" to JSONObject().put("type", "integer").put("description", "How many, 1–100 (default 20)."))),
         Tool("level_distance", "Laser-free tape measure (Nivel › Cámara › Metro): the distance along the floor to the point under " +
             "the camera's cross, from the camera's tilt and the height the phone is held at, with its ± (sensor error " +
             "±${Distance.SENSOR_ERROR}°). The person must be aiming at the foot of the object with Nivel open.", false,
             schema("height_m" to JSONObject().put("type", "number")
-                .put("description", "Phone height in metres, ${Distance.MIN_HEIGHT}–${Distance.MAX_HEIGHT}; default the one set in Metro."))),
+                .put("description", "Phone height in metres, ${Distance.MIN_HEIGHT}–${Distance.MAX_HEIGHT}; default the one set in Metro."),
+                "surface" to JSONObject().put("type", "string").put("enum", JSONArray(listOf("floor", "ceiling")))
+                    .put("description", "floor (default): aim at the foot of the object. ceiling: aim up at a point of the ceiling; " +
+                        "the answer is the distance along the floor to under it."),
+                "ceiling_height_m" to JSONObject().put("type", "number")
+                    .put("description", "With surface=ceiling: ceiling height in metres, ${Distance.MIN_CEILING}–${Distance.MAX_CEILING}; default the one set in Metro."))),
+        Tool("level_area", "Área por puntos: the area in m², perimeter and each side of a shape. Give ONE of: points (corners in order, " +
+            "[{x, y}] in metres, 3–${Area.MAX_POINTS}), a, b and c (a triangle by its sides, Heron), or width and length (a rectangle). " +
+            "Pure calculation: nothing is read from or saved on the phone.", false,
+            schema("points" to JSONObject().put("type", "array").put("description", "Corners in order, each {\"x\": m, \"y\": m}.")
+                .put("items", JSONObject().put("type", "object").put("properties", JSONObject()
+                    .put("x", JSONObject().put("type", "number")).put("y", JSONObject().put("type", "number")))),
+                "a" to side("Triangle side a, metres."), "b" to side("Triangle side b, metres."), "c" to side("Triangle side c, metres."),
+                "width" to side("Rectangle width, metres."), "length" to side("Rectangle length, metres."))),
     )
+
+    private fun side(description: String) = JSONObject().put("type", "number").put("description", description)
 
     fun available(@Suppress("UNUSED_PARAMETER") access: Access) = tools
 
@@ -65,6 +83,7 @@ object LevelTools {
         return when (name) {
             "level_reading" -> reading(args, data)
             "level_distance" -> distance(args, data)
+            "level_area" -> area(args)
             "level_calibration" -> data.calibration().let { c ->
                 JSONObject().put("calibrated", c != Tilt.ZERO).put("offset_x_degrees", Format.round1(c.x)).put("offset_y_degrees", Format.round1(c.y))
             }
@@ -92,13 +111,52 @@ object LevelTools {
             ?: throw ToolFailure("BAD_ARGUMENT", "height_m must be a number from ${Distance.MIN_HEIGHT} to ${Distance.MAX_HEIGHT}.")
         val reading = data.reading()?.takeIf { data.now() - it.at <= FRESH_MS }
             ?: throw ToolFailure("NO_READING", "No live reading: open Nivel › Cámara › Metro on the phone.")
-        val metres = Distance.toBase(height, reading.pitch)
-            ?: throw ToolFailure("NO_TARGET", "The camera points at or above the horizon (or farther than ${Distance.MAX_METRES.toInt()} m): " +
-                "aim the cross at the floor, at the foot of the object.")
-        val spread = Distance.uncertainty(height, reading.pitch)
+        val ceiling = when (val surface = args.opt("surface")) {
+            null, "floor" -> null
+            "ceiling" -> if (!args.has("ceiling_height_m")) data.ceilingHeight() else (args.opt("ceiling_height_m") as? Number)?.toDouble()
+                ?.takeIf { it.isFinite() && it in Distance.MIN_CEILING..Distance.MAX_CEILING }
+                ?: throw ToolFailure("BAD_ARGUMENT", "ceiling_height_m must be a number from ${Distance.MIN_CEILING} to ${Distance.MAX_CEILING}.")
+            else -> throw ToolFailure("BAD_ARGUMENT", "surface must be floor or ceiling, not «$surface».")
+        }
+        if (ceiling == null && args.has("ceiling_height_m")) throw ToolFailure("BAD_ARGUMENT", "ceiling_height_m goes with surface=ceiling.")
+        val metres = (if (ceiling != null) Distance.toCeilingPoint(ceiling, height, reading.pitch) else Distance.toBase(height, reading.pitch))
+            ?: throw ToolFailure("NO_TARGET", if (ceiling != null) "Aim the cross up at a point of the ceiling (above the horizon), lower than the ceiling height given." else
+                "The camera points at or above the horizon (or farther than ${Distance.MAX_METRES.toInt()} m): aim the cross at the floor, at the foot of the object.")
+        val spread = if (ceiling != null) Distance.ceilingUncertainty(ceiling, height, reading.pitch) else Distance.uncertainty(height, reading.pitch)
         return JSONObject().put("distance_m", Format.round2(metres)).put("text", Format.metres(metres))
             .put("uncertainty_m", spread?.let(Format::round2) ?: JSONObject.NULL).put("phone_height_m", Format.round2(height))
             .put("pitch_degrees", Format.round1(reading.pitch)).put("age_ms", data.now() - reading.at)
+            .put("surface", if (ceiling != null) "ceiling" else "floor").apply { ceiling?.let { put("ceiling_height_m", Format.round2(it)) } }
+    }
+
+    private fun area(args: JSONObject): JSONObject {
+        fun metres(key: String): Double = (args.opt(key) as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 && it <= Area.MAX_METRES }
+            ?: throw ToolFailure("BAD_ARGUMENT", "$key must be a number of metres above 0 and up to ${Area.MAX_METRES.toInt()}.")
+        val given = listOf(args.has("points"), listOf("a", "b", "c").any(args::has), listOf("width", "length").any(args::has)).count { it }
+        if (given != 1) throw ToolFailure("BAD_ARGUMENT", "Give exactly one of: points, or a, b and c, or width and length.")
+        val result = when {
+            args.has("points") -> {
+                val array = args.opt("points") as? JSONArray ?: throw ToolFailure("BAD_ARGUMENT", "points must be an array of {x, y}.")
+                if (array.length() > Area.MAX_POINTS) throw ToolFailure("BAD_ARGUMENT", "At most ${Area.MAX_POINTS} points.")
+                Area.polygon((0 until array.length()).map { i ->
+                    val o = array.opt(i) as? JSONObject ?: throw ToolFailure("BAD_ARGUMENT", "points[$i] must be {x, y}.")
+                    fun coord(k: String) = (o.opt(k) as? Number)?.toDouble()?.takeIf { it.isFinite() && kotlin.math.abs(it) <= Area.MAX_METRES }
+                        ?: throw ToolFailure("BAD_ARGUMENT", "points[$i].$k must be a number of metres.")
+                    Area.Point(coord("x"), coord("y"))
+                })
+            }
+            args.has("width") || args.has("length") -> Area.rectangle(metres("width"), metres("length"))
+            else -> Area.triangle(metres("a"), metres("b"), metres("c"))
+        }
+        val shape = result.shape ?: throw ToolFailure("NOT_A_SHAPE", when (result.problem) {
+            Area.Problem.CROSSING -> "The sides cross: give the corners in order, going round the shape."
+            Area.Problem.NOT_A_TRIANGLE -> "Those sides do not close a triangle (each must be shorter than the other two together)."
+            Area.Problem.NOT_POSITIVE -> "The points are in a line: they enclose no area."
+            else -> "At least 3 different points are needed."
+        })
+        return JSONObject().put("area_m2", Format.round2(shape.area)).put("perimeter_m", Format.round2(shape.perimeter))
+            .put("sides_m", JSONArray(shape.sides.map(Format::round2))).put("angles_degrees", JSONArray(shape.angles.map(Format::round1)))
+            .put("text", "${Format.squareMetres(shape.area)}, perímetro ${Format.metres(shape.perimeter)}")
     }
 
     private fun measurements(args: JSONObject, data: LevelData): JSONObject {
@@ -107,8 +165,11 @@ object LevelTools {
         val all = data.measurements()
         return JSONObject().put("total", all.size).put("measurements", JSONArray(all.take(limit).map {
             JSONObject().put("id", it.id).put("mode", it.mode.key).apply {
-                if (it.mode == Mode.DISTANCE) put("distance_m", it.x).put("height_m", it.y)
-                else put("x_degrees", it.x).put("y_degrees", it.y)
+                when (it.mode) {
+                    Mode.DISTANCE -> put("distance_m", it.x).put("height_m", it.y)
+                    Mode.AREA -> put("area_m2", it.x).put("perimeter_m", it.y)
+                    else -> put("x_degrees", it.x).put("y_degrees", it.y)
+                }
             }.put("at", Instant.ofEpochMilli(it.at).toString())
         }))
     }

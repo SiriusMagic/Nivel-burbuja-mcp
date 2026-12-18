@@ -1,3 +1,24 @@
+# Nivel 0.9.0: área por puntos y metro al techo
+
+- **Área por puntos** (Regla › «Área por puntos», página propia): m², perímetro, cada lado y un dibujo a escala.
+  - **Puntos:** escribe las esquinas (x, y en metros) en orden; sirve para triángulos, cuartos en L o figuras de hasta
+    50 esquinas. Avisa si los lados se cruzan o los puntos están en línea.
+  - **Triángulo por lados:** a, b y c (fórmula de Herón), con el ángulo opuesto a cada lado.
+  - «Guardar» lo deja en Mediciones («12,00 m²  ⟲ 14,00 m»).
+- **Con el metro, sin escribir** (Cámara › Metro):
+  - **«＋ Lado»:** la distancia que marca el metro pasa al lado a, luego al b y luego al c.
+  - **«＋ Punto»:** quieto en un sitio, apunta a cada esquina en orden. Nivel usa la distancia y cuánto giraste el
+    teléfono (giroscopio, sin brújula) para colocar la esquina. Debajo se ve cuántos puntos van y los m²; tocarlo abre Área.
+- **Metro al techo:** «Suelo | Techo» en el Metro. En «Techo» apuntas a un punto del techo y da la distancia por el
+  suelo hasta debajo de él, con su ±. La altura del techo se pone con − / + o se mide: en «Suelo», «Fijar base» al pie de
+  una pared, apuntar a donde la pared toca el techo y «Es el techo».
+- **Pendiente de un techo o una rampa:** Cámara › Horizonte lo explica: gira el teléfono hasta que la línea siga el
+  borde; el número es su ángulo.
+- **Arka:** herramienta nueva `level_area` (solo calcula: puntos, o a/b/c, o ancho y largo). `level_distance` acepta
+  `surface` = `ceiling` y `ceiling_height_m`. `level_measurements` devuelve `area_m2` y `perimeter_m` en las áreas.
+  Frases: «área de un triángulo de 3, 4 y 5», «cuántos metros cuadrados tiene un cuarto de 3 por 4», «a qué distancia
+  está el techo».
+
 # Nivel 0.8.0: metro sin láser
 
 - **Cámara › Metro:** mide distancias y alturas sin láser. Indicas a qué altura sostienes el teléfono (1,40 m de
