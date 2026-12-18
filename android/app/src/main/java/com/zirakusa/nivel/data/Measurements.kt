@@ -5,13 +5,14 @@ import org.json.JSONObject
 
 /** Which screen measured it. [key] is what the MCP tools say. */
 enum class Mode(val key: String) {
-    LEVEL("level"), PLUMB("plumb"), INCLINE("incline");
+    LEVEL("level"), PLUMB("plumb"), INCLINE("incline"), DISTANCE("distance");
     companion object { fun from(key: String?) = entries.firstOrNull { it.key == key } }
 }
 
 /**
  * One saved reading («Guardar medición»). LEVEL: [x] and [y] are the calibrated tilt; PLUMB: [x] is the deviation from
- * vertical; INCLINE: [x] is the pitch and [y] the roll. Degrees always; [at] in ms since 1970.
+ * vertical; INCLINE: [x] is the pitch and [y] the roll, all in degrees. DISTANCE (Cámara › Metro): [x] is the distance
+ * and [y] the height measured (0 when only the distance was), in metres. [at] in ms since 1970.
  */
 data class Measurement(val id: Long, val mode: Mode, val x: Double, val y: Double, val at: Long) {
     fun json(): JSONObject = JSONObject().put("id", id).put("mode", mode.key).put("x", x).put("y", y).put("at", at)
@@ -29,7 +30,8 @@ class MeasurementStore(private val kv: KeyValues) {
 
     fun add(mode: Mode, tilt: Tilt, at: Long): Measurement {
         val all = list()
-        val m = Measurement((all.maxOfOrNull { it.id } ?: 0) + 1, mode, Format.round1(tilt.x), Format.round1(tilt.y), at)
+        val round = if (mode == Mode.DISTANCE) Format::round2 else Format::round1
+        val m = Measurement((all.maxOfOrNull { it.id } ?: 0) + 1, mode, round(tilt.x), round(tilt.y), at)
         save((listOf(m) + all).take(MAX))
         return m
     }

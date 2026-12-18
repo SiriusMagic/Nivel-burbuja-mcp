@@ -42,6 +42,12 @@ object Format {
     /** Plomada and Inclinómetro: one decimal, no padding, «-0,9°», «-74,3°». */
     fun angle(value: Double): String = signed(round1(value)) { String.format(SPANISH, "%.1f°", it) }
 
+    fun round2(value: Double): Double = (round(value * 100) / 100).let { if (it == -0.0) 0.0 else it }
+
+    /** Metro: «3,24 m», and under a metre «85 cm». */
+    fun metres(value: Double): String = if (abs(value) < 1.0) String.format(SPANISH, "%.0f cm", value * 100)
+        else String.format(SPANISH, "%.2f m", value)
+
     /** The camera's angle: whole degrees, «-9°». */
     fun wholeDegrees(value: Double): String = "${round(value).toInt().let { if (it == 0) 0 else it }}°"
 

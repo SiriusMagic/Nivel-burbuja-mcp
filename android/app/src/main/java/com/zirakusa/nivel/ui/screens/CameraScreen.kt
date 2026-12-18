@@ -38,7 +38,6 @@ import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.ui.AppActions
 import com.zirakusa.nivel.ui.LevelState
-import com.zirakusa.nivel.ui.Tab
 import com.zirakusa.nivel.ui.theme.LevelColors
 import com.zirakusa.familia.ui.FamiliaErrorState
 import kotlin.math.abs
@@ -48,7 +47,7 @@ import kotlin.math.abs
  * phone's roll, and the angle. Asks for the camera politely first; [preview] is the real camera (a placeholder in tests).
  */
 @Composable fun CameraScreen(state: LevelState, actions: AppActions, preview: @Composable (Modifier) -> Unit) {
-    val close = { state.tab = Tab.LEVEL }
+    val close = { state.leaveCamera() }
     // A failure seen elsewhere (the backdrop of Plomada) does not count here: each visit starts clean.
     DisposableEffect(Unit) { CameraStatus.failed = false; onDispose { CameraStatus.failed = false } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -58,6 +57,15 @@ import kotlin.math.abs
                 icon = Icons.Outlined.NoPhotography, onRetry = { CameraStatus.failed = false })
         } else {
             preview(Modifier.fillMaxSize())
+            if (state.metro) MetroOverlay(state, actions) else Horizon(state)
+            CameraModes(state, Modifier.align(Alignment.TopStart).systemBarsPadding().padding(16.dp))
+        }
+        Box(Modifier.align(Alignment.TopEnd).systemBarsPadding().padding(16.dp)) { RoundButton(Icons.Outlined.Close, stringResource(R.string.close), onClick = close) }
+    }
+}
+
+/** The screen's white cross and the true horizon in the accent, turned by the phone's roll, and the angle. */
+@Composable private fun androidx.compose.foundation.layout.BoxScope.Horizon(state: LevelState) {
             val roll = state.roll
             val straight = abs(roll) < 0.5
             Canvas(Modifier.fillMaxSize()) {
@@ -77,9 +85,6 @@ import kotlin.math.abs
             Text(Format.wholeDegrees(roll), Modifier.align(Alignment.TopCenter).systemBarsPadding().padding(top = 72.dp)
                 .clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 18.dp, vertical = 6.dp),
                 color = if (straight) LevelColors.Accent else Color.White, fontSize = 44.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-        }
-        Box(Modifier.align(Alignment.TopEnd).systemBarsPadding().padding(16.dp)) { RoundButton(Icons.Outlined.Close, stringResource(R.string.close), onClick = close) }
-    }
 }
 
 @Composable private fun Permission(actions: AppActions, close: () -> Unit) =

@@ -56,6 +56,26 @@ class LevelStateTest {
         assertEquals(1, beeps)
     }
 
+    @Test fun metroMeasuresDistanceAndHeight() {
+        fun aim(pitch: Double) = state.onGravity(0.0, 9.81 * kotlin.math.cos(Math.toRadians(pitch)), 9.81 * kotlin.math.sin(Math.toRadians(pitch)), at = 5_000)
+        state.tab = Tab.CAMERA; state.metro = true
+        assertEquals(1.4, state.phoneHeight, 1e-9)                    // default height
+        state.changePhoneHeight(1.5)
+        assertEquals(1.5, Settings(values).phoneHeight, 1e-9)        // remembered
+        aim(-5.0)
+        assertNull(state.distance); assertFalse(state.fixBase())      // above the horizon: nothing to fix
+        aim(45.0)
+        assertEquals(1.5, state.distance!!, 1e-6)
+        assertEquals(45.0, LiveReading.latest!!.pitch, 1e-6)        // the MCP tool reads the camera's tilt
+        assertTrue(state.fixBase())
+        aim(-45.0)
+        assertEquals(3.0, state.objectHeight!!, 1e-6)                 // 1,5 m + 1,5 m
+        val saved = state.save()!!
+        assertEquals(Mode.DISTANCE, saved.mode); assertEquals(1.5, saved.x, 1e-9); assertEquals(3.0, saved.y, 1e-9)
+        state.clearBase(); assertNull(state.objectHeight)
+        state.changePhoneHeight(9.0); assertEquals(2.5, state.phoneHeight, 1e-9)
+    }
+
     @Test fun savesWhatTheOpenScreenMeasures() {
         assertNull(state.save())                                      // nothing measured yet
         feed(2.8, 1.5)
