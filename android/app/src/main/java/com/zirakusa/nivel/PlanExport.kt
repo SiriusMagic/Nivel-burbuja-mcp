@@ -18,7 +18,7 @@ import java.io.OutputStream
  */
 object PlanExport {
     enum class Kind(val mime: String, val extension: String) {
-        PNG("image/png", "png"), PDF("application/pdf", "pdf"), SVG("image/svg+xml", "svg")
+        PNG("image/png", "png"), PDF("application/pdf", "pdf"), SVG("image/svg+xml", "svg"), DXF("application/dxf", "dxf")
     }
 
     fun paint(canvas: Canvas, d: Plan.Drawing, scale: Float = 1f) {
@@ -40,6 +40,16 @@ object PlanExport {
                 color = 0xFF1D2A16.toInt(); style = Paint.Style.STROKE; strokeWidth = 5f; strokeJoin = Paint.Join.ROUND
             })
         }
+        if (d.outer.size >= 3) canvas.drawPath(Path().apply {
+            moveTo(d.outer[0].first.toFloat(), d.outer[0].second.toFloat()); d.outer.drop(1).forEach { lineTo(it.first.toFloat(), it.second.toFloat()) }; close()
+        }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1D2A16.toInt(); style = Paint.Style.STROKE; strokeWidth = 3f })
+        val gap = Paint().apply { color = Color.WHITE; strokeWidth = 9f }
+        val symbol = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 2.5f }
+        d.marks.forEach { m ->
+            canvas.drawLine(m.gap.x1.toFloat(), m.gap.y1.toFloat(), m.gap.x2.toFloat(), m.gap.y2.toFloat(), gap)
+            symbol.color = if (m.kind == Plan.OpeningKind.DOOR) 0xFF8A4B12.toInt() else 0xFF1E5AA8.toInt()
+            m.lines.forEach { canvas.drawLine(it.x1.toFloat(), it.y1.toFloat(), it.x2.toFloat(), it.y2.toFloat(), symbol) }
+        }
         val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1D2A16.toInt() }
         d.corners.forEach { canvas.drawCircle(it.first.toFloat(), it.second.toFloat(), 7f, dot) }
         canvas.drawLine(d.scale.x1.toFloat(), d.scale.y1.toFloat(), d.scale.x2.toFloat(), d.scale.y2.toFloat(),
@@ -56,8 +66,10 @@ object PlanExport {
         }
     }
 
-    fun write(kind: Kind, d: Plan.Drawing, out: OutputStream) {
+    /** [dxf] is the drawing for CAD (metres), made by the caller with [com.zirakusa.nivel.data.Dxf]; only for [Kind.DXF]. */
+    fun write(kind: Kind, d: Plan.Drawing, out: OutputStream, dxf: String = "") {
         when (kind) {
+            Kind.DXF -> out.write(dxf.toByteArray(Charsets.US_ASCII))
             Kind.SVG -> out.write(Plan.svg(d).toByteArray(Charsets.UTF_8))
             Kind.PNG -> {
                 val bitmap = createBitmap(Plan.WIDTH.toInt(), Plan.HEIGHT.toInt())
