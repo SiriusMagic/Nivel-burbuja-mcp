@@ -1,48 +1,67 @@
-# Nivel (nivel de burbuja MCP)
+# Herramientas (antes «Nivel»)
 
-Nivel de burbuja y herramientas de medición para Android, con fondo azul marino de curvas de nivel y acento lima.
-Parte de la familia de Stone, Luma, Calculadora, Notas y Filem: tu IA (Claude, ChatGPT…) puede **leer la inclinación
-del teléfono, medir y consultar tus mediciones** por MCP.
+Caja de herramientas de obra para Android, con fondo azul marino de curvas de nivel y acento lima: nivel de burbuja,
+metro con la cámara y con ARCore, plano, calculadora de obra, conversor, cortes, ingletes, medidas sobre fotos y
+formularios. Parte de la familia de Stone, Luma, Calculadora, Notas y Filem: tu IA (Claude, ChatGPT…) puede **leer y
+calcular** con ella por MCP.
 
-## Estado (0.10.0)
+La app se llamó «Nivel» hasta la 0.10.0. Mantiene el paquete `com.zirakusa.nivel`, la firma y los nombres `level_*`
+de MCP, para que se actualice sin desinstalar y Arka no se rompa (ver `CHANGELOG.md`).
 
-Barra inferior: **Nivel, Plomada, Ángulo, Regla, Cámara** y Ajustes.
+## Estado (1.0.0)
 
-### Nivelar
+Al abrir, **Herramientas**: una cuadrícula de tarjetas por grupos, cada una con su dibujo, su nombre y un ejemplo.
+Barra inferior: **Inicio, Nivel, Ángulo, Regla** y Ajustes. Icono de fábrica: la **mochila** (en Ajustes › Temas se
+puede volver a los demás).
 
-- **Nivel:** tubo horizontal (X), tubo vertical (Y) y ojo de buey con anillos y cruz; burbujas brillantes que se mueven
-  con la gravedad suavizada y se ponen en color de acento dentro de ±0,5°. Lecturas «X: 02,8°» y «Y: 01,5°», botón
-  **Calibrar** y linterna.
-- **Plomada:** una pesa que siempre cuelga hacia abajo, con un pequeño balanceo, y el desvío grande arriba («-0,9°»).
-- **Inclinómetro (Ángulo):** inclinación de la superficie, diana y giro «< -0,9° >»; referencia cara frontal o trasera.
-- **Cámara › Horizonte:** horizonte sobre la imagen de la cámara con el ángulo («-9°»); sirve para la pendiente de un
-  techo o una rampa. Pide el permiso con explicación.
+### Nivel
+
+- **Nivel:** tubos X e Y y ojo de buey; burbuja en acento dentro de ±0,5°; **Calibrar** y linterna.
+- **Plomada**, **Inclinómetro (Ángulo)** con cara frontal o trasera, y **Horizonte** sobre la cámara.
 
 ### Medir
 
-- **Regla:** cm o pulgadas a tamaño real (densidad real de la pantalla), en los dos bordes largos; sirve acostado.
-- **Metro (Cámara › Metro):** distancia hasta el pie de un objeto y su altura, sin láser: altura del teléfono e
-  inclinación de la cámara, con su margen de error (buena hasta unos 5–8 m). «Suelo | Techo» mide también hasta un
-  punto del techo y la altura del techo.
-- **Área por puntos (Regla › Área por puntos):** m², perímetro, cada lado y un dibujo a escala, por esquinas (hasta 50),
-  o triángulo por lados (Herón). Desde el Metro, «＋ Lado» y «＋ Punto» la llenan sin escribir.
-- **Plano (Área por puntos › icono de mapa):** la forma en una hoja A4 con cuadrícula, lados, esquinas, escala y área;
-  con la altura del techo, m² de paredes y volumen. Se guarda como PNG, PDF o SVG con «Guardar como» de Android.
-- **Metro AR (beta, Cámara › Metro › Metro AR):** con ARCore de Google, distancia del teléfono a cualquier superficie y
-  cinta entre dos puntos («Marcar»): recta, horizontal, altura y pendiente. Solo aparece si el teléfono admite ARCore.
-  Aún sin probar en teléfonos reales.
+- **Regla** en pantalla (cm o pulgadas a tamaño real).
+- **Metro** con la inclinación de la cámara (suelo o techo), con su ±.
+- **Área por puntos** (esquinas o triángulo por lados) y **Plano** A4 con paredes y volumen; ahora con **puertas,
+  ventanas y grosor de muro**, y se guarda como **PNG, PDF, SVG o DXF** (capas MUROS, PUERTAS, VENTANAS, COTAS).
 
-### Guardar y ajustar
+### Metro AR (beta, sin probar aún en un teléfono real)
 
-- **Guardar medición** y **Mediciones guardadas** (en el teléfono), con eliminar: nivel, plomada, inclinómetro, metro y
-  área.
-- **Ajustes:** Restablecer calibración, Mantener la pantalla encendida, Unidad de pendiente (°, %, mm/m), Sonido de
-  nivelación, Temas (Sistema, Claro, Oscuro, Negro y color de acento) y **Conexión IPC con Gateway Hub**.
+Con ARCore de Google (solo aparece si el teléfono lo admite). Nueve modos: **línea, altura, ángulo, distancia,
+polilínea, rectángulo, círculo, área y volumen**. ＋ pone el punto bajo la mira; **Deshacer**; un punto de una figura
+terminada se puede **arrastrar**; **linterna**; **«Cómo medir»**; **Captura** guarda la foto con las medidas dibujadas
+en **Capturas**. El área usa la fórmula del cordón (en 3D, también figuras cóncavas) y el volumen es base × altura. Un
+área terminada pasa al Plano con «→ Plano». Toda la matemática está en `data/` con pruebas; ARCore solo da los puntos.
+
+### Taller
+
+- **Calculadora de obra:** medidas con unidades, fracciones y pies-pulgadas («5' 7 3/8" + 32 cm»); resultado en la
+  unidad elegida y en pies-pulgadas. Analizador propio, sin `eval`.
+- **Conversor:** longitud, área, volumen, masa, temperatura, velocidad, presión, fuerza, potencia, caudal y ángulo
+  (también % y mm/m).
+- **Cortes de listón** (piezas en barras, desperdicio) y **Cortes de tablero** (piezas en tableros, con giro o veta);
+  dibujados y en CSV.
+- **Ingletes:** corte para una esquina, polígonos de N lados, molduras de techo (ángulo de apoyo) y botón «Del
+  inclinómetro».
+- **Anotar foto o PDF:** escala (dos puntos de largo conocido) o perspectiva (las 4 esquinas de un rectángulo real);
+  líneas, ángulos y áreas; se guarda como PNG o PDF. La foto se lee en memoria y no sale del teléfono.
+
+### Guardado
+
+- **Formularios:** campos de medida, ángulo, número, texto, sí/no, opción, varias y **fórmula** (con los otros campos
+  por su nombre), objetivo y tolerancia; una fila por cosa medida; **CSV y PDF**.
+- **Capturas:** carpetas, búsqueda, orden y **papelera de 30 días**; compartir o guardar como PNG.
+- **Mediciones guardadas**, como antes.
+
+### Unidades
+
+Ajustes › **Unidad de longitud**: mm, cm, m, in, ft, yd, en toda la app (Metro, Área, Plano, Metro AR, Capturas,
+Formularios, Calculadora). La pendiente sigue en °, % o mm/m.
 
 ### Herramientas para Arka (IPC firmado)
 
-Todas solo leen o calculan; ninguna escribe en el teléfono. Mismo canal IPC con Gateway Hub (módulo `level_`) que las
-demás apps.
+Todas solo leen o calculan; ninguna escribe en el teléfono. Mismo canal IPC con Gateway Hub (módulo `level_`).
 
 | Herramienta | Qué hace |
 |---|---|
@@ -51,15 +70,26 @@ demás apps.
 | `level_measurements` | Mediciones guardadas, de la más nueva a la más vieja. |
 | `level_distance` | Lo que mide el Metro: distancia, con su ±; también al techo. |
 | `level_area` | Área y perímetro por puntos, por lados (a, b, c) o por ancho y largo. |
-| `level_plan` | El plano en SVG con área, paredes y volumen. |
+| `level_plan` | El plano en SVG o DXF con área, paredes, volumen, puertas y ventanas. |
 | `level_ar_tape` | Lo que mide Metro AR mientras está abierto. |
+| `level_ar_shapes` | Las figuras de Metro AR en vivo, o calcula una figura con puntos dados. |
+| `level_captures` | Las capturas guardadas (carpetas, títulos y medidas; nunca la imagen). |
+| `level_forms` | Los formularios y sus filas con las fórmulas calculadas. |
+| `level_calc` | La calculadora de obra. |
+| `level_convert` | El conversor de unidades. |
+| `level_cut_boards` | Cortes de listón. |
+| `level_cut_sheets` | Cortes de tablero. |
+| `level_miter` | Ingletes y molduras. |
+| `level_photo_measure` | Medidas sobre una foto con escala o perspectiva (con píxeles dados). |
 
 ### Privacidad
 
-Sin anuncios ni estadísticas; sin permiso de internet (solo cámara). Ajustes y mediciones se quedan en el teléfono. La
-cámara no guarda imágenes. ARCore es de Google y se rige por su política de privacidad.
+Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara). Ajustes, mediciones, capturas y
+formularios se quedan en el teléfono, fuera de las copias en la nube. Solo se guarda una foto cuando tocas «Captura» en
+Metro AR. ARCore es de Google y se rige por su política de privacidad.
 
-APK: [`android/Nivel-0.10.0.apk`](android/Nivel-0.10.0.apk) (`com.zirakusa.nivel`, firmado como Stone y Gateway Hub).
+APK: [`android/Herramientas-1.0.0.apk`](android/Herramientas-1.0.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
+Gateway Hub).
 
 ## Compilar y probar
 

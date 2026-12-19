@@ -1,12 +1,13 @@
 {
-  "name": "Nivel",
-  "tagline": "Nivel de burbuja, metro con la cámara y plano de la habitación",
+  "name": "Herramientas",
+  "tagline": "Nivel, metro AR, plano, calculadora de obra, cortes y formularios",
   "color": "#C6F135",
   "icon": "tienda:nivel",
   "beta": "Versión de prueba",
   "outro": "Disponible en Tienda",
   "shotsDir": "android/app/build/screenshots",
   "shots": [
+    { "file": "nivel-home.png", "caption": "Todas las herramientas en una" },
     { "file": "nivel-level.png", "caption": "Nivel de burbuja preciso" },
     { "file": "nivel-camera-metro.png", "caption": "Mide distancias con la cámara" },
     { "file": "nivel-area-points.png", "caption": "Área por puntos: m² de cualquier forma" },

@@ -1,0 +1,16 @@
+<!-- Themed (monochrome) icon for «Mochila»: a plain line drawing of a backpack of our own, drawn in the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- handle -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.5"
+        android:pathData="M46,34 L46,29 Q46,25 50,25 L58,25 Q62,25 62,29 L62,34" />
+    <!-- body -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4"
+        android:pathData="M40,34 L68,34 Q78,34 78,44 L78,78 Q78,84 72,84 L36,84 Q30,84 30,78 L30,44 Q30,34 40,34 Z" />
+    <!-- front pocket and its flap -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3"
+        android:pathData="M38,60 L70,60 L70,76 Q70,78 68,78 L40,78 Q38,78 38,76 Z M38,60 L54,66 L70,60" />
+    <!-- tools sticking out: a ruler and a pencil -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M64,20 L69,20 L69,34 L64,34 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M37,34 L37,22 L40,18 L43,22 L43,34 Z" />
+</vector>

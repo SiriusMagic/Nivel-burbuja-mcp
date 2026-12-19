@@ -71,9 +71,9 @@ object ArDrawing {
         figures.forEachIndexed { fi, f ->
             val m = f.measures(cursor, camera, liveHeight)
             val open = !f.done && !f.raising && cursor != null
-            val pts = f.corners + if (open && f.kind != Kind.DISTANCE) listOf(cursor!!) else emptyList()
+            val pts = f.corners + if (open && f.kind != Kind.DISTANCE) listOf(cursor) else emptyList()
             val shown = when (f.kind) {
-                Kind.RECTANGLE -> if (open && f.points.size == 2) Shapes.rectangle(f.points[0], f.points[1], cursor!!) else pts
+                Kind.RECTANGLE -> if (open && f.points.size == 2) Shapes.rectangle(f.points[0], f.points[1], cursor) else pts
                 Kind.HEIGHT -> if (f.points.size == 1 && liveHeight != null) listOf(f.points[0], Shapes.raised(f.points[0], liveHeight)) else pts
                 else -> pts
             }

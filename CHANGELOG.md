@@ -1,3 +1,52 @@
+# Herramientas 1.0.0: «Nivel» pasa a ser una caja de herramientas
+
+- **Nombre nuevo: Herramientas.** El icono de fábrica es la **mochila** (la foto del dueño; con contorno propio para
+  los iconos temáticos). Los demás iconos siguen en Ajustes › Temas.
+  - **Se mantienen** el paquete `com.zirakusa.nivel`, la firma y los nombres `level_*` de MCP (también en las
+    herramientas nuevas): así la 1.0.0 se instala encima de la 0.10.0 sin desinstalar ni perder ajustes ni
+    mediciones, y Arka sigue encontrando las herramientas de siempre.
+- **Inicio: cuadrícula «Herramientas».** Tarjetas por grupos (Nivel, Medir, Metro AR, Taller, Guardado) con un dibujo
+  propio, el nombre y un ejemplo. Barra inferior: Inicio, Nivel, Ángulo, Regla y Ajustes; «Atrás» sube un paso hasta
+  Inicio.
+- **Unidad de longitud** (Ajustes): mm, cm, m, in, ft o yd en toda la app.
+- **Metro AR completo (beta, sin probar todavía en un teléfono real):** nueve modos (línea, altura, ángulo, distancia,
+  polilínea, rectángulo, círculo, área y volumen), **Deshacer**, **arrastrar** los puntos de una figura terminada,
+  **linterna**, **«Cómo medir»**, avisos de poca luz, movimiento rápido o falta de textura, y **Captura**: la foto con
+  las medidas dibujadas, guardada en el teléfono. Área con la fórmula del cordón (también cóncavas) y volumen = base ×
+  altura. «→ Plano» lleva un área al Plano.
+  - Arka: `level_ar_shapes`. «¿Cuánto mide lo que estoy midiendo con Metro AR?», «superficie de un suelo con esquinas
+    (0,0,0), (4,0,0), (4,0,3) y (0,0,3)».
+- **Capturas:** carpetas, búsqueda, orden (recientes, antiguas, A–Z, Z–A), renombrar, mover, compartir, guardar PNG y
+  **papelera de 30 días**. Todo en el teléfono.
+  - Arka: `level_captures` (títulos, carpetas y medidas; nunca la imagen). «¿Qué capturas tengo en la carpeta Cocina?».
+- **Calculadora de obra:** medidas con unidades, fracciones y pies-pulgadas; analizador propio sin `eval`.
+  - Arka: `level_calc`. «Calcula 5 pies 7 y 3/8 más 32 centímetros», «¿cuánto es 2,4 m por 3,1 m?».
+- **Conversor** de 11 categorías (longitud, área, volumen, masa, temperatura, velocidad, presión, fuerza, potencia,
+  caudal y ángulo, también % y mm/m).
+  - Arka: `level_convert`. «Convierte 30 psi a bar», «¿cuántos grados son un 8 % de pendiente?».
+- **Cortes de listón:** piezas en barras de stock con el corte de la sierra, el desperdicio y CSV.
+  - Arka: `level_cut_boards`. «¿Cuántos listones de 2440 necesito para 6 piezas de 900?».
+- **Cortes de tablero:** piezas en tableros por tiras, con giro o respetando la veta, dibujadas y en CSV.
+  - Arka: `level_cut_sheets`. «¿Cuántos tableros de 2440 × 1220 para 8 piezas de 600 × 400?».
+- **Ingletes:** corte para una esquina, polígonos de N lados, molduras de techo y **«Del inclinómetro»**.
+  - Arka: `level_miter`. «¿A qué ángulo corto un inglete para una esquina de 135°?», «inglete y bisel de una moldura
+    de 38° en esquina de 90°».
+- **Anotar foto o PDF:** escala o perspectiva (4 esquinas de un rectángulo real), líneas, ángulos y áreas; PNG o PDF.
+  La foto se lee en memoria y no sale del teléfono salvo que la guardes.
+  - Arka: `level_photo_measure` (con píxeles dados; la app no envía la foto). «En una foto, si estos dos puntos son
+    1 m, ¿cuánto mide esta línea?».
+- **Formularios:** campos de medida, ángulo, número, texto, sí/no, opción, varias y fórmula, con objetivo y tolerancia;
+  filas, CSV y PDF.
+  - Arka: `level_forms`. «¿Qué superficie tienen las ventanas del formulario Ventanas?».
+- **Plano:** puertas, ventanas y grosor de muro, y **DXF** (capas MUROS, PUERTAS, VENTANAS y COTAS) además de PNG, PDF
+  y SVG.
+  - Arka: `level_plan` acepta `openings`, `wall_thickness_m`, `format` = `svg` | `dxf` y `unit`. «Hazme el plano en
+    DXF de un cuarto de 4 por 3 con una puerta de 80 cm».
+- **Privacidad:** sigue sin permiso de internet, anuncios, estadísticas, cuentas ni servidor. Las capturas y los
+  formularios se guardan solo en el teléfono, fuera de las copias.
+- **Fuera de esta versión** (motivo en `ROADMAP.md`): visor 3D, vídeo, escáner de QR y documentos, etiquetas, dictado
+  (ya lo hace Notas) y los aparatos Bluetooth de otras marcas.
+
 # Nivel 0.10.0: plano de la habitación y Metro AR (beta)
 
 - **Plano** (Área por puntos › icono de mapa): la forma dibujada como plano en una hoja A4, con cuadrícula, la

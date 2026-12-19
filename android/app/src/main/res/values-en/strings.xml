@@ -1,10 +1,8 @@
 <resources>
     <string name="app_name">Herramientas</string>
     <string name="tab_level">Level</string>
-    <string name="tab_plumb">Plumb</string>
     <string name="tab_incline">Angle</string>
     <string name="tab_ruler">Ruler</string>
-    <string name="tab_camera">Camera</string>
     <string name="settings">Settings</string>
     <string name="calibrate">Calibrate</string>
     <string name="flashlight">Flashlight</string>
@@ -134,22 +132,13 @@
     <string name="plan_height_hint">With the ceiling height you also get the walls\' m² (paint, tiles) and the volume. The metro has it at %1$s.</string>
     <string name="plan_no_shape">First draw a shape in Area by points.</string>
     <string name="plan_save_hint">It is saved where you choose (Downloads, Drive…). Herramientas sends nothing.</string>
-    <string name="plan_saved">Plan saved</string>
-    <string name="plan_not_saved">The plan could not be saved</string>
     <string name="plan_perimeter">Perimeter</string>
     <string name="plan_walls">Walls</string>
     <string name="plan_ceiling_at">ceiling at</string>
     <string name="plan_volume">Volume</string>
     <string name="ar_title">AR metro · beta</string>
     <string name="ar_open">AR metro (beta)</string>
-    <string name="ar_depth">Depth</string>
-    <string name="ar_planes">Flat surfaces</string>
     <string name="ar_to_surface">From the phone to the cross</string>
-    <string name="ar_from_mark">From the mark: %1$s\nLevel %2$s · height %3$s · slope %4$s</string>
-    <string name="ar_mark">Mark</string>
-    <string name="ar_unmark">Remove mark</string>
-    <string name="ar_mark_first">Mark a point and aim at the other end of the side</string>
-    <string name="ar_open_area">See in Area by points ›</string>
     <string name="ar_starting">Opening ARCore…</string>
     <string name="ar_unsupported">This phone does not support ARCore. The camera metro still works.</string>
     <string name="ar_install">Install «Google Play Services for AR» from the Play Store and come back.</string>
@@ -262,7 +251,7 @@
     <string name="save_pdf">Save PDF</string>
     <string name="save_png">Save PNG</string>
     <string name="calc_expression">Calculation</string>
-    <string name="calc_hint">Type measures with units: 2.5 m + 30 cm, 5\' 7 1/2\", 3 1/4 in * 4, sqrt(9 m2).</string>
+    <string name="calc_hint">Type measures with units: 2.5 m + 30 cm, 5\' 7 3/8\", 2 5/16 in * 4, sqrt(9 m2).</string>
     <string name="convert_value">Value</string>
     <string name="convert_from">From</string>
     <string name="convert_to">To</string>

@@ -208,7 +208,7 @@ private class ArMetro(private val activity: Activity, private val state: ArState
         val buffer = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.nativeOrder())
         GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer)
         buffer.rewind()
-        val upside = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val upside = androidx.core.graphics.createBitmap(width, height)
         upside.copyPixelsFromBuffer(buffer)
         val flip = android.graphics.Matrix().apply { preScale(1f, -1f) }
         android.graphics.Bitmap.createBitmap(upside, 0, 0, width, height, flip, false).also { upside.recycle() }
