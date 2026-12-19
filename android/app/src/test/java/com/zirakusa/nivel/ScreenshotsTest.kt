@@ -19,6 +19,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.nivel.data.MapValues
 import com.zirakusa.nivel.data.SlopeUnit
+import com.zirakusa.nivel.ui.AppActions
 import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.NivelApp
 import com.zirakusa.nivel.ui.Page
@@ -101,11 +102,33 @@ class ScreenshotsTest {
         }
         compose.onNodeWithText("12,00 m²").assertExists()
         shot("area-points")
+        // «Plano»: the same L-shaped room as a plan, with the ceiling for the walls and volume.
+        compose.onNodeWithContentDescription("Plano").performClick()
+        compose.runOnIdle { a.planTitle = "Dormitorio"; a.planHeight = "2,5" }
+        compose.onNodeWithText("PDF").assertExists()
+        shot("plan")
+        compose.onNodeWithContentDescription("Atrás").performClick()
         compose.onNodeWithText("Triángulo por lados").performClick()
         compose.runOnIdle { a.sides[0] = "3"; a.sides[1] = "4"; a.sides[2] = "5" }
         compose.onNodeWithText("6,00 m²").assertExists()
         shot("area-triangle")
         assertEquals(6.0, state.saveArea()!!.x, 1e-9)
+    }
+
+    /** Metro AR (beta): the distance to a wall and the tape from a mark up to the ceiling, with ARCore faked. */
+    @Test fun arMetro() {
+        state.cameraAllowed = true; state.page = com.zirakusa.nivel.ui.Page.AR
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, AppActions(arOffered = true), preview = placeholder) } }
+        compose.onNodeWithText("Mueve el teléfono", substring = true).assertDoesNotExist()
+        compose.runOnIdle { state.ar.depth = true; state.ar.onFrame(false, null, null) }
+        compose.onNodeWithText("Mueve el teléfono", substring = true).assertExists()
+        compose.runOnIdle {
+            state.ar.onFrame(true, com.zirakusa.nivel.data.Tape.Point3(0.0, 0.0, -3.0), 3.0); state.ar.mark()
+            state.ar.onFrame(true, com.zirakusa.nivel.data.Tape.Point3(0.0, 2.4, -3.0), 3.9)
+        }
+        compose.onNodeWithText("3,90 m").assertExists()
+        shot("ar-metro")
+        state.ar.stop()
     }
 
     /** En horizontal cada pestaña cabe sin solaparse (antes se reutilizaba la vertical aplastada). */

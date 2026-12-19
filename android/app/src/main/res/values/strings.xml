@@ -127,4 +127,34 @@
         <item quantity="one">Área: %1$d punto</item>
         <item quantity="other">Área: %1$d puntos</item>
     </plurals>
+    <string name="plan_title">Plano</string>
+    <string name="plan_default_title">Plano de la habitación</string>
+    <string name="plan_name">Nombre</string>
+    <string name="plan_height">Techo (m)</string>
+    <string name="plan_height_hint">Con la altura del techo salen los m² de paredes (pintura, cerámica) y el volumen. En el metro la tienes en %1$s.</string>
+    <string name="plan_no_shape">Primero dibuja una forma en Área por puntos.</string>
+    <string name="plan_save_hint">Se guarda donde elijas (Descargas, Drive…). Nivel no envía nada.</string>
+    <string name="plan_saved">Plano guardado</string>
+    <string name="plan_not_saved">No se pudo guardar el plano</string>
+    <string name="plan_perimeter">Perímetro</string>
+    <string name="plan_walls">Paredes</string>
+    <string name="plan_ceiling_at">techo a</string>
+    <string name="plan_volume">Volumen</string>
+    <string name="ar_title">Metro AR · beta</string>
+    <string name="ar_open">Metro AR (beta)</string>
+    <string name="ar_depth">Profundidad</string>
+    <string name="ar_planes">Superficies planas</string>
+    <string name="ar_to_surface">Del teléfono a la mira</string>
+    <string name="ar_from_mark">Desde la marca: %1$s\nHorizontal %2$s · altura %3$s · pendiente %4$s</string>
+    <string name="ar_mark">Marcar</string>
+    <string name="ar_unmark">Quitar marca</string>
+    <string name="ar_mark_first">Marca un punto y apunta al otro extremo del lado</string>
+    <string name="ar_open_area">Ver en Área por puntos ›</string>
+    <string name="ar_starting">Abriendo ARCore…</string>
+    <string name="ar_unsupported">Este teléfono no admite ARCore. El Metro de la cámara sigue funcionando.</string>
+    <string name="ar_install">Instala «Servicios de Google Play para RA» desde Play Store y vuelve aquí.</string>
+    <string name="ar_look_around">Mueve el teléfono despacio de un lado a otro para que reconozca el lugar.</string>
+    <string name="ar_no_surface">No hay superficie en la mira: apunta a algo con textura o acércate un poco.</string>
+    <string name="ar_failed">No se pudo abrir la cámara con ARCore. Ciérrala en otras apps y vuelve a entrar.</string>
+    <string name="ar_privacy">Esta función usa Servicios de Google Play para RA (ARCore), de Google LLC, sujeto a la política de privacidad de Google. Nivel no guarda ni envía imágenes.</string>
 </resources>

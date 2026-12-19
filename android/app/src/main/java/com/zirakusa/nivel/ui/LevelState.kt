@@ -25,7 +25,7 @@ import com.zirakusa.nivel.ui.theme.ThemeMode
 enum class Tab { LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
 
 /** Pages over the tabs. */
-enum class Page { MAIN, MEASUREMENTS, AREA }
+enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR }
 
 /**
  * The only owner of what the screens show: the smoothed gravity (in screen axes) and everything measured from it, the
@@ -141,6 +141,8 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
 
     /** Área por puntos: the page's own state ([AreaState]); «Guardar» keeps its m² and perimeter in Mediciones. */
     val area = AreaState()
+    /** Metro AR (ARCore), while its page is open. */
+    val ar = ArState()
     fun saveArea(): Measurement? {
         val shape = area.result.shape ?: return null
         return store.add(Mode.AREA, Tilt(shape.area, shape.perimeter), now()).also { measurements = store.list() }

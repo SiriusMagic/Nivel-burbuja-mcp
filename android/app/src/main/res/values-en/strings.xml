@@ -127,4 +127,34 @@
         <item quantity="one">Area: %1$d point</item>
         <item quantity="other">Area: %1$d points</item>
     </plurals>
+    <string name="plan_title">Plan</string>
+    <string name="plan_default_title">Room plan</string>
+    <string name="plan_name">Name</string>
+    <string name="plan_height">Ceiling (m)</string>
+    <string name="plan_height_hint">With the ceiling height you also get the walls\' m² (paint, tiles) and the volume. The metro has it at %1$s.</string>
+    <string name="plan_no_shape">First draw a shape in Area by points.</string>
+    <string name="plan_save_hint">It is saved where you choose (Downloads, Drive…). Nivel sends nothing.</string>
+    <string name="plan_saved">Plan saved</string>
+    <string name="plan_not_saved">The plan could not be saved</string>
+    <string name="plan_perimeter">Perimeter</string>
+    <string name="plan_walls">Walls</string>
+    <string name="plan_ceiling_at">ceiling at</string>
+    <string name="plan_volume">Volume</string>
+    <string name="ar_title">AR metro · beta</string>
+    <string name="ar_open">AR metro (beta)</string>
+    <string name="ar_depth">Depth</string>
+    <string name="ar_planes">Flat surfaces</string>
+    <string name="ar_to_surface">From the phone to the cross</string>
+    <string name="ar_from_mark">From the mark: %1$s\nLevel %2$s · height %3$s · slope %4$s</string>
+    <string name="ar_mark">Mark</string>
+    <string name="ar_unmark">Remove mark</string>
+    <string name="ar_mark_first">Mark a point and aim at the other end of the side</string>
+    <string name="ar_open_area">See in Area by points ›</string>
+    <string name="ar_starting">Opening ARCore…</string>
+    <string name="ar_unsupported">This phone does not support ARCore. The camera metro still works.</string>
+    <string name="ar_install">Install «Google Play Services for AR» from the Play Store and come back.</string>
+    <string name="ar_look_around">Move the phone slowly from side to side so it recognises the place.</string>
+    <string name="ar_no_surface">No surface under the cross: aim at something with texture or get a little closer.</string>
+    <string name="ar_failed">The camera could not be opened with ARCore. Close it in other apps and come back.</string>
+    <string name="ar_privacy">This feature uses Google Play Services for AR (ARCore), provided by Google LLC and governed by the Google Privacy Policy. Nivel stores and sends no images.</string>
 </resources>

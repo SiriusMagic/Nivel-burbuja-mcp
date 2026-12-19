@@ -25,6 +25,7 @@ enum class SlopeUnit(val key: String) {
 /** Spanish numbers on screen: decimal comma, «02,8°», «4,9 %», «49 mm/m». A rounded −0 is shown as 0. */
 object Format {
     private val SPANISH: Locale = Locale.forLanguageTag("es-ES")
+    fun cubicMetres(value: Double): String = String.format(SPANISH, "%.2f m³", value)
 
     fun round1(value: Double): Double = (round(value * 10) / 10).let { if (it == -0.0) 0.0 else it }
 

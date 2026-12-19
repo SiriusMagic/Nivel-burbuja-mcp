@@ -85,6 +85,10 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 color = if (on) LevelColors.OnAccent else Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
+    if (state.base == null && actions.arOffered) Text(stringResource(R.string.ar_open),
+        Modifier.align(Alignment.TopStart).systemBarsPadding().padding(start = 16.dp, top = 136.dp).clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.5f)).clickable { state.page = Page.AR }.padding(horizontal = 16.dp, vertical = 10.dp),
+        color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp)
         .clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {

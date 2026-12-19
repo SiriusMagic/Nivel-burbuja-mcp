@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -37,6 +38,9 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         TopRow(stringResource(R.string.area_title), left = {
             RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = onBack)
         }, right = {
+            RoundButton(Icons.Outlined.Map, stringResource(R.string.plan_title)) {
+                if (area.result.shape != null) state.page = com.zirakusa.nivel.ui.Page.PLAN else actions.toast(R.string.plan_no_shape)
+            }
             RoundButton(Icons.Outlined.RestartAlt, stringResource(R.string.area_clear), onClick = area::clear)
             RoundButton(Icons.Outlined.BookmarkAdd, stringResource(R.string.save)) {
                 actions.toast(if (state.saveArea() != null) R.string.saved else R.string.area_nothing)

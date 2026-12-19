@@ -1,3 +1,23 @@
+# Nivel 0.10.0: plano de la habitación y Metro AR (beta)
+
+- **Plano** (Área por puntos › icono de mapa): la forma dibujada como plano en una hoja A4, con cuadrícula, la
+  medida de cada lado, las esquinas A, B, C…, la escala y el área. Con la **altura del techo** también da los m² de
+  **paredes** (perímetro × altura, para pintura o cerámica) y el **volumen** (m³, para el aire acondicionado).
+  - Se guarda como **PNG, PDF o SVG** donde elijas con «Guardar como» de Android (Descargas, Drive…). Nivel sigue
+    sin permiso de internet y no envía nada.
+- **Metro AR (beta, para testers)** (Cámara › Metro › «Metro AR»): usa ARCore de Google, que sigue el teléfono en el
+  espacio. Mide del teléfono a **cualquier superficie** (pared, techo, tejado, suelo), no solo al suelo.
+  - Con la profundidad de ARCore, en los teléfonos que la tienen, sirve en cualquier superficie con textura; sin ella,
+    en las superficies planas que reconozca.
+  - **«Marcar»** y apuntar a otro punto: la cinta entre los dos (recta, horizontal, altura) y la **pendiente**, por
+    ejemplo de un tejado.
+  - «＋ Punto» pone la esquina en Área por puntos con su posición real; «＋ Lado» anota la cinta como lado.
+  - Solo aparece si el teléfono admite ARCore. Si falta «Servicios de Google Play para RA», Play Store lo ofrece. ARCore
+    es de Google y se rige por su política de privacidad (lo dice la pantalla); Nivel no guarda ni envía imágenes.
+  - Sin probar aún en teléfonos reales: está en beta para que los testers digan cómo mide.
+- **Arka:** herramientas nuevas `level_plan` (el plano en SVG con área, paredes y volumen; solo calcula) y
+  `level_ar_tape` (lo que mide Metro AR mientras está abierto; solo lee).
+
 # Nivel 0.9.0: área por puntos y metro al techo
 
 - **Área por puntos** (Regla › «Área por puntos», página propia): m², perímetro, cada lado y un dibujo a escala.

@@ -1,6 +1,7 @@
 package com.zirakusa.nivel.mcp
 
 import com.zirakusa.nivel.data.Area
+import com.zirakusa.nivel.data.Plan
 import com.zirakusa.nivel.data.Distance
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.data.Measurement
@@ -23,6 +24,8 @@ interface LevelData {
     fun phoneHeight(): Double = Distance.DEFAULT_HEIGHT
     /** Cámara › Metro › Techo: how high the ceiling is, in metres. */
     fun ceilingHeight(): Double = Distance.DEFAULT_CEILING
+    /** Metro AR: what it sees now, or null when its page is closed. */
+    fun arTape(): com.zirakusa.nivel.data.Tape.Live? = null
     fun now(): Long = System.currentTimeMillis()
 }
 
@@ -70,6 +73,19 @@ object LevelTools {
                     .put("x", JSONObject().put("type", "number")).put("y", JSONObject().put("type", "number")))),
                 "a" to side("Triangle side a, metres."), "b" to side("Triangle side b, metres."), "c" to side("Triangle side c, metres."),
                 "width" to side("Rectangle width, metres."), "length" to side("Rectangle length, metres."))),
+        Tool("level_plan", "Plano: a room plan of a shape, as an SVG page (A4, white): a 1 m grid, the shape, each side's length, the " +
+            "corners A, B, C…, a scale bar and the totals. The same shape arguments as level_area (ONE of points, a+b+c, or width+length); " +
+            "with ceiling_height_m it also gives the walls' m² (perimeter × height) and the volume. Pure calculation: nothing is read or saved.", false,
+            schema("points" to JSONObject().put("type", "array").put("description", "Corners in order, each {\"x\": m, \"y\": m}.")
+                .put("items", JSONObject().put("type", "object").put("properties", JSONObject()
+                    .put("x", JSONObject().put("type", "number")).put("y", JSONObject().put("type", "number")))),
+                "a" to side("Triangle side a, metres."), "b" to side("Triangle side b, metres."), "c" to side("Triangle side c, metres."),
+                "width" to side("Rectangle width, metres."), "length" to side("Rectangle length, metres."),
+                "ceiling_height_m" to side("Ceiling height, metres (optional): adds walls_m2 and volume_m3."),
+                "title" to JSONObject().put("type", "string").put("description", "Title on top of the plan (optional, up to 60 letters)."))),
+        Tool("level_ar_tape", "Metro AR (beta, Google's ARCore): the distance from the phone to whatever the cross touches (a wall, the " +
+            "ceiling, a roof, the floor) and, when the person marked a point, the tape from it: straight, level and upright metres and the " +
+            "slope in degrees (a roof's pitch). Needs Nivel › Cámara › Metro › Metro AR open on the phone; read only.", false, schema()),
     )
 
     private fun side(description: String) = JSONObject().put("type", "number").put("description", description)
@@ -84,6 +100,8 @@ object LevelTools {
             "level_reading" -> reading(args, data)
             "level_distance" -> distance(args, data)
             "level_area" -> area(args)
+            "level_plan" -> plan(args)
+            "level_ar_tape" -> arTape(data)
             "level_calibration" -> data.calibration().let { c ->
                 JSONObject().put("calibrated", c != Tilt.ZERO).put("offset_x_degrees", Format.round1(c.x)).put("offset_y_degrees", Format.round1(c.y))
             }
@@ -130,10 +148,48 @@ object LevelTools {
     }
 
     private fun area(args: JSONObject): JSONObject {
+        val (_, shape) = shapeOf(args)
+        return JSONObject().put("area_m2", Format.round2(shape.area)).put("perimeter_m", Format.round2(shape.perimeter))
+            .put("sides_m", JSONArray(shape.sides.map(Format::round2))).put("angles_degrees", JSONArray(shape.angles.map(Format::round1)))
+            .put("text", "${Format.squareMetres(shape.area)}, perímetro ${Format.metres(shape.perimeter)}")
+    }
+
+    private fun arTape(data: LevelData): JSONObject {
+        val live = data.arTape()?.takeIf { data.now() - it.at <= FRESH_MS }
+            ?: throw ToolFailure("NO_READING", "Metro AR is not measuring: open Nivel › Cámara › Metro › Metro AR and aim the cross at a surface.")
+        return JSONObject().put("distance_m", Format.round2(live.distance)).put("text", Format.metres(live.distance))
+            .put("depth", live.depth).put("age_ms", data.now() - live.at)
+            .put("tape", live.span?.let {
+                JSONObject().put("straight_m", Format.round2(it.straight)).put("level_m", Format.round2(it.level))
+                    .put("upright_m", Format.round2(it.upright)).put("slope_degrees", Format.round1(it.slopeDegrees))
+            } ?: JSONObject.NULL)
+    }
+
+    private fun plan(args: JSONObject): JSONObject {
+        val (corners, shape) = shapeOf(args)
+        val height = if (!args.has("ceiling_height_m")) null else (args.opt("ceiling_height_m") as? Number)?.toDouble()
+            ?.takeIf { it.isFinite() && it > 0 && it <= Distance.MAX_CEILING }
+            ?: throw ToolFailure("BAD_ARGUMENT", "ceiling_height_m must be a number of metres above 0 and up to ${Distance.MAX_CEILING}.")
+        val title = if (!args.has("title")) "Plano" else (args.opt("title") as? String)?.trim()?.takeIf { it.isNotEmpty() && it.length <= 60 }
+            ?: throw ToolFailure("BAD_ARGUMENT", "title must be text of 1 to 60 letters.")
+        val room = Plan.room(shape, height)
+        return JSONObject().put("svg", Plan.svg(Plan.drawing(corners, shape, title, height)))
+            .put("area_m2", Format.round2(shape.area)).put("perimeter_m", Format.round2(shape.perimeter))
+            .put("corners", JSONArray(corners.mapIndexed { i, p ->
+                JSONObject().put("name", Plan.letter(i)).put("x", Format.round2(p.x)).put("y", Format.round2(p.y))
+            }))
+            .apply { room?.let { put("walls_m2", Format.round2(it.walls)).put("volume_m3", Format.round2(it.volume)).put("ceiling_height_m", Format.round2(height!!)) } }
+            .put("text", "Plano de ${Format.squareMetres(shape.area)}, perímetro ${Format.metres(shape.perimeter)}" +
+                (room?.let { ", paredes ${Format.squareMetres(it.walls)}, volumen ${Format.cubicMetres(it.volume)}" } ?: ""))
+    }
+
+    /** The shape the arguments give (points, triangle or rectangle) and its corners to draw. */
+    private fun shapeOf(args: JSONObject): Pair<List<Area.Point>, Area.Shape> {
         fun metres(key: String): Double = (args.opt(key) as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 && it <= Area.MAX_METRES }
             ?: throw ToolFailure("BAD_ARGUMENT", "$key must be a number of metres above 0 and up to ${Area.MAX_METRES.toInt()}.")
         val given = listOf(args.has("points"), listOf("a", "b", "c").any(args::has), listOf("width", "length").any(args::has)).count { it }
         if (given != 1) throw ToolFailure("BAD_ARGUMENT", "Give exactly one of: points, or a, b and c, or width and length.")
+        var corners: List<Area.Point> = emptyList()
         val result = when {
             args.has("points") -> {
                 val array = args.opt("points") as? JSONArray ?: throw ToolFailure("BAD_ARGUMENT", "points must be an array of {x, y}.")
@@ -143,10 +199,11 @@ object LevelTools {
                     fun coord(k: String) = (o.opt(k) as? Number)?.toDouble()?.takeIf { it.isFinite() && kotlin.math.abs(it) <= Area.MAX_METRES }
                         ?: throw ToolFailure("BAD_ARGUMENT", "points[$i].$k must be a number of metres.")
                     Area.Point(coord("x"), coord("y"))
-                })
+                }.also { corners = it })
             }
-            args.has("width") || args.has("length") -> Area.rectangle(metres("width"), metres("length"))
-            else -> Area.triangle(metres("a"), metres("b"), metres("c"))
+            args.has("width") || args.has("length") -> metres("width").let { w -> metres("length").let { l ->
+                corners = listOf(Area.Point(0.0, 0.0), Area.Point(w, 0.0), Area.Point(w, l), Area.Point(0.0, l)); Area.rectangle(w, l) } }
+            else -> listOf(metres("a"), metres("b"), metres("c")).let { (a, b, c) -> corners = Plan.triangleCorners(a, b, c).orEmpty(); Area.triangle(a, b, c) }
         }
         val shape = result.shape ?: throw ToolFailure("NOT_A_SHAPE", when (result.problem) {
             Area.Problem.CROSSING -> "The sides cross: give the corners in order, going round the shape."
@@ -154,9 +211,7 @@ object LevelTools {
             Area.Problem.NOT_POSITIVE -> "The points are in a line: they enclose no area."
             else -> "At least 3 different points are needed."
         })
-        return JSONObject().put("area_m2", Format.round2(shape.area)).put("perimeter_m", Format.round2(shape.perimeter))
-            .put("sides_m", JSONArray(shape.sides.map(Format::round2))).put("angles_degrees", JSONArray(shape.angles.map(Format::round1)))
-            .put("text", "${Format.squareMetres(shape.area)}, perímetro ${Format.metres(shape.perimeter)}")
+        return corners to shape
     }
 
     private fun measurements(args: JSONObject, data: LevelData): JSONObject {

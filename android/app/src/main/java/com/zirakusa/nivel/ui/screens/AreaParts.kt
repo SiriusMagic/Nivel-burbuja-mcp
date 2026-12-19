@@ -127,9 +127,10 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         }
     }
 
-@Composable private fun Number(value: String, label: String, modifier: Modifier, onChange: (String) -> Unit) =
-    OutlinedTextField(value, { onChange(it.filter { c -> c.isDigit() || c == ',' || c == '.' || c == '-' }.take(9)) }, modifier,
-        label = { Text(label) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+@Composable internal fun Number(value: String, label: String, modifier: Modifier, text: Boolean = false, onChange: (String) -> Unit) =
+    OutlinedTextField(value, { onChange(if (text) it.take(60) else it.filter { c -> c.isDigit() || c == ',' || c == '.' || c == '-' }.take(9)) }, modifier,
+        label = { Text(label) }, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = if (text) KeyboardType.Text else KeyboardType.Decimal),
         colors = OutlinedTextFieldDefaults.colors(focusedTextColor = LevelColors.Text, unfocusedTextColor = LevelColors.Text,
             focusedBorderColor = LevelColors.Accent, unfocusedBorderColor = LevelColors.Muted, focusedLabelColor = LevelColors.AccentText,
             unfocusedLabelColor = LevelColors.Muted, cursorColor = LevelColors.Accent))
