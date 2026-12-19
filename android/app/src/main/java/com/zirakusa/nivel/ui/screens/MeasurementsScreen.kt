@@ -69,8 +69,8 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 Mode.LEVEL -> "X: ${Format.degrees(m.x)}   Y: ${Format.degrees(m.y)}"
                 Mode.PLUMB -> Format.angle(m.x)
                 Mode.INCLINE -> "${Format.angle(m.x)}   < ${Format.angle(m.y)} >"
-                Mode.DISTANCE -> "↔ ${Format.metres(m.x)}" + if (m.y > 0) "   ↕ ${Format.metres(m.y)}" else ""
-                Mode.AREA -> "${Format.squareMetres(m.x)}   ⟲ ${Format.metres(m.y)}"
+                Mode.DISTANCE -> "↔ ${len(m.x)}" + if (m.y > 0) "   ↕ ${len(m.y)}" else ""
+                Mode.AREA -> "${sq(m.x)}   ⟲ ${len(m.y)}"
             }, fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = LevelColors.AccentText)
             Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(m.at)), color = LevelColors.Muted, fontSize = 13.sp)
         }

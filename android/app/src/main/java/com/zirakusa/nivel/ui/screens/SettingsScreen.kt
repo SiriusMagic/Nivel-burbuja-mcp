@@ -60,6 +60,9 @@ import com.zirakusa.familia.ui.FamiliaMcp
                 Text(stringResource(R.string.slope_unit), fontSize = 17.sp)
                 Segmented(listOf(R.string.unit_degrees, R.string.unit_percent, R.string.unit_mm).map { stringResource(it) }, state.unit.ordinal,
                     Modifier.fillMaxWidth()) { state.changeUnit(SlopeUnit.entries[it]) }
+                Text(stringResource(R.string.length_unit), fontSize = 17.sp)
+                val units = com.zirakusa.nivel.data.LengthUnit.entries
+                Chips(units.map { it.symbol }, units.indexOf(state.lengthUnit)) { state.changeLengthUnit(units[it]) }
             }
         }
         Group { Item(stringResource(R.string.measurements), state.measurements.size.toString()) { state.page = Page.MEASUREMENTS } }

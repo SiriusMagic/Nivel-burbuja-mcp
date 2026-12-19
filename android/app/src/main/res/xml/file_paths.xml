@@ -1,0 +1,4 @@
+<!-- «Capturas» › Compartir: only the captures folder is offered to the app the person shares with. -->
+<paths>
+    <files-path name="captures" path="captures/" />
+</paths>

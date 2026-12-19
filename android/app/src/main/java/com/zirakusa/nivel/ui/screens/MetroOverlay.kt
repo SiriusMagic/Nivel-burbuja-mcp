@@ -95,13 +95,13 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         if (state.ceiling && state.base == null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.metro_ceiling_height), color = Color.White, fontSize = 14.sp)
             Step(Icons.Outlined.Remove, stringResource(R.string.metro_lower)) { state.changeCeilingHeight(state.ceilingHeight - STEP) }
-            Text(Format.metres(state.ceilingHeight), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(len(state.ceilingHeight), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Step(Icons.Outlined.Add, stringResource(R.string.metro_higher)) { state.changeCeilingHeight(state.ceilingHeight + STEP) }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.metro_phone_height), color = Color.White, fontSize = 14.sp)
             Step(Icons.Outlined.Remove, stringResource(R.string.metro_lower)) { state.changePhoneHeight(state.phoneHeight - STEP) }
-            Text(Format.metres(state.phoneHeight), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(len(state.phoneHeight), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Step(Icons.Outlined.Add, stringResource(R.string.metro_higher)) { state.changePhoneHeight(state.phoneHeight + STEP) }
         }
         val base = state.base
@@ -111,7 +111,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
             Text(stringResource(if (state.ceiling) R.string.metro_ceiling_hint else R.string.metro_hint), color = Color.White.copy(alpha = 0.8f),
                 fontSize = 13.sp, textAlign = TextAlign.Center)
         } else {
-            Text("${stringResource(R.string.metro_distance)}: ${Format.metres(base)}", color = Color.White, fontSize = 14.sp)
+            Text("${stringResource(R.string.metro_distance)}: ${len(base)}", color = Color.White, fontSize = 14.sp)
             Reading(stringResource(R.string.metro_height), state.objectHeight?.let(Format::metres), null)
             Text(stringResource(R.string.metro_height_hint), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, textAlign = TextAlign.Center)
         }
@@ -152,7 +152,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
     if (area.fromMetro > 0) Text(
         (if (area.kind == AreaState.Kind.POINTS) pluralStringResource(R.plurals.area_noted_points, area.parsed.size, area.parsed.size)
             else stringResource(R.string.area_noted_sides, 3 - area.missing)) +
-            (area.result.shape?.let { " · ${Format.squareMetres(it.area)}" } ?: "") + "  ›",
+            (area.result.shape?.let { " · ${sq(it.area)}" } ?: "") + "  ›",
         Modifier.clip(CircleShape).clickable { state.page = Page.AREA }.padding(horizontal = 12.dp, vertical = 4.dp),
         color = LevelColors.Accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 }
@@ -162,7 +162,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
         Text(value ?: stringResource(empty), color = if (value != null) LevelColors.Accent else Color.White,
             fontSize = if (value != null) 44.sp else 18.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-        if (value != null && plusMinus != null) Text("± ${Format.metres(plusMinus)}", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+        if (value != null && plusMinus != null) Text("± ${len(plusMinus)}", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
     }
 
 @Composable private fun Step(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) =
@@ -172,4 +172,4 @@ import com.zirakusa.nivel.ui.theme.LevelColors
 private const val STEP = 0.05
 
 /** Leaving the camera forgets a half-done measurement. */
-internal fun LevelState.leaveCamera() { clearBase(); tab = Tab.LEVEL }
+internal fun LevelState.leaveCamera() { clearBase(); tab = Tab.HOME }

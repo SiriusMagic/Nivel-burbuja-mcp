@@ -1,0 +1,92 @@
+package com.zirakusa.nivel.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zirakusa.nivel.R
+import com.zirakusa.nivel.ui.AppActions
+import com.zirakusa.nivel.ui.LevelState
+import com.zirakusa.nivel.ui.Tool
+import com.zirakusa.nivel.ui.theme.LevelColors
+
+/**
+ * «Herramientas»: every tool as a card with its own drawing, its name and a short example of use, in groups. A card
+ * opens the tool (Metro AR's nine open the camera already in that mode; they only show when the phone can run ARCore).
+ */
+@Composable fun HomeScreen(state: LevelState, actions: AppActions) {
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize().topo().statusBarsPadding().padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(stringResource(R.string.app_name), Modifier.padding(start = 4.dp, top = 12.dp), fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Tool.Group.entries.forEach { group ->
+            val tools = Tool.entries.filter { it.group == group && (it.group != Tool.Group.AR || actions.arOffered) }
+            if (tools.isEmpty()) return@forEach
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(stringResource(groupName(group)), Modifier.padding(start = 4.dp, top = 8.dp), color = LevelColors.Muted, fontSize = 15.sp)
+            }
+            items(tools, key = { it.name }) { tool ->
+                val title = stringResource(titleOf(tool))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(LevelColors.Card)
+                    .clickable(onClickLabel = title) {
+                        if (tool.group == Tool.Group.AR && !state.cameraAllowed) actions.askCamera()
+                        state.open(tool)
+                    }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ToolGlyph(tool, Modifier.size(44.dp).aspectRatio(1f))
+                    Text(title, color = LevelColors.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(stringResource(exampleOf(tool)), color = LevelColors.Muted, fontSize = 12.sp, maxLines = 2, minLines = 2, lineHeight = 15.sp)
+                }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) { Text("", Modifier.padding(bottom = 12.dp)) }
+    }
+}
+
+private fun groupName(g: Tool.Group) = when (g) {
+    Tool.Group.LEVEL -> R.string.group_level; Tool.Group.MEASURE -> R.string.group_measure; Tool.Group.AR -> R.string.group_ar
+    Tool.Group.WORKSHOP -> R.string.group_workshop; Tool.Group.KEEP -> R.string.group_keep
+}
+
+/** The tool's name on its card (and in Metro AR's mode row for the nine AR tools). */
+fun titleOf(t: Tool): Int = when (t) {
+    Tool.LEVEL -> R.string.tab_level; Tool.PLUMB -> R.string.plumb_title; Tool.INCLINE -> R.string.incline_title
+    Tool.HORIZON -> R.string.camera_horizon; Tool.RULER -> R.string.tab_ruler; Tool.METRO -> R.string.camera_metro
+    Tool.AREA -> R.string.area_title; Tool.PLAN -> R.string.plan_title
+    Tool.AR_LINE -> R.string.ar_line; Tool.AR_HEIGHT -> R.string.ar_height; Tool.AR_ANGLE -> R.string.ar_angle
+    Tool.AR_DISTANCE -> R.string.ar_distance; Tool.AR_POLYLINE -> R.string.ar_polyline; Tool.AR_RECTANGLE -> R.string.ar_rectangle
+    Tool.AR_CIRCLE -> R.string.ar_circle; Tool.AR_AREA -> R.string.ar_area; Tool.AR_VOLUME -> R.string.ar_volume
+    Tool.CALC -> R.string.calc_title; Tool.CONVERT -> R.string.convert_title; Tool.BOARDS -> R.string.boards_title
+    Tool.SHEETS -> R.string.sheets_title; Tool.MITER -> R.string.miter_title; Tool.PHOTO -> R.string.photo_title
+    Tool.FORMS -> R.string.forms_title; Tool.CAPTURES -> R.string.captures_title; Tool.MEASUREMENTS -> R.string.measurements
+}
+
+private fun exampleOf(t: Tool): Int = when (t) {
+    Tool.LEVEL -> R.string.ex_level; Tool.PLUMB -> R.string.ex_plumb; Tool.INCLINE -> R.string.ex_incline; Tool.HORIZON -> R.string.ex_horizon
+    Tool.RULER -> R.string.ex_ruler; Tool.METRO -> R.string.ex_metro; Tool.AREA -> R.string.ex_area; Tool.PLAN -> R.string.ex_plan
+    Tool.AR_LINE -> R.string.ex_ar_line; Tool.AR_HEIGHT -> R.string.ex_ar_height; Tool.AR_ANGLE -> R.string.ex_ar_angle
+    Tool.AR_DISTANCE -> R.string.ex_ar_distance; Tool.AR_POLYLINE -> R.string.ex_ar_polyline; Tool.AR_RECTANGLE -> R.string.ex_ar_rectangle
+    Tool.AR_CIRCLE -> R.string.ex_ar_circle; Tool.AR_AREA -> R.string.ex_ar_area; Tool.AR_VOLUME -> R.string.ex_ar_volume
+    Tool.CALC -> R.string.ex_calc; Tool.CONVERT -> R.string.ex_convert; Tool.BOARDS -> R.string.ex_boards; Tool.SHEETS -> R.string.ex_sheets
+    Tool.MITER -> R.string.ex_miter; Tool.PHOTO -> R.string.ex_photo; Tool.FORMS -> R.string.ex_forms; Tool.CAPTURES -> R.string.ex_captures
+    Tool.MEASUREMENTS -> R.string.ex_measurements
+}

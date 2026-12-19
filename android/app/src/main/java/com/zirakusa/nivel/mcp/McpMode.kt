@@ -45,6 +45,8 @@ object LiveReading {
     @Volatile var latest: Reading? = null
     /** Metro AR, while its page is open; null otherwise. */
     @Volatile var ar: com.zirakusa.nivel.data.Tape.Live? = null
+    /** Metro AR's shapes, while its page is open; null otherwise. */
+    @Volatile var shapes: com.zirakusa.nivel.data.ArLive? = null
 }
 
 /** The real data for the tools: the live sensor and the settings and measurements the screens keep in the same preferences. */
@@ -58,4 +60,10 @@ class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
     override fun phoneHeight() = settings.phoneHeight
     override fun ceilingHeight() = settings.ceilingHeight
     override fun measurements() = store.list()
+    override fun lengthUnit() = settings.lengthUnit
+    override fun arShapes() = LiveReading.shapes
+    private val captureStore = com.zirakusa.nivel.data.CaptureStore(values)
+    private val formStore = com.zirakusa.nivel.data.FormStore(values)
+    override fun captures() = captureStore.all()
+    override fun forms() = formStore.list()
 }

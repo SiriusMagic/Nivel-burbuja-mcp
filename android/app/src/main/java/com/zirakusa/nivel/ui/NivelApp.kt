@@ -22,9 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Adjust
-import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Architecture
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.Icon
@@ -42,13 +41,23 @@ import com.zirakusa.nivel.R
 import com.zirakusa.nivel.ui.screens.AreaScreen
 import com.zirakusa.nivel.ui.screens.PlanScreen
 import com.zirakusa.nivel.ui.screens.ArScreen
+import com.zirakusa.nivel.ui.screens.BoardsScreen
+import com.zirakusa.nivel.ui.screens.CalcScreen
 import com.zirakusa.nivel.ui.screens.CameraScreen
+import com.zirakusa.nivel.ui.screens.CapturesScreen
+import com.zirakusa.nivel.ui.screens.ConvertScreen
+import com.zirakusa.nivel.ui.screens.FormsScreen
+import com.zirakusa.nivel.ui.screens.HomeScreen
+import com.zirakusa.nivel.ui.screens.MiterScreen
+import com.zirakusa.nivel.ui.screens.PhotoScreen
+import com.zirakusa.nivel.ui.screens.SheetsScreen
 import com.zirakusa.nivel.ui.screens.InclineScreen
 import com.zirakusa.nivel.ui.screens.LevelScreen
 import com.zirakusa.nivel.ui.screens.MeasurementsScreen
 import com.zirakusa.nivel.ui.screens.PlumbScreen
 import com.zirakusa.nivel.ui.screens.RulerScreen
 import com.zirakusa.nivel.ui.screens.SettingsScreen
+import com.zirakusa.nivel.ui.screens.LocalLengthUnit
 import com.zirakusa.nivel.ui.screens.isLandscape
 import com.zirakusa.nivel.ui.theme.LevelColors
 
@@ -62,23 +71,44 @@ class AppActions(
     val openArka: () -> Unit = {},
     /** Whether «Metro AR» is offered (ARCore can run here: not on phones Google lists as unsupported). */
     val arOffered: Boolean = false,
-    /** «Plano»: Android's «Guardar como» for the file, then the drawing written there. */
-    val savePlan: (com.zirakusa.nivel.PlanExport.Kind, com.zirakusa.nivel.data.Plan.Drawing) -> Unit = { _, _ -> },
+    /** Android's «Guardar como» for a file named [name] ({date} becomes the date) of a MIME type, then [write] fills it. */
+    val saveFile: (name: String, mime: String, write: (java.io.OutputStream) -> Unit) -> Unit = { _, _, _ -> },
+    /** «Capturas»: a picture's small copy (null in tests), share one, delete files gone for good. */
+    val thumbnail: (String, Int) -> android.graphics.Bitmap? = { _, _ -> null },
+    val shareCapture: (String) -> Unit = {},
+    val saveCapture: (String) -> Unit = {},
+    val deleteFiles: (List<String>) -> Unit = {},
+    /** «Anotar foto o PDF»: the photo picker, the file picker for PDFs and another page of the open PDF. */
+    val pickPicture: () -> Unit = {},
+    val pickPdf: () -> Unit = {},
+    val pdfPage: (Int) -> Unit = {},
 )
 
-/** The whole app: one tab with the bottom bar, or a page over it (Modo MCP, Mediciones guardadas). */
-@Composable fun NivelApp(state: LevelState, actions: AppActions = AppActions(), arCamera: @Composable (Modifier) -> Unit = {}, preview: @Composable (Modifier) -> Unit = {}) {
+/** The whole app: «Herramientas» (the grid) or another tab with the bottom bar, or a page over it (each workshop tool). */
+@Composable fun NivelApp(state: LevelState, actions: AppActions = AppActions(), arCamera: @Composable (Modifier) -> Unit = {}, preview: @Composable (Modifier) -> Unit = {}) =
+    androidx.compose.runtime.CompositionLocalProvider(LocalLengthUnit provides state.lengthUnit) { Screens(state, actions, arCamera, preview) }
+
+@Composable private fun Screens(state: LevelState, actions: AppActions, arCamera: @Composable (Modifier) -> Unit, preview: @Composable (Modifier) -> Unit) {
     when (state.page) {
         Page.MEASUREMENTS -> return MeasurementsScreen(state.measurements, state::delete,
             onStart = { state.page = Page.MAIN; state.tab = Tab.LEVEL }) { state.page = Page.MAIN }
         Page.AREA -> return AreaScreen(state, actions) { state.page = Page.MAIN }
         Page.PLAN -> return PlanScreen(state, actions) { state.page = Page.AREA }
         Page.AR -> return ArScreen(state, actions, arCamera) { state.page = Page.MAIN }
+        Page.CAPTURES -> return CapturesScreen(state, actions) { state.page = Page.MAIN }
+        Page.CALC -> return CalcScreen(state, actions) { state.page = Page.MAIN }
+        Page.CONVERT -> return ConvertScreen(state, actions) { state.page = Page.MAIN }
+        Page.BOARDS -> return BoardsScreen(state, actions) { state.page = Page.MAIN }
+        Page.SHEETS -> return SheetsScreen(state, actions) { state.page = Page.MAIN }
+        Page.MITER -> return MiterScreen(state) { state.page = Page.MAIN }
+        Page.PHOTO -> return PhotoScreen(state, actions) { state.page = Page.MAIN }
+        Page.FORMS -> return FormsScreen(state, actions) { state.page = Page.MAIN }
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)
     val tab: @Composable () -> Unit = {
         when (state.tab) {
+            Tab.HOME -> HomeScreen(state, actions)
             Tab.LEVEL -> LevelScreen(state, actions)
             Tab.PLUMB -> PlumbScreen(state, actions, preview)
             Tab.INCLINE -> InclineScreen(state, actions, preview)
@@ -97,12 +127,12 @@ class AppActions(
     }
 }
 
+// Six at most fit; the plumb and the camera open from the grid of «Herramientas».
 private val tabs = listOf(
+    Triple(Tab.HOME, Icons.Outlined.Apps, R.string.tab_home),
     Triple(Tab.LEVEL, Icons.Outlined.Adjust, R.string.tab_level),
-    Triple(Tab.PLUMB, Icons.Outlined.ArrowDownward, R.string.tab_plumb),
     Triple(Tab.INCLINE, Icons.Outlined.Architecture, R.string.tab_incline),
     Triple(Tab.RULER, Icons.Outlined.Straighten, R.string.tab_ruler),
-    Triple(Tab.CAMERA, Icons.Outlined.PhotoCamera, R.string.tab_camera),
     Triple(Tab.SETTINGS, Icons.Outlined.Settings, R.string.settings),
 )
 

@@ -73,7 +73,7 @@ class AreaState {
     private fun text(v: Double) = String.format(java.util.Locale.forLanguageTag("es-ES"), "%.2f", v)
 
     fun removePoint(i: Int) { if (points.size > 3 && i in points.indices) points.removeAt(i) }
-    fun clear() { north = null; fromAr = false; fromMetro = 0; points.clear(); points.addAll(listOf(Row("0", "0"), Row(), Row())); for (i in sides.indices) sides[i] = "" }
+    fun clear() { openings.clear(); north = null; fromAr = false; fromMetro = 0; points.clear(); points.addAll(listOf(Row("0", "0"), Row(), Row())); for (i in sides.indices) sides[i] = "" }
 
     /** The corners that parse, in order; a corner half written is left out (and counted in [missing]). */
     val parsed: List<Area.Point> get() = points.mapNotNull { it.point() }
@@ -92,12 +92,34 @@ class AreaState {
     var planTitle by mutableStateOf("")
     var planHeight by mutableStateOf("")
 
+    /** «Plano» › Puertas y ventanas, and the walls' thickness (text, metres; empty = a single line). */
+    val openings = mutableStateListOf<Plan.Opening>()
+    var wall by mutableStateOf("")
+    /** The opening being typed: side (0 = A→B), door or window, metres from the side's first corner, width. */
+    var openingSide by mutableIntStateOf(0)
+    var openingKind by mutableStateOf(Plan.OpeningKind.DOOR)
+    var openingOffset by mutableStateOf("")
+    var openingWidth by mutableStateOf("0,8")
+
+    /** Adds the opening typed; false when it does not fit in its side. */
+    fun addOpening(): Boolean {
+        val c = corners ?: return false
+        val o = Plan.Opening(openingSide, openingKind, Area.number(openingOffset) ?: return false, Area.number(openingWidth) ?: return false)
+        if (!Plan.fits(c, o) || openings.size >= 50) return false
+        openings.add(o); return true
+    }
+
+    private val wallMetres: Double get() = Area.number(wall)?.coerceIn(0.0, 1.0) ?: 0.0
+
     /** The plan's page, or null while there is no shape. */
-    fun plan(defaultTitle: String, words: Plan.Words = Plan.Words()): Plan.Drawing? {
+    fun plan(defaultTitle: String, words: Plan.Words = Plan.Words(), unit: com.zirakusa.nivel.data.LengthUnit = com.zirakusa.nivel.data.LengthUnit.M): Plan.Drawing? {
         val shape = result.shape ?: return null
         val c = corners ?: return null
-        return Plan.drawing(c, shape, planTitle.trim().ifEmpty { defaultTitle }.take(60), Area.number(planHeight), words)
+        return Plan.drawing(c, shape, planTitle.trim().ifEmpty { defaultTitle }.take(60), Area.number(planHeight), words, openings.filter { Plan.fits(c, it) }, wallMetres, unit)
     }
+
+    /** The plan as DXF (metres) for CAD; empty while there is no shape. */
+    fun dxf(title: String): String = corners?.let { c -> com.zirakusa.nivel.data.Dxf.plan(c, openings.filter { Plan.fits(c, it) }, wallMetres, title) } ?: ""
 
     val result: Area.Result get() = when (kind) {
         Kind.POINTS -> Area.polygon(parsed)

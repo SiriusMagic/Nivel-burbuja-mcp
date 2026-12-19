@@ -28,6 +28,7 @@ import com.zirakusa.nivel.ui.theme.Accent
 import com.zirakusa.nivel.ui.theme.LevelTheme
 import com.zirakusa.nivel.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.performScrollToNode
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,8 @@ class ScreenshotsTest {
     private val state = LevelState(MapValues(), now = { 1_763_600_000_000 }, smoothing = 1.0)
 
     private var t = 1L
+    /** Most shots are of the level tools: they start on «Nivel» (the app itself opens on the grid of «Herramientas»). */
+    @org.junit.Before fun startOnLevel() { state.tab = Tab.LEVEL }
     /** Feeds the same sample for 2,4 s of sensor time, so the plumb bob's swing settles too. */
     private fun feed(x: Double, y: Double, z: Double) = repeat(150) { t += 16; state.onGravity(x, y, z, at = t) }
     private fun lean(x: Double, y: Double) = gravityFor(x, y).let { feed(it[0], it[1], it[2]) }
@@ -71,7 +74,7 @@ class ScreenshotsTest {
         state.changeUnit(SlopeUnit.PERCENT); lean(3.6, 2.0)
         compose.onNodeWithText("X: 1,4 %").assertExists()
 
-        compose.onNodeWithText("Plomada").performClick()
+        compose.runOnIdle { state.tab = Tab.PLUMB }
         upright(-0.9)
         compose.onNodeWithText("-0,9°").assertExists()
         shot("plumb")
@@ -141,7 +144,7 @@ class ScreenshotsTest {
         compose.onAllNodesWithText("mm/m", substring = true).assertCountEquals(2)
         shot("land-level-mm")
         state.changeUnit(SlopeUnit.DEGREES)
-        compose.onNodeWithText("Plomada").performClick(); upright(-0.9); shot("land-plumb")
+        compose.runOnIdle { state.tab = Tab.PLUMB }; upright(-0.9); shot("land-plumb")
         compose.onNodeWithText("Ángulo").performClick(); feed(-0.15, -9.45, 2.64); shot("land-incline")
         compose.onNodeWithText("Regla").performClick(); shot("land-ruler")
         state.tab = Tab.CAMERA; shot("land-camera")
@@ -161,7 +164,7 @@ class ScreenshotsTest {
         CameraStatus.failed = true
         compose.onNodeWithText("Volver").performClick()
         compose.waitForIdle()
-        assertEquals(Tab.LEVEL, state.tab)
+        assertEquals(Tab.HOME, state.tab)
         assertEquals(false, CameraStatus.failed)
     }
 
@@ -191,6 +194,8 @@ class ScreenshotsTest {
         compose.onNodeWithText("Altura del objeto").assertExists()
         compose.onNodeWithText("Horizonte").performClick()
         compose.onNodeWithContentDescription("Cerrar").performClick()
+        assertEquals(Tab.HOME, state.tab)
+        compose.runOnIdle { state.tab = Tab.LEVEL }
 
         compose.onNodeWithContentDescription("Mediciones guardadas").performClick()
         compose.onNodeWithText("Aún no hay mediciones").assertExists()
@@ -230,5 +235,75 @@ class ScreenshotsTest {
         compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
         state.tab = Tab.LEVEL
         shot("level-black")
+    }
+
+    /** «Herramientas»: the grid of tools, and each workshop page with something typed in. */
+    @Test fun homeAndWorkshop() {
+        state.tab = Tab.HOME
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, AppActions(arOffered = true), preview = placeholder) } }
+        compose.onNodeWithText("Medir").assertExists()
+        shot("home")
+        compose.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Calculadora de obra"))
+        compose.onNodeWithText("Calculadora de obra").performClick()
+        assertEquals(Page.CALC, state.page)
+        compose.runOnIdle { state.workshop.expression = "2 m + 50 cm" }
+        compose.onNodeWithText("2,50 m").assertExists()
+        shot("calc")
+        compose.runOnIdle { state.page = Page.CONVERT; state.workshop.value = "10" }
+        compose.onNodeWithText("3,048 m").assertExists()
+        shot("convert")
+        compose.runOnIdle {
+            state.page = Page.BOARDS
+            state.workshop.pieces[0].length = "900"; state.workshop.pieces[0].quantity = "5"
+        }
+        compose.onNodeWithText("Listones: 3").assertExists()
+        shot("boards")
+        compose.runOnIdle {
+            state.page = Page.SHEETS
+            state.workshop.parts[0].length = "600"; state.workshop.parts[0].width = "400"; state.workshop.parts[0].quantity = "8"
+        }
+        compose.onNodeWithText("Tableros: 1").assertExists()
+        shot("sheets")
+        compose.runOnIdle { state.page = Page.MITER; state.workshop.corner = "135"; state.workshop.spring = "38" }
+        compose.onNodeWithText("22,5°").assertExists()
+        shot("miter")
+        compose.runOnIdle {
+            state.page = Page.FORMS
+            val id = state.newForm("Ventanas")
+            val f = state.forms.get(id)!!
+            state.saveForm(f.copy(fields = listOf(
+                com.zirakusa.nivel.data.Forms.Field("ancho", "Ancho", com.zirakusa.nivel.data.Forms.Type.MEASURE, com.zirakusa.nivel.data.LengthUnit.CM),
+                com.zirakusa.nivel.data.Forms.Field("alto", "Alto", com.zirakusa.nivel.data.Forms.Type.MEASURE, com.zirakusa.nivel.data.LengthUnit.CM),
+                com.zirakusa.nivel.data.Forms.Field("superficie", "Superficie", com.zirakusa.nivel.data.Forms.Type.FORMULA, formula = "ancho * alto")),
+                rows = listOf(mapOf("ancho" to "120", "alto" to "150"))))
+        }
+        compose.onNodeWithText("Rellenar").performClick()
+        compose.onNodeWithText("Superficie: 1,80 m²").performScrollTo().assertExists()
+        shot("forms")
+        compose.runOnIdle { state.page = Page.CAPTURES; state.formOpen = null }
+        compose.onNodeWithText("Aún no hay capturas", substring = true).assertExists()
+        shot("captures")
+        compose.runOnIdle { state.page = Page.PHOTO }
+        compose.onNodeWithText("Elegir foto").assertExists()
+        compose.runOnIdle { state.back() }
+        assertEquals(Page.MAIN, state.page)
+    }
+
+    /** Metro AR › «Área»: a 2 × 3 m floor by its corners (ARCore faked), closed on the first point. */
+    @Test fun arArea() {
+        state.cameraAllowed = true; state.page = Page.AR
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, AppActions(arOffered = true), preview = placeholder) } }
+        compose.runOnIdle {
+            val ar = state.ar
+            ar.select(com.zirakusa.nivel.data.Shapes.Kind.AREA)
+            listOf(0.0 to -1.0, 2.0 to -1.0, 2.0 to -4.0, 0.0 to -4.0, 0.0 to -1.0).forEach { (x, z) ->
+                ar.onFrame(true, com.zirakusa.nivel.data.Tape.Point3(x, 0.0, z), 1.5, com.zirakusa.nivel.data.Tape.Point3(0.0, 1.0, 0.0)); ar.add()
+            }
+        }
+        compose.onNodeWithText("6,00 m²", substring = true).assertExists()
+        compose.onNodeWithText("→ Plano").performClick()
+        assertEquals(Page.PLAN, state.page)
+        assertEquals(6.0, state.area.result.shape!!.area, 1e-9)
+        state.ar.stop()
     }
 }

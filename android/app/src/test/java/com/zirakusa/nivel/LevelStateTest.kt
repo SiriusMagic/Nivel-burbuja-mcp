@@ -9,6 +9,7 @@ import com.zirakusa.nivel.ui.LevelState
 import com.zirakusa.nivel.ui.Tab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -88,5 +89,43 @@ class LevelStateTest {
         assertEquals(listOf(3L, 2L, 1L), state.measurements.map { it.id })
         state.delete(incline.id)
         assertEquals(2, state.measurements.size)
+    }
+
+    /** Metro AR: a line by two points, «Deshacer» back to one, a drag moves a finished point, the rest is summed up. */
+    @Test fun arShapesAddUndoAndDrag() {
+        val ar = state.ar
+        fun aim(x: Double, z: Double) = ar.onFrame(true, com.zirakusa.nivel.data.Tape.Point3(x, 0.0, z), 1.0)
+        assertFalse(ar.add())                       // nothing aimed yet
+        aim(0.0, -1.0); assertTrue(ar.add())
+        aim(1.5, -1.0); assertTrue(ar.add())
+        assertTrue(ar.figures.single().done)
+        assertEquals("1,50 m", ar.summaries(com.zirakusa.nivel.data.LengthUnit.M).single())
+        ar.undo()
+        assertEquals(1, ar.figures.single().points.size)
+        aim(2.0, -1.0); ar.add()
+        ar.startDrag(0, 1, 0f, 0f); ar.dragged(com.zirakusa.nivel.data.Tape.Point3(3.0, 0.0, -1.0)); ar.release()
+        assertEquals("300,0 cm", ar.summaries(com.zirakusa.nivel.data.LengthUnit.CM).single())
+        assertNotNull(LiveReading.shapes)
+        ar.select(com.zirakusa.nivel.data.Shapes.Kind.CIRCLE)
+        aim(0.0, -2.0); ar.add()
+        ar.select(com.zirakusa.nivel.data.Shapes.Kind.LINE)   // the half-done circle goes away
+        assertEquals(1, ar.figures.size)
+        ar.clear(); assertTrue(ar.figures.isEmpty())
+        ar.stop()
+    }
+
+    /** Back goes up one step at a time and ends on «Herramientas». */
+    @Test fun backAndToolsGrid() {
+        assertEquals(Tab.HOME, state.tab)
+        state.open(com.zirakusa.nivel.ui.Tool.PLAN)
+        assertEquals(com.zirakusa.nivel.ui.Page.PLAN, state.page)
+        state.back(); assertEquals(com.zirakusa.nivel.ui.Page.AREA, state.page)
+        state.back(); assertEquals(com.zirakusa.nivel.ui.Page.MAIN, state.page)
+        state.open(com.zirakusa.nivel.ui.Tool.INCLINE); assertEquals(Tab.INCLINE, state.tab)
+        state.back(); assertEquals(Tab.HOME, state.tab)
+        state.open(com.zirakusa.nivel.ui.Tool.AR_VOLUME)
+        assertEquals(com.zirakusa.nivel.ui.Page.AR, state.page); assertEquals(com.zirakusa.nivel.data.Shapes.Kind.VOLUME, state.ar.mode)
+        state.changeLengthUnit(com.zirakusa.nivel.data.LengthUnit.FT)
+        assertEquals(com.zirakusa.nivel.data.LengthUnit.FT, LevelState(values).lengthUnit)
     }
 }

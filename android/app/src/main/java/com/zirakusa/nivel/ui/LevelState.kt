@@ -21,11 +21,11 @@ import com.zirakusa.nivel.mcp.LiveReading
 import com.zirakusa.nivel.ui.theme.Accent
 import com.zirakusa.nivel.ui.theme.ThemeMode
 
-/** The bottom bar. */
-enum class Tab { LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
+/** The bottom bar: «Herramientas» (the grid of every tool) first. */
+enum class Tab { HOME, LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
 
 /** Pages over the tabs. */
-enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR }
+enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS }
 
 /**
  * The only owner of what the screens show: the smoothed gravity (in screen axes) and everything measured from it, the
@@ -39,7 +39,7 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     private val pendulum = Pendulum()
     private var lastAt = 0L
 
-    var tab by mutableStateOf(Tab.LEVEL)
+    var tab by mutableStateOf(Tab.HOME)
     var page by mutableStateOf(Page.MAIN)
 
     /** Gravity in screen axes (x right, y up, z out of the screen), smoothed; null until the sensor answers. */
@@ -50,6 +50,9 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     var keepScreenOn by mutableStateOf(settings.keepScreenOn); private set
     var sound by mutableStateOf(settings.sound); private set
     var inches by mutableStateOf(settings.inches); private set
+    /** Ajustes › Unidad de longitud: what lengths, areas and volumes are shown in everywhere. */
+    var lengthUnit by mutableStateOf(settings.lengthUnit); private set
+    fun changeLengthUnit(next: com.zirakusa.nivel.data.LengthUnit) { lengthUnit = next; settings.lengthUnit = next }
     var themeMode by mutableStateOf(settings.theme?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.DARK); private set
     var accent by mutableStateOf(settings.accent?.let { runCatching { Accent.valueOf(it) }.getOrNull() } ?: Accent.LIMA); private set
     /** Inclinómetro › Referencia: true = the screen lies on the surface (cara frontal). */
@@ -143,6 +146,58 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     val area = AreaState()
     /** Metro AR (ARCore), while its page is open. */
     val ar = ArState()
+    /** «Capturas»: Metro AR's photos with their measures (the list; the files are the activity's). */
+    val captures = com.zirakusa.nivel.data.CaptureStore(values)
+    /** «Formularios». */
+    val forms = com.zirakusa.nivel.data.FormStore(values)
+    /** The workshop pages' own state (calculator, converter, cut lists, mitre, photo). */
+    val workshop = WorkshopState()
+    /** «Anotar foto o PDF» (the picture stays in memory only). */
+    val photo = PhotoState()
+    /** «Capturas»: the folder open, the search and whether the bin is shown; [captureList] reread after each change. */
+    var captureFolder by mutableStateOf<Long?>(null)
+    var captureQuery by mutableStateOf("")
+    var captureBin by mutableStateOf(false)
+    var captureOrder by mutableStateOf(captures.order)
+    var captureList by mutableStateOf(captures.all()); private set
+    fun capturesChanged() { captureList = captures.all() }
+    fun changeCaptureOrder(o: com.zirakusa.nivel.data.CaptureStore.Order) { captureOrder = o; captures.order = o }
+    /** The photo shown big in «Capturas». */
+    var captureOpen by mutableStateOf<Long?>(null)
+    /** «Formularios»: the forms and the one open. */
+    var formList by mutableStateOf(forms.list()); private set
+    var formOpen by mutableStateOf<Long?>(null)
+    fun saveForm(form: com.zirakusa.nivel.data.Forms.Form) { forms.save(form.copy(updated = now())); formList = forms.list() }
+    fun deleteForm(id: Long) { forms.delete(id); formList = forms.list(); if (formOpen == id) formOpen = null }
+    fun newForm(name: String): Long {
+        val id = forms.nextId()
+        saveForm(com.zirakusa.nivel.data.Forms.Form(id, name.trim().take(60).ifEmpty { "Formulario $id" }, emptyList(), emptyList(), now()))
+        formOpen = id; return id
+    }
+    fun nowMs() = now()
+
+    /** Android's back: out of a sub-page first, then to the page's parent, then to «Herramientas». */
+    fun back() {
+        when {
+            page == Page.PLAN -> page = Page.AREA
+            page == Page.CAPTURES && captureOpen != null -> captureOpen = null
+            page == Page.CAPTURES && captureBin -> captureBin = false
+            page == Page.CAPTURES && captureQuery.isNotEmpty() -> captureQuery = ""
+            page == Page.CAPTURES && captureFolder != null -> captureFolder = captureList.firstOrNull { it.id == captureFolder }?.folder
+            page == Page.FORMS && formOpen != null -> formOpen = null
+            page != Page.MAIN -> page = Page.MAIN
+            else -> tab = Tab.HOME
+        }
+    }
+
+    /** A card of «Herramientas» opens its tool: a tab, a page, or Metro AR already in one of its nine modes. */
+    fun open(tool: Tool) {
+        tool.tab?.let { tab = it; page = Page.MAIN }
+        tool.page?.let { page = it }
+        tool.ar?.let { ar.select(it); page = Page.AR }
+        if (tool == Tool.METRO) { tab = Tab.CAMERA; metro = true }
+        if (tool == Tool.HORIZON) { tab = Tab.CAMERA; metro = false }
+    }
     fun saveArea(): Measurement? {
         val shape = area.result.shape ?: return null
         return store.add(Mode.AREA, Tilt(shape.area, shape.perimeter), now()).also { measurements = store.list() }

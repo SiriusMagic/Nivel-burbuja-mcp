@@ -48,6 +48,10 @@ class Settings(private val kv: KeyValues) {
     var ceilingHeight: Double
         get() = kv.get(CEILING)?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(Distance::clampCeiling) ?: Distance.DEFAULT_CEILING
         set(value) = kv.put(CEILING, Distance.clampCeiling(value).toString())
+    /** Ajustes › Unidad de longitud (lengths, areas and volumes on screen); metres by default. */
+    var lengthUnit: LengthUnit
+        get() = LengthUnit.from(kv.get(LENGTH_UNIT)) ?: LengthUnit.M
+        set(value) = kv.put(LENGTH_UNIT, value.key)
     var theme: String?
         get() = kv.get(THEME)
         set(value) = kv.put(THEME, value)
@@ -60,6 +64,7 @@ class Settings(private val kv: KeyValues) {
         const val SOUND = "sound"; const val INCHES = "inches"; const val THEME = "theme"; const val ACCENT = "accent"
         const val PHONE_HEIGHT = "phone_height"
         const val CEILING = "ceiling_height"
+        const val LENGTH_UNIT = "length_unit"
     }
 }
 

@@ -75,6 +75,11 @@
         </activity-alias>
         <!-- Metro AR (beta) uses ARCore only when the person opens it: the app works the same without it. -->
         <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <!-- «Capturas» › Compartir: a picture is lent to the app the person picks, for that share only. -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
         <provider android:name=".mcp.HubLinkProvider" android:authorities="${applicationId}.hublink"
             android:exported="true" android:permission="com.zirakusa.gatewayhub.permission.LINK" />
     </application>

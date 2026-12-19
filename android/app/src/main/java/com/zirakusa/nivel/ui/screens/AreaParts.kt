@@ -48,9 +48,9 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         horizontalAlignment = Alignment.CenterHorizontally) {
         val shape = result.shape
         if (shape != null) {
-            Text(Format.squareMetres(shape.area), color = LevelColors.AccentText, fontSize = 44.sp, fontFamily = FontFamily.Monospace,
+            Text(sq(shape.area), color = LevelColors.AccentText, fontSize = 44.sp, fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.area_perimeter, Format.metres(shape.perimeter)), color = LevelColors.Text, fontSize = 16.sp)
+            Text(stringResource(R.string.area_perimeter, len(shape.perimeter)), color = LevelColors.Text, fontSize = 16.sp)
         } else Text(stringResource(when (result.problem) {
             Area.Problem.CROSSING -> R.string.area_crossing
             Area.Problem.NOT_A_TRIANGLE -> R.string.area_not_triangle
@@ -65,6 +65,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
     val measurer = rememberTextMeasurer()
     val style = TextStyle(color = LevelColors.Text, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
     val accent = LevelColors.Accent
+    val unit = LocalLengthUnit.current
     Canvas(modifier.aspectRatio(1.4f).clip(RoundedCornerShape(24.dp)).background(LevelColors.Card)) {
         val pad = 34.dp.toPx()
         val minX = points.minOf { it.x }; val maxX = points.maxOf { it.x }
@@ -79,7 +80,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         val sides = if (points.size > 2) points.indices else 0 until 1
         sides.forEach { i ->
             val a = corners[i]; val b = corners[(i + 1) % corners.size]
-            val label = measurer.measure(Format.metres(Area.distance(points[i], points[(i + 1) % points.size])), style)
+            val label = measurer.measure(com.zirakusa.nivel.data.Units.length(Area.distance(points[i], points[(i + 1) % points.size]), unit), style)
             // Upright sides get their length beside them, the others above, so the line never runs through the text.
             val upright = kotlin.math.abs(b.x - a.x) < kotlin.math.abs(b.y - a.y)
             val mid = Offset((a.x + b.x) / 2, (a.y + b.y) / 2)
@@ -123,7 +124,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         shape.sides.forEachIndexed { i, side ->
             val name = if (kind == AreaState.Kind.TRIANGLE) "abc"[i].toString() else "P${i + 1} → P${(i + 1) % shape.sides.size + 1}"
             val angle = shape.angles.getOrNull(i)?.let { "   ∠ ${Format.angle(it)}" }.orEmpty()
-            Text("$name   ${Format.metres(side)}$angle", fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = LevelColors.Text)
+            Text("$name   ${len(side)}$angle", fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = LevelColors.Text)
         }
     }
 

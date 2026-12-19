@@ -2,6 +2,7 @@ package com.zirakusa.nivel.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -39,7 +40,8 @@ import com.zirakusa.nivel.ui.theme.LevelColors
     val area = state.area
     val words = Plan.Words(stringResource(R.string.plan_perimeter), stringResource(R.string.plan_walls),
         stringResource(R.string.plan_ceiling_at), stringResource(R.string.plan_volume))
-    val drawing = area.plan(stringResource(R.string.plan_default_title), words)
+    val drawingTitle = area.planTitle.trim().ifEmpty { stringResource(R.string.plan_default_title) }.take(60)
+    val drawing = area.plan(drawingTitle, words, state.lengthUnit)
     Column(Modifier.fillMaxSize().topo().systemBarsPadding()) {
         TopRow(stringResource(R.string.plan_title), left = {
             RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = onBack)
@@ -52,7 +54,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 }
             }
             item {
-                Text(stringResource(R.string.plan_height_hint, com.zirakusa.nivel.data.Format.metres(state.ceilingHeight)),
+                Text(stringResource(R.string.plan_height_hint, com.zirakusa.nivel.data.Units.length(state.ceilingHeight, state.lengthUnit)),
                     color = LevelColors.Muted, fontSize = 13.sp)
             }
             if (drawing == null) item { Text(stringResource(R.string.plan_no_shape), color = LevelColors.Text) }
@@ -65,16 +67,17 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PlanExport.Kind.entries.forEach { kind ->
-                            Button({ actions.savePlan(kind, drawing) }, Modifier.weight(1f),
+                            Button(onClick = { actions.saveFile("plano-{date}.${kind.extension}", kind.mime) { PlanExport.write(kind, drawing, it, area.dxf(drawingTitle)) } },
+                                modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = LevelColors.Accent, contentColor = LevelColors.OnAccent)) {
                                 Text(kind.extension.uppercase())
                             }
                         }
                     }
                 }
-                item { Text(stringResource(R.string.plan_save_hint), color = LevelColors.Muted, fontSize = 13.sp,
-                    modifier = Modifier.padding(bottom = 24.dp)) }
+                item { Text(stringResource(R.string.plan_save_hint), color = LevelColors.Muted, fontSize = 13.sp) }
             }
+            item { Box(Modifier.padding(bottom = 24.dp)) { OpeningsEditor(area) } }
         }
     }
 }

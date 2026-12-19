@@ -25,6 +25,7 @@ import com.zirakusa.nivel.ui.Page
 import com.zirakusa.nivel.ui.Tab
 import com.zirakusa.nivel.ui.theme.LevelColors
 import com.zirakusa.nivel.ui.theme.LevelTheme
+import androidx.compose.ui.graphics.toArgb
 import android.content.Context
 import com.zirakusa.familia.Languages
 
@@ -44,22 +45,80 @@ class MainActivity : ComponentActivity() {
         if (!granted) refusals++
     }
 
-    /** «Plano»: the drawing waits here while Android's «Guardar como» is open. One launcher per file type. */
-    private var planToSave: Pair<PlanExport.Kind, com.zirakusa.nivel.data.Plan.Drawing>? = null
-    private val planSavers = PlanExport.Kind.entries.associateWith { kind ->
-        registerForActivityResult(ActivityResultContracts.CreateDocument(kind.mime)) { uri ->
-            val (k, drawing) = planToSave ?: return@registerForActivityResult
-            planToSave = null
+    /** «Guardar como» (plan, CSV, PDF, photos): what to write waits here while Android's picker is open. One launcher per type. */
+    private var toSave: ((java.io.OutputStream) -> Unit)? = null
+    private val savers = listOf("image/png", "application/pdf", "image/svg+xml", "application/dxf", "text/csv").associateWith { mime ->
+        registerForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
+            val write = toSave ?: return@registerForActivityResult
+            toSave = null
             if (uri == null) return@registerForActivityResult
-            val ok = runCatching { contentResolver.openOutputStream(uri)?.use { PlanExport.write(k, drawing, it) } != null }.getOrDefault(false)
-            toast(if (ok) R.string.plan_saved else R.string.plan_not_saved)
+            val ok = runCatching { contentResolver.openOutputStream(uri)?.use { write(it) } != null }.getOrDefault(false)
+            toast(if (ok) R.string.file_saved else R.string.file_not_saved)
         }
     }
 
-    private fun savePlan(kind: PlanExport.Kind, drawing: com.zirakusa.nivel.data.Plan.Drawing) {
-        planToSave = kind to drawing
-        val name = "plano-" + java.text.SimpleDateFormat("yyyy-MM-dd-HHmm", java.util.Locale.ROOT).format(java.util.Date())
-        planSavers.getValue(kind).launch("$name.${kind.extension}")
+    /** Asks where to put [name] and writes it there. Herramientas has no internet: the person chooses the place. */
+    private fun saveFile(name: String, mime: String, write: (java.io.OutputStream) -> Unit) {
+        val launcher = savers[mime] ?: return
+        toSave = write
+        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd-HHmm", java.util.Locale.ROOT).format(java.util.Date())
+        launcher.launch(name.replace("{date}", stamp))
+    }
+
+    /** «Anotar foto»: a picture from the phone's photo picker (no permission) or a PDF from the files; kept in memory only. */
+    private val pickPicture = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        closePdf()
+        val bitmap = runCatching { Pictures.decode(this, uri) }.getOrNull()
+        if (bitmap == null) toast(R.string.photo_not_opened) else state.photo.open(bitmap)
+    }
+    private var pdf: android.graphics.pdf.PdfRenderer? = null
+    private var pdfFile: android.os.ParcelFileDescriptor? = null
+    private val pickPdf = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        closePdf()
+        runCatching {
+            pdfFile = contentResolver.openFileDescriptor(uri, "r")
+            pdf = android.graphics.pdf.PdfRenderer(pdfFile!!)
+            showPdfPage(0)
+        }.onFailure { closePdf(); toast(R.string.photo_not_opened) }
+    }
+    private fun showPdfPage(i: Int) {
+        val r = pdf ?: return
+        if (i !in 0 until r.pageCount) return
+        state.photo.open(Pictures.page(r, i), r.pageCount, i)
+    }
+    private fun closePdf() { runCatching { pdf?.close(); pdfFile?.close() }; pdf = null; pdfFile = null }
+
+    /** Metro AR › «Captura»: the camera's picture with the measures drawn on it, kept in «Capturas». */
+    private fun onArPhoto(photo: android.graphics.Bitmap) {
+        val ar = state.ar
+        val picture = ArPaint.compose(photo, ar.drawing(state.lengthUnit, dots = false), resources.displayMetrics.density,
+            LevelColors.Accent.toArgb())
+        val name = CaptureFiles.save(this, picture)
+        picture.recycle()
+        if (name == null) { toast(R.string.file_not_saved); return }
+        state.captures.addPhoto(name, ar.summaries(state.lengthUnit), System.currentTimeMillis(), state.captureFolder.takeIf { !state.captureBin })
+        state.capturesChanged()
+        toast(R.string.capture_saved)
+    }
+
+    /** «Capturas» › «Guardar PNG»: a copy of the picture where the person chooses. */
+    private fun saveCapture(name: String) {
+        val file = CaptureFiles.file(this, name) ?: return
+        saveFile(name, "image/png") { out -> file.inputStream().use { it.copyTo(out) } }
+    }
+
+    private fun copyText(text: String) {
+        getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Herramientas", text))
+        toast(R.string.copied)
+    }
+
+    private fun shareCapture(name: String) {
+        val file = CaptureFiles.file(this, name) ?: return
+        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", file)
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,8 +131,13 @@ class MainActivity : ComponentActivity() {
         heading = HeadingSensor(this) { h -> runOnUiThread { state.heading = h } }
         sensor = TiltSensor(this, { windowManager.defaultDisplay.rotation }) { x, y, z, r -> runOnUiThread { state.onGravity(x, y, z, r) } }
         McpMode.load(this)
-        val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast, openArka = ::openArka, savePlan = ::savePlan,
-            arOffered = arOffered())
+        // The bin empties itself: what has been there 30 days goes for good, pictures included.
+        CaptureFiles.delete(this, state.captures.purge(System.currentTimeMillis())); state.capturesChanged()
+        val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast, openArka = ::openArka,
+            arOffered = arOffered(), saveFile = ::saveFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
+            shareCapture = ::shareCapture, saveCapture = ::saveCapture, copy = ::copyText, deleteFiles = { CaptureFiles.delete(this, it) },
+            pickPicture = { pickPicture.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            pickPdf = { pickPdf.launch(arrayOf("application/pdf")) }, pdfPage = ::showPdfPage)
         setContent {
             LevelTheme(state.themeMode, state.accent) {
                 val light = LevelColors.isLight && state.tab != Tab.CAMERA
@@ -84,10 +148,8 @@ class MainActivity : ComponentActivity() {
                     WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }
                     if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 }
-                BackHandler(state.page != Page.MAIN || state.tab != Tab.LEVEL) {
-                    if (state.page == Page.PLAN) state.page = Page.AREA else if (state.page != Page.MAIN) state.page = Page.MAIN else state.tab = Tab.LEVEL
-                }
-                NivelApp(state, actions, arCamera = { ArMetroView(state.ar, it) }) { CameraPreview(it) }
+                BackHandler(state.page != Page.MAIN || state.tab != Tab.HOME) { state.back() }
+                NivelApp(state, actions, arCamera = { ArMetroView(state.ar, it, ::onArPhoto) }) { CameraPreview(it) }
             }
         }
     }
@@ -106,7 +168,7 @@ class MainActivity : ComponentActivity() {
         if (state.torch) setTorch(false)
     }
 
-    override fun onDestroy() { super.onDestroy(); beeper.release() }
+    override fun onDestroy() { super.onDestroy(); beeper.release(); closePdf() }
 
     private fun setTorch(on: Boolean) { if (torch.set(on)) state.torch = on }
 

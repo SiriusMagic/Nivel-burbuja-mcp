@@ -43,9 +43,9 @@ import javax.microedition.khronos.opengles.GL10
  * and the point and its distance go to [ArState]. Nothing is recorded or sent by Nivel; ARCore («Servicios de Google
  * Play para RA») is Google's and is governed by Google's privacy policy, as the page says.
  */
-@Composable fun ArMetroView(state: ArState, modifier: Modifier = Modifier) {
+@Composable fun ArMetroView(state: ArState, modifier: Modifier = Modifier, onPhoto: (android.graphics.Bitmap) -> Unit = {}) {
     val activity = LocalContext.current.findActivity() ?: return
-    val metro = remember { ArMetro(activity, state) }
+    val metro = remember { ArMetro(activity, state, onPhoto) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val view = remember {
         GLSurfaceView(activity).apply {
@@ -76,7 +76,9 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-private class ArMetro(private val activity: Activity, private val state: ArState) : GLSurfaceView.Renderer {
+private class ArMetro(private val activity: Activity, private val state: ArState, private val onPhoto: (android.graphics.Bitmap) -> Unit) : GLSurfaceView.Renderer {
+    /** The torch as ARCore was last told (ARCore holds the camera, so it lights the torch itself). */
+    private var torchOn = false
     @Volatile private var session: Session? = null
     private var installAsked = false
     private var resumed = false
@@ -145,31 +147,72 @@ private class ArMetro(private val activity: Activity, private val state: ArState
         try {
             if (geometryChanged) { s.setDisplayGeometry(rotation(), width, height); geometryChanged = false }
             s.setCameraTextureName(background.texture)
+            if (state.torch != torchOn) {
+                torchOn = state.torch
+                runCatching { s.configure(s.config.apply { flashMode = if (torchOn) Config.FlashMode.TORCH else Config.FlashMode.OFF }) }
+            }
             val frame = s.update()
             background.draw(frame)
-            val tracking = frame.camera.trackingState == TrackingState.TRACKING
+            val cam = frame.camera
+            val tracking = cam.trackingState == TrackingState.TRACKING
             var point: Tape.Point3? = null
             var metres: Double? = null
+            var normal: Tape.Point3? = null
             if (tracking) {
-                frame.hitTest(width / 2f, height / 2f).firstOrNull { hit ->
-                    when (val t = hit.trackable) {
-                        is DepthPoint -> true
-                        is Plane -> t.trackingState == TrackingState.TRACKING && t.isPoseInPolygon(hit.hitPose)
-                        is Point -> t.orientationMode == Point.OrientationMode.ESTIMATED_SURFACE_NORMAL
-                        else -> false
-                    }
-                }?.let { hit ->
+                hit(frame, width / 2f, height / 2f)?.let { hit ->
                     val p = hit.hitPose
                     point = Tape.Point3(p.tx().toDouble(), p.ty().toDouble(), p.tz().toDouble())
                     metres = hit.distance.toDouble()
+                    normal = p.yAxis.let { Tape.Point3(it[0].toDouble(), it[1].toDouble(), it[2].toDouble()) }
                 }
+                // Where the world lands on the screen, and the phone's position and direction (for heights and labels).
+                val proj = FloatArray(16); val view = FloatArray(16); val vp = FloatArray(16)
+                cam.getProjectionMatrix(proj, 0, 0.05f, 100f); cam.getViewMatrix(view, 0)
+                android.opengl.Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
+                val pose = cam.displayOrientedPose
+                val z = pose.zAxis
+                val position = Tape.Point3(pose.tx().toDouble(), pose.ty().toDouble(), pose.tz().toDouble())
+                val looking = Tape.Point3(-z[0].toDouble(), -z[1].toDouble(), -z[2].toDouble())
+                val w = width; val h = height
+                main.post { state.onCamera(position, looking, vp, w, h) }
+                state.dragAt?.let { (x, y) -> hit(frame, x, y)?.hitPose?.let { p ->
+                    val to = Tape.Point3(p.tx().toDouble(), p.ty().toDouble(), p.tz().toDouble()); main.post { state.dragged(to) }
+                } }
             }
-            val found = point; val far = metres
-            main.post { state.onFrame(tracking, found, far) }
+            val failure = if (tracking) null else when (cam.trackingFailureReason) {
+                com.google.ar.core.TrackingFailureReason.INSUFFICIENT_LIGHT -> ArState.Status.DARK
+                com.google.ar.core.TrackingFailureReason.EXCESSIVE_MOTION -> ArState.Status.FAST
+                com.google.ar.core.TrackingFailureReason.INSUFFICIENT_FEATURES -> ArState.Status.FEATURELESS
+                else -> null
+            }
+            val found = point; val far = metres; val facing = normal
+            main.post { state.onFrame(tracking, found, far, facing, failure) }
+            if (state.captureAsked) { state.captureAsked = false; readPixels()?.let { main.post { onPhoto(it) } } }
         } catch (_: Exception) {
             main.post { state.status = ArState.Status.FAILED }
         }
     }
+
+    /** The first believable surface at screen pixel ([x], [y]): ARCore depth, a found plane or a point with a normal. */
+    private fun hit(frame: Frame, x: Float, y: Float) = frame.hitTest(x, y).firstOrNull { hit ->
+        when (val t = hit.trackable) {
+            is DepthPoint -> true
+            is Plane -> t.trackingState == TrackingState.TRACKING && t.isPoseInPolygon(hit.hitPose)
+            is Point -> t.orientationMode == Point.OrientationMode.ESTIMATED_SURFACE_NORMAL
+            else -> false
+        }
+    }
+
+    /** «Captura»: the camera's picture as drawn this frame (OpenGL reads bottom-up, so it is flipped). */
+    private fun readPixels(): android.graphics.Bitmap? = runCatching {
+        val buffer = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.nativeOrder())
+        GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer)
+        buffer.rewind()
+        val upside = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        upside.copyPixelsFromBuffer(buffer)
+        val flip = android.graphics.Matrix().apply { preScale(1f, -1f) }
+        android.graphics.Bitmap.createBitmap(upside, 0, 0, width, height, flip, false).also { upside.recycle() }
+    }.getOrNull()
 
     @Suppress("DEPRECATION") // display is API 30+; the window manager's default display works on every version.
     private fun rotation(): Int = if (Build.VERSION.SDK_INT >= 30) activity.display?.rotation ?: 0 else activity.windowManager.defaultDisplay.rotation
