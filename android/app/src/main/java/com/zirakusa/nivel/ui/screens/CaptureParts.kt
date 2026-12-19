@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -59,14 +60,20 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
     }
 
-/** Selection mode: how many are chosen, «Mover» to a folder (or the top), «Eliminar» to the bin, and «×» to stop. */
-@Composable internal fun SelectionBar(state: LevelState) = Box16 {
+/** Selection mode: how many are chosen, «Marcar todo», «Galería» for all chosen pictures, «Mover» to a folder (or the top), «Eliminar» to the bin, and «×» to stop. */
+@Composable internal fun SelectionBar(state: LevelState, actions: AppActions) = Box16 {
     val store = state.captures
     val chosen = state.captureSelected
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.captures_selected, chosen.size), Modifier.weight(1f), color = LevelColors.Text, fontWeight = FontWeight.SemiBold)
         RoundButton(Icons.Outlined.Delete, stringResource(R.string.delete)) { store.trashAll(chosen, state.nowMs()); state.captureSelected = emptySet(); state.capturesChanged() }
         RoundButton(Icons.Outlined.Close, stringResource(R.string.close)) { state.captureSelected = emptySet() }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton({ state.captureSelected = store.allShown(state.captureFolder, state.captureQuery) }) {
+            Text(stringResource(R.string.captures_select_all), color = LevelColors.Text) }
+        if (actions.galleryOffered) OutlinedButton({ actions.saveToGallery(store.photosIn(chosen)); state.captureSelected = emptySet() }) {
+            Text(stringResource(R.string.captures_gallery), color = LevelColors.Text) }
     }
     Hint(stringResource(R.string.captures_move_to))
     val folders = state.captureList.filter { it.isFolder && it.deleted == null && it.id !in chosen }

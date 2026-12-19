@@ -49,11 +49,13 @@
   altura cuenta desde 5 cm.
   - Arka: `level_ar_shapes` devuelve `advice` y `height_held`. «¿Por qué no mide Metro AR?».
 - **Capturas, más:** **Galería** (Imágenes/Herramientas, con MediaStore, sin permisos, Android 10 o más nuevo), vista
-  en **rejilla o lista**, y **selección** (mantener pulsado) para mover o eliminar varias. Sin herramienta MCP nueva:
+  en **rejilla o lista**, y **selección** (mantener pulsado) para mover o eliminar varias, **«Marcar todo»** lo que se
+  ve y guardar en la **galería** todas las fotos elegidas (con las de las carpetas marcadas). Sin herramienta MCP nueva:
   son cambios en el teléfono y las herramientas solo leen; `level_captures` ya lista lo que hay.
 - **Formularios, más:** campo **Conversión** (otro campo mostrado en la unidad elegida), **bloquear campo**,
   **duplicar, copiar y pegar** filas y campos, instrucciones por campo e **informe PDF** con portada y conclusión
-  opcionales.
+  opcionales. El diseño de las páginas (posiciones, cortes de tabla de 28 filas, textos recortados, pie «n/total») se
+  calcula aparte en `data/FormReport`, con su prueba; el PDF solo lo dibuja.
   - Arka: `level_forms` devuelve `locked`, `converts`, `instructions`, `cover` y `conclusion`. «¿Cuánto miden en
     pulgadas los anchos del formulario Ventanas?».
 - **Anotar foto o PDF, más:** **texto**, **flechas**, **color y grosor** del trazo y **girar 90°** la página.

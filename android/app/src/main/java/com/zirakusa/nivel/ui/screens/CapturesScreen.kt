@@ -65,7 +65,7 @@ import java.util.Date
         RoundButton(Icons.Outlined.CreateNewFolder, stringResource(R.string.captures_new_folder)) { naming = "" }
         RoundButton(Icons.Outlined.Delete, stringResource(R.string.captures_bin)) { state.captureBin = true }
     }) {
-        if (selecting) item { SelectionBar(state) } else item { Hint(stringResource(R.string.captures_select_hint)) }
+        if (selecting) item { SelectionBar(state, actions) } else item { Hint(stringResource(R.string.captures_select_hint)) }
         item { TextInput(state.captureQuery, stringResource(R.string.captures_search), Modifier.fillMaxWidth()) { state.captureQuery = it } }
         item { Row(verticalAlignment = Alignment.CenterVertically) {
             Chips(listOf(R.string.order_newest, R.string.order_oldest, R.string.order_az, R.string.order_za).map { stringResource(it) },
@@ -129,7 +129,7 @@ import java.util.Date
         } }
         item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             e.file?.let { f -> AccentButton(stringResource(R.string.save_png)) { actions.saveCapture(f) } }
-            if (actions.galleryOffered) e.file?.let { f -> OutlinedButton({ actions.saveToGallery(f) }) { Text(stringResource(R.string.captures_gallery), color = LevelColors.Text) } }
+            if (actions.galleryOffered) e.file?.let { f -> OutlinedButton({ actions.saveToGallery(listOf(f)) }) { Text(stringResource(R.string.captures_gallery), color = LevelColors.Text) } }
             OutlinedButton({ moving = !moving }) {
                 Icon(Icons.AutoMirrored.Outlined.DriveFileMove, null, tint = LevelColors.Text); Text(" " + stringResource(R.string.captures_move), color = LevelColors.Text)
             }

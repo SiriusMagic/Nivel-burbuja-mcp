@@ -53,8 +53,8 @@ en **Capturas**. El área usa la fórmula del cordón (en 3D, también figuras c
 - **Formularios:** campos de medida, ángulo, número, texto, sí/no, opción, varias, **fórmula** (con los otros campos
   por su nombre) y **conversión**, objetivo, tolerancia, instrucciones y **bloqueo**; filas y campos se duplican, copian
   y pegan; **CSV** e **informe PDF** con portada y conclusión opcionales.
-- **Capturas:** carpetas, búsqueda, orden, **rejilla o lista**, **selección** para mover o borrar varias y **papelera
-  de 30 días**; compartir, guardar como PNG o en la **galería** (Android 10 o más nuevo).
+- **Capturas:** carpetas, búsqueda, orden, **rejilla o lista**, **selección** («Marcar todo») para mover, borrar o
+  guardar en la galería varias y **papelera de 30 días**; compartir, guardar como PNG o en la **galería** (Android 10 o más nuevo).
 - **Mediciones guardadas**, como antes.
 
 ### Unidades

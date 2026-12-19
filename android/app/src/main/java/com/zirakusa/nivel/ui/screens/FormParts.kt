@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.Calc
+import com.zirakusa.nivel.data.FormReport
 import com.zirakusa.nivel.data.Forms
 import com.zirakusa.nivel.data.LengthUnit
 import com.zirakusa.nivel.ui.AppActions
@@ -65,48 +66,20 @@ import com.zirakusa.nivel.ui.theme.LevelColors
     }
 }
 
-private const val ROWS_PER_PAGE = 28
-
-/** The report on A4 pages (landscape): cover, the table (header on each page), conclusion; plain text. */
+/** The report drawn on PDF pages, as [FormReport] lays it out. */
 private fun formPdf(form: Forms.Form, unit: LengthUnit, out: java.io.OutputStream) {
+    val paints = FormReport.Style.entries.associateWith { st ->
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = when (st) { FormReport.Style.TITLE -> 18f; FormReport.Style.BODY -> 12f; else -> 10f }
+            isFakeBoldText = st == FormReport.Style.TITLE || st == FormReport.Style.HEADER
+            if (st == FormReport.Style.WARN) color = 0xFFC0392B.toInt()
+        }
+    }
     val doc = android.graphics.pdf.PdfDocument()
     try {
-        val w = 842; val h = 595; val margin = 36f; val lineH = 16f
-        val title = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 18f; isFakeBoldText = true }
-        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10f }
-        val big = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 12f }
-        val bold = Paint(text).apply { isFakeBoldText = true }
-        val red = Paint(text).apply { color = 0xFFC0392B.toInt() }
-        val colW = (w - 2 * margin) / form.fields.size.coerceAtLeast(1)
-        fun clip(s: String, p: Paint, max: Float = colW - 4): String { var t = s; while (t.isNotEmpty() && p.measureText(t) > max) t = t.dropLast(1); return t }
-        fun paragraph(c: android.graphics.Canvas, body: String, top: Float) {
-            var y = top
-            body.split('\n').forEach { para ->
-                var line = ""
-                para.split(' ').forEach { word -> val next = if (line.isEmpty()) word else "$line $word"
-                    if (big.measureText(next) > w - 2 * margin && line.isNotEmpty()) { c.drawText(line, margin, y, big); y += 18f; line = word } else line = next }
-                c.drawText(clip(line, big, w - 2 * margin), margin, y, big); y += 22f
-            }
-        }
-        Forms.reportPages(form, ROWS_PER_PAGE).forEachIndexed { n, p ->
-            val page = doc.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(w, h, n + 1).create())
-            val c = page.canvas
-            c.drawText(form.name, margin, margin + 16, title)
-            when (p) {
-                Forms.Page.Cover -> paragraph(c, form.cover, margin + 56)
-                Forms.Page.Conclusion -> paragraph(c, form.conclusion, margin + 56)
-                is Forms.Page.Table -> {
-                    var y = margin + 46
-                    form.fields.forEachIndexed { i, f -> c.drawText(clip(f.label, bold), margin + i * colW, y, bold) }; y += lineH
-                    (p.from until p.to).forEach { r ->
-                        val row = form.rows[r]
-                        form.fields.forEachIndexed { i, f -> val cell = Forms.cell(form, row, f, unit)
-                            c.drawText(clip(cell.text, text), margin + i * colW, y, if (cell.outOfTolerance || cell.problem != null) red else text) }
-                        y += lineH
-                    }
-                }
-            }
-            c.drawText("Herramientas · ${n + 1}", margin, h - 18f, text)
+        FormReport.pages(form, unit) { t, st -> paints.getValue(st).measureText(t) }.forEachIndexed { n, p ->
+            val page = doc.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(FormReport.WIDTH, FormReport.HEIGHT, n + 1).create())
+            p.items.forEach { page.canvas.drawText(it.text, it.x, it.y, paints.getValue(it.style)) }
             doc.finishPage(page)
         }
         doc.writeTo(out)

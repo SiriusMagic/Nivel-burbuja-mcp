@@ -378,4 +378,5 @@
     <string name="photo_rotate">Girar 90°</string>
     <string name="photo_color">Color del trazo</string>
     <string name="photo_width">Grosor del trazo</string>
+    <string name="captures_select_all">Marcar todo</string>
 </resources>

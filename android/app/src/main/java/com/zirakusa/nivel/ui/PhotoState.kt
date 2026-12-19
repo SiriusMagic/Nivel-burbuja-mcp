@@ -40,10 +40,13 @@ class PhotoState {
     val marks = mutableStateListOf<Mark>()
     /** Scale: its two points and the real length typed; perspective: corners and the real width and height. */
     var scalePoints by mutableStateOf<List<Px>>(emptyList())
-    var scaleLength by mutableStateOf("")
+    private var _scaleLength by mutableStateOf("")
+    var scaleLength: String get() = _scaleLength; set(v) { _scaleLength = v; publish() }
     var corners by mutableStateOf<List<Px>>(emptyList())
-    var realWidth by mutableStateOf("")
-    var realHeight by mutableStateOf("")
+    private var _realWidth by mutableStateOf("")
+    var realWidth: String get() = _realWidth; set(v) { _realWidth = v; publish() }
+    private var _realHeight by mutableStateOf("")
+    var realHeight: String get() = _realHeight; set(v) { _realHeight = v; publish() }
 
     fun open(bitmap: Bitmap, pages: Int = 0, pageIndex: Int = 0) {
         picture = bitmap; pageCount = pages; page = pageIndex
@@ -87,8 +90,8 @@ class PhotoState {
     fun tap(p: Px): Boolean {
         pending.add(p)
         when (tool) {
-            Tool.SCALE -> if (pending.size == 2) { scalePoints = pending.toList(); pending.clear(); return true }
-            Tool.PERSPECTIVE -> if (pending.size == 4) { corners = pending.toList(); pending.clear(); return true }
+            Tool.SCALE -> if (pending.size == 2) { scalePoints = pending.toList(); pending.clear(); publish(); return true }
+            Tool.PERSPECTIVE -> if (pending.size == 4) { corners = pending.toList(); pending.clear(); publish(); return true }
             Tool.LINE, Tool.ANGLE, Tool.ARROW -> if (pending.size == tool.points) return finish()
             Tool.TEXT -> { if (note.isBlank()) { pending.clear(); return false }; return finish() }
             Tool.AREA -> Unit

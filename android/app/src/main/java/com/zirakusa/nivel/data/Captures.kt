@@ -125,6 +125,16 @@ class CaptureStore(private val kv: KeyValues) {
 
     /** Several chosen at once (selection mode): all moved to [folder]; those that would go inside themselves stay. Returns how many moved. */
     fun moveAll(ids: Collection<Long>, folder: Long?, at: Long): Int = ids.count { move(it, folder, at) }
+    /** The picture files of [ids] and of everything inside the chosen folders (not in the bin), each once: for «Galería» on a selection. */
+    fun photosIn(ids: Collection<Long>): List<String> {
+        val live = all().filter { it.deleted == null }
+        val chosen = ids.flatMap { withChildren(it) }.toSet()
+        return live.filter { it.id in chosen && !it.isFolder }.sortedBy { it.created }.mapNotNull { it.file }.distinct()
+    }
+
+    /** «Marcar todo»: the ids shown now in [folder] (or found by [query]). */
+    fun allShown(folder: Long?, query: String = ""): Set<Long> = list(folder, query).map { it.id }.toSet()
+
     /** Several to the bin at once. */
     fun trashAll(ids: Collection<Long>, at: Long) = ids.forEach { trash(it, at) }
 

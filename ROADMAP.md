@@ -20,6 +20,8 @@ Cada función nueva llega con su herramienta MCP y su intención en Arka (o el m
 - Herramienta MCP para que la IA pida guardar una medición (con permiso de escritura; hoy todas solo leen o calculan).
 
 ## Después
+- Aviso de «superficie equivocada» en Metro AR: la especificación solo nombra esta categoría y su consejo («mirar al
+  suelo»), sin una regla calculable (qué superficie es la equivocada ni con qué umbral); sin esa regla no se añade.
 - Lienzo libre del Plano (A6: líneas, arcos, desplazamiento paralelo, cotas editables, escala por dos puntos e importar
   DXF): el Plano de hoy se construye por esquinas; un lienzo con selección, arrastre, restricciones y un lector de DXF
   es un editor aparte con su propio modelo de datos, y hacerlo a medias dejaría dibujos que no se pueden corregir.
