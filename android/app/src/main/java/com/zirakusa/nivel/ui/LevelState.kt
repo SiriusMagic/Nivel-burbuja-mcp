@@ -25,7 +25,7 @@ import com.zirakusa.nivel.ui.theme.ThemeMode
 enum class Tab { LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
 
 /** Pages over the tabs. */
-enum class Page { MAIN, MEASUREMENTS }
+enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR }
 
 /**
  * The only owner of what the screens show: the smoothed gravity (in screen axes) and everything measured from it, the
@@ -63,6 +63,12 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     var metro by mutableStateOf(false)
     /** Metro: how high the phone is held, in metres. */
     var phoneHeight by mutableDoubleStateOf(settings.phoneHeight); private set
+    /** Metro › «Techo»: the cross aims at the ceiling instead of the floor. */
+    var ceiling by mutableStateOf(false)
+    var ceilingHeight by mutableDoubleStateOf(settings.ceilingHeight); private set
+    fun changeCeilingHeight(metres: Double) { ceilingHeight = Distance.clampCeiling(metres); settings.ceilingHeight = ceilingHeight }
+    /** After «Fijar base» at the foot of a wall and aiming where it meets the ceiling: that height is the ceiling's. */
+    fun objectIsCeiling(): Boolean { val h = objectHeight?.takeIf { it >= Distance.MIN_CEILING } ?: return false; changeCeilingHeight(h); return true }
     /** Metro: the distance fixed with «Fijar base»; then the cross measures heights. */
     var base by mutableStateOf<Double?>(null); private set
 
@@ -78,13 +84,13 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     /** How far below the horizon the back camera looks ([Distance.pitch]). */
     val pitch: Double? get() = gravity?.let { Distance.pitch(it[0], it[1], it[2]) }
     /** Metro: the distance to the floor under the cross; null when it points at or above the horizon. */
-    val distance: Double? get() = pitch?.let { Distance.toBase(phoneHeight, it) }
-    val uncertainty: Double? get() = pitch?.let { Distance.uncertainty(phoneHeight, it) }
+    val distance: Double? get() = pitch?.let { if (ceiling) Distance.toCeilingPoint(ceilingHeight, phoneHeight, it) else Distance.toBase(phoneHeight, it) }
+    val uncertainty: Double? get() = pitch?.let { if (ceiling) Distance.ceilingUncertainty(ceilingHeight, phoneHeight, it) else Distance.uncertainty(phoneHeight, it) }
     /** Metro, after «Fijar base»: the height of what the cross points at. */
     val objectHeight: Double? get() = base?.let { b -> pitch?.let { Distance.heightAt(phoneHeight, b, it) } }
 
     /** «Fijar base»: the distance now is the object's; false when there is none (cross above the horizon). */
-    fun fixBase(): Boolean { base = distance ?: return false; return true }
+    fun fixBase(): Boolean { if (ceiling) return false; base = distance ?: return false; return true }
     fun clearBase() { base = null }
     /** − / + next to «Altura del teléfono», in metres. */
     fun changePhoneHeight(metres: Double) { phoneHeight = Distance.clampHeight(metres); settings.phoneHeight = phoneHeight }
@@ -132,4 +138,26 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     }
 
     fun delete(id: Long) { store.delete(id); measurements = store.list() }
+
+    /** Área por puntos: the page's own state ([AreaState]); «Guardar» keeps its m² and perimeter in Mediciones. */
+    val area = AreaState()
+    /** Metro AR (ARCore), while its page is open. */
+    val ar = ArState()
+    fun saveArea(): Measurement? {
+        val shape = area.result.shape ?: return null
+        return store.add(Mode.AREA, Tilt(shape.area, shape.perimeter), now()).also { measurements = store.list() }
+    }
+    /** Where the back camera points around you (degrees, [com.zirakusa.nivel.HeadingSensor]); null without the sensor. */
+    var heading by mutableStateOf<Double?>(null)
+
+    /** Metro › «＋ Lado»: the distance now becomes the triangle's next side (a, b, c). Which one, or null when not aimed. */
+    fun metroSide(): Int? = distance?.let(area::addSide)
+    /**
+     * Metro › «＋ Punto»: standing still, the corner under the cross becomes the next point, from its distance and how far
+     * the phone turned. Its number, or null when not aimed or the phone has no gyroscope.
+     */
+    fun metroPoint(): Int? { val d = distance ?: return null; val h = heading ?: return null; return area.addPolar(d, h) }
+
+    /** The last distance taken with the metro (saved in Mediciones), to fill a side; null when there is none. */
+    val lastMetro: Double? get() = measurements.firstOrNull { it.mode == Mode.DISTANCE }?.x
 }

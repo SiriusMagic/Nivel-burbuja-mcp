@@ -51,4 +51,21 @@ object Distance {
     }
 
     fun clampHeight(metres: Double) = metres.coerceIn(MIN_HEIGHT, MAX_HEIGHT)
+
+    /** Ceilings people measure: a low basement to a church nave. */
+    const val MIN_CEILING = 1.5
+    const val MAX_CEILING = 15.0
+    const val DEFAULT_CEILING = 2.4
+    fun clampCeiling(metres: Double) = metres.coerceIn(MIN_CEILING, MAX_CEILING)
+
+    /**
+     * «Techo»: the same trigonometry upside down. Aiming up at a point of the ceiling ([pitch] < 0, above the horizon), the
+     * distance along the floor to the point under it is (ceiling − phone height) ÷ tan(angle up). Null below the horizon,
+     * too close to it, or with the phone at or above the ceiling.
+     */
+    fun toCeilingPoint(ceiling: Double, height: Double, pitch: Double): Double? = toBase(ceiling - height, -pitch)
+
+    /** The ± of [toCeilingPoint], as [uncertainty] does for the floor. */
+    fun ceilingUncertainty(ceiling: Double, height: Double, pitch: Double, error: Double = SENSOR_ERROR) =
+        if (ceiling - height <= 0) null else uncertainty(ceiling - height, -pitch, error)
 }

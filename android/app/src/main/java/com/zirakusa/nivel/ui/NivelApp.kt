@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
+import com.zirakusa.nivel.ui.screens.AreaScreen
+import com.zirakusa.nivel.ui.screens.PlanScreen
+import com.zirakusa.nivel.ui.screens.ArScreen
 import com.zirakusa.nivel.ui.screens.CameraScreen
 import com.zirakusa.nivel.ui.screens.InclineScreen
 import com.zirakusa.nivel.ui.screens.LevelScreen
@@ -57,13 +60,20 @@ class AppActions(
     val toast: (Int) -> Unit = {},
     val copy: (String) -> Unit = {},
     val openArka: () -> Unit = {},
+    /** Whether «Metro AR» is offered (ARCore can run here: not on phones Google lists as unsupported). */
+    val arOffered: Boolean = false,
+    /** «Plano»: Android's «Guardar como» for the file, then the drawing written there. */
+    val savePlan: (com.zirakusa.nivel.PlanExport.Kind, com.zirakusa.nivel.data.Plan.Drawing) -> Unit = { _, _ -> },
 )
 
 /** The whole app: one tab with the bottom bar, or a page over it (Modo MCP, Mediciones guardadas). */
-@Composable fun NivelApp(state: LevelState, actions: AppActions = AppActions(), preview: @Composable (Modifier) -> Unit = {}) {
+@Composable fun NivelApp(state: LevelState, actions: AppActions = AppActions(), arCamera: @Composable (Modifier) -> Unit = {}, preview: @Composable (Modifier) -> Unit = {}) {
     when (state.page) {
         Page.MEASUREMENTS -> return MeasurementsScreen(state.measurements, state::delete,
             onStart = { state.page = Page.MAIN; state.tab = Tab.LEVEL }) { state.page = Page.MAIN }
+        Page.AREA -> return AreaScreen(state, actions) { state.page = Page.MAIN }
+        Page.PLAN -> return PlanScreen(state, actions) { state.page = Page.AREA }
+        Page.AR -> return ArScreen(state, actions, arCamera) { state.page = Page.MAIN }
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)
@@ -72,7 +82,7 @@ class AppActions(
             Tab.LEVEL -> LevelScreen(state, actions)
             Tab.PLUMB -> PlumbScreen(state, actions, preview)
             Tab.INCLINE -> InclineScreen(state, actions, preview)
-            Tab.RULER -> RulerScreen(state)
+            Tab.RULER -> RulerScreen(state) { state.page = Page.AREA }
             Tab.SETTINGS, Tab.CAMERA -> SettingsScreen(state, actions)
         }
     }

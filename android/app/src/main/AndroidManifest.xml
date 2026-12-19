@@ -65,6 +65,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- Metro AR (beta) uses ARCore only when the person opens it: the app works the same without it. -->
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
         <provider android:name=".mcp.HubLinkProvider" android:authorities="${applicationId}.hublink"
             android:exported="true" android:permission="com.zirakusa.gatewayhub.permission.LINK" />
     </application>

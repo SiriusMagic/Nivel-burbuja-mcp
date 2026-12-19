@@ -63,13 +63,14 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(when (m.mode) { Mode.LEVEL -> R.string.mode_level; Mode.PLUMB -> R.string.mode_plumb; Mode.INCLINE -> R.string.mode_incline
-                Mode.DISTANCE -> R.string.mode_distance }),
+                Mode.DISTANCE -> R.string.mode_distance; Mode.AREA -> R.string.mode_area }),
                 fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(when (m.mode) {
                 Mode.LEVEL -> "X: ${Format.degrees(m.x)}   Y: ${Format.degrees(m.y)}"
                 Mode.PLUMB -> Format.angle(m.x)
                 Mode.INCLINE -> "${Format.angle(m.x)}   < ${Format.angle(m.y)} >"
                 Mode.DISTANCE -> "↔ ${Format.metres(m.x)}" + if (m.y > 0) "   ↕ ${Format.metres(m.y)}" else ""
+                Mode.AREA -> "${Format.squareMetres(m.x)}   ⟲ ${Format.metres(m.y)}"
             }, fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = LevelColors.AccentText)
             Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(m.at)), color = LevelColors.Muted, fontSize = 13.sp)
         }

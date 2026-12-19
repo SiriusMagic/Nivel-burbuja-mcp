@@ -41,15 +41,21 @@ object McpMode {
 }
 
 /** The latest sensor reading, written by the level screen while it measures and read by the tools from the relay's threads. */
-object LiveReading { @Volatile var latest: Reading? = null }
+object LiveReading {
+    @Volatile var latest: Reading? = null
+    /** Metro AR, while its page is open; null otherwise. */
+    @Volatile var ar: com.zirakusa.nivel.data.Tape.Live? = null
+}
 
 /** The real data for the tools: the live sensor and the settings and measurements the screens keep in the same preferences. */
 class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
     private val settings = Settings(values)
     private val store = MeasurementStore(values)
     override fun reading() = LiveReading.latest
+    override fun arTape() = LiveReading.ar
     override fun calibration() = settings.calibration
     override fun unit() = settings.unit
     override fun phoneHeight() = settings.phoneHeight
+    override fun ceilingHeight() = settings.ceilingHeight
     override fun measurements() = store.list()
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +42,9 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.ui.AppActions
+import com.zirakusa.nivel.ui.AreaState
 import com.zirakusa.nivel.ui.LevelState
+import com.zirakusa.nivel.ui.Page
 import com.zirakusa.nivel.ui.Tab
 import com.zirakusa.nivel.ui.theme.LevelColors
 
@@ -72,9 +75,29 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         }
         drawCircle(ring, 2.5.dp.toPx())
     }
+    // «Suelo | Techo» (what the cross aims at) under «Horizonte | Metro», so the panel below never covers the cross.
+    if (state.base == null) Row(Modifier.align(Alignment.TopStart).systemBarsPadding().padding(start = 16.dp, top = 76.dp)
+        .clip(CircleShape).background(Color.Black.copy(alpha = 0.5f)).padding(4.dp)) {
+        listOf(false to R.string.metro_floor, true to R.string.metro_ceiling).forEach { (up, label) ->
+            val on = state.ceiling == up
+            Text(stringResource(label), Modifier.clip(CircleShape).background(if (on) LevelColors.Accent else Color.Transparent)
+                .clickable { state.ceiling = up }.padding(horizontal = 16.dp, vertical = 8.dp),
+                color = if (on) LevelColors.OnAccent else Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (state.base == null && actions.arOffered) Text(stringResource(R.string.ar_open),
+        Modifier.align(Alignment.TopStart).systemBarsPadding().padding(start = 16.dp, top = 136.dp).clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.5f)).clickable { state.page = Page.AR }.padding(horizontal = 16.dp, vertical = 10.dp),
+        color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp)
         .clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (state.ceiling && state.base == null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.metro_ceiling_height), color = Color.White, fontSize = 14.sp)
+            Step(Icons.Outlined.Remove, stringResource(R.string.metro_lower)) { state.changeCeilingHeight(state.ceilingHeight - STEP) }
+            Text(Format.metres(state.ceilingHeight), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Step(Icons.Outlined.Add, stringResource(R.string.metro_higher)) { state.changeCeilingHeight(state.ceilingHeight + STEP) }
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.metro_phone_height), color = Color.White, fontSize = 14.sp)
             Step(Icons.Outlined.Remove, stringResource(R.string.metro_lower)) { state.changePhoneHeight(state.phoneHeight - STEP) }
@@ -83,28 +106,61 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         }
         val base = state.base
         if (base == null) {
-            Reading(stringResource(R.string.metro_distance), distance?.let(Format::metres), state.uncertainty)
-            Text(stringResource(R.string.metro_hint), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, textAlign = TextAlign.Center)
+            Reading(stringResource(R.string.metro_distance), distance?.let(Format::metres), state.uncertainty,
+                if (state.ceiling) R.string.metro_no_ceiling else R.string.metro_no_target)
+            Text(stringResource(if (state.ceiling) R.string.metro_ceiling_hint else R.string.metro_hint), color = Color.White.copy(alpha = 0.8f),
+                fontSize = 13.sp, textAlign = TextAlign.Center)
         } else {
             Text("${stringResource(R.string.metro_distance)}: ${Format.metres(base)}", color = Color.White, fontSize = 14.sp)
             Reading(stringResource(R.string.metro_height), state.objectHeight?.let(Format::metres), null)
             Text(stringResource(R.string.metro_height_hint), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, textAlign = TextAlign.Center)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (base == null) Button({ if (!state.fixBase()) actions.toast(R.string.metro_aim_floor) },
-                colors = ButtonDefaults.buttonColors(LevelColors.Accent, LevelColors.OnAccent)) { Text(stringResource(R.string.metro_fix_base)) }
-            else OutlinedButton(state::clearBase) { Text(stringResource(R.string.metro_again), color = Color.White) }
+            if (base == null) { if (!state.ceiling) Button({ if (!state.fixBase()) actions.toast(R.string.metro_aim_floor) },
+                colors = ButtonDefaults.buttonColors(LevelColors.Accent, LevelColors.OnAccent)) { Text(stringResource(R.string.metro_fix_base)) } }
+            else {
+                OutlinedButton(state::clearBase) { Text(stringResource(R.string.metro_again), color = Color.White) }
+                // Base at the foot of a wall, cross where the wall meets the ceiling: that height is the ceiling's.
+                OutlinedButton({ actions.toast(if (state.objectIsCeiling()) R.string.metro_ceiling_set else R.string.metro_aim_ceiling_line) }) {
+                    Text(stringResource(R.string.metro_is_ceiling), color = Color.White)
+                }
+            }
             RoundButton(Icons.Outlined.BookmarkAdd, stringResource(R.string.save)) {
                 actions.toast(if (state.save() != null) R.string.saved else R.string.metro_aim_floor)
             }
         }
+        if (base == null) MetroToArea(state, actions)
     }
 }
 
-@Composable private fun Reading(label: String, value: String?, plusMinus: Double?) =
+/**
+ * Área with the metro, without typing: «＋ Punto» (standing still, each corner from its distance and the phone's turn),
+ * «＋ Lado» (the triangle's a, b, c in turn) and what is noted so far, which opens Área por puntos.
+ */
+@Composable private fun MetroToArea(state: LevelState, actions: AppActions) {
+    val area = state.area
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton({
+            val n = state.metroPoint()
+            actions.toast(when { state.heading == null -> R.string.area_no_gyro; n == null -> R.string.metro_aim_floor; else -> R.string.area_point_taken })
+        }) { Text(stringResource(R.string.area_add_metro_point), color = Color.White) }
+        OutlinedButton({ actions.toast(if (state.metroSide() != null) R.string.area_side_taken else R.string.metro_aim_floor) }) {
+            Text(stringResource(R.string.area_add_metro_side), color = Color.White)
+        }
+    }
+    // Only once something was noted with the metro: how many, the m² so far, and a way into Área por puntos.
+    if (area.fromMetro > 0) Text(
+        (if (area.kind == AreaState.Kind.POINTS) pluralStringResource(R.plurals.area_noted_points, area.parsed.size, area.parsed.size)
+            else stringResource(R.string.area_noted_sides, 3 - area.missing)) +
+            (area.result.shape?.let { " · ${Format.squareMetres(it.area)}" } ?: "") + "  ›",
+        Modifier.clip(CircleShape).clickable { state.page = Page.AREA }.padding(horizontal = 12.dp, vertical = 4.dp),
+        color = LevelColors.Accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable private fun Reading(label: String, value: String?, plusMinus: Double?, empty: Int = R.string.metro_no_target) =
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
-        Text(value ?: stringResource(R.string.metro_no_target), color = if (value != null) LevelColors.Accent else Color.White,
+        Text(value ?: stringResource(empty), color = if (value != null) LevelColors.Accent else Color.White,
             fontSize = if (value != null) 44.sp else 18.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
         if (value != null && plusMinus != null) Text("± ${Format.metres(plusMinus)}", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
     }

@@ -1,3 +1,44 @@
+# Nivel 0.10.0: plano de la habitación y Metro AR (beta)
+
+- **Plano** (Área por puntos › icono de mapa): la forma dibujada como plano en una hoja A4, con cuadrícula, la
+  medida de cada lado, las esquinas A, B, C…, la escala y el área. Con la **altura del techo** también da los m² de
+  **paredes** (perímetro × altura, para pintura o cerámica) y el **volumen** (m³, para el aire acondicionado).
+  - Se guarda como **PNG, PDF o SVG** donde elijas con «Guardar como» de Android (Descargas, Drive…). Nivel sigue
+    sin permiso de internet y no envía nada.
+- **Metro AR (beta, para testers)** (Cámara › Metro › «Metro AR»): usa ARCore de Google, que sigue el teléfono en el
+  espacio. Mide del teléfono a **cualquier superficie** (pared, techo, tejado, suelo), no solo al suelo.
+  - Con la profundidad de ARCore, en los teléfonos que la tienen, sirve en cualquier superficie con textura; sin ella,
+    en las superficies planas que reconozca.
+  - **«Marcar»** y apuntar a otro punto: la cinta entre los dos (recta, horizontal, altura) y la **pendiente**, por
+    ejemplo de un tejado.
+  - «＋ Punto» pone la esquina en Área por puntos con su posición real; «＋ Lado» anota la cinta como lado.
+  - Solo aparece si el teléfono admite ARCore. Si falta «Servicios de Google Play para RA», Play Store lo ofrece. ARCore
+    es de Google y se rige por su política de privacidad (lo dice la pantalla); Nivel no guarda ni envía imágenes.
+  - Sin probar aún en teléfonos reales: está en beta para que los testers digan cómo mide.
+- **Arka:** herramientas nuevas `level_plan` (el plano en SVG con área, paredes y volumen; solo calcula) y
+  `level_ar_tape` (lo que mide Metro AR mientras está abierto; solo lee).
+
+# Nivel 0.9.0: área por puntos y metro al techo
+
+- **Área por puntos** (Regla › «Área por puntos», página propia): m², perímetro, cada lado y un dibujo a escala.
+  - **Puntos:** escribe las esquinas (x, y en metros) en orden; sirve para triángulos, cuartos en L o figuras de hasta
+    50 esquinas. Avisa si los lados se cruzan o los puntos están en línea.
+  - **Triángulo por lados:** a, b y c (fórmula de Herón), con el ángulo opuesto a cada lado.
+  - «Guardar» lo deja en Mediciones («12,00 m²  ⟲ 14,00 m»).
+- **Con el metro, sin escribir** (Cámara › Metro):
+  - **«＋ Lado»:** la distancia que marca el metro pasa al lado a, luego al b y luego al c.
+  - **«＋ Punto»:** quieto en un sitio, apunta a cada esquina en orden. Nivel usa la distancia y cuánto giraste el
+    teléfono (giroscopio, sin brújula) para colocar la esquina. Debajo se ve cuántos puntos van y los m²; tocarlo abre Área.
+- **Metro al techo:** «Suelo | Techo» en el Metro. En «Techo» apuntas a un punto del techo y da la distancia por el
+  suelo hasta debajo de él, con su ±. La altura del techo se pone con − / + o se mide: en «Suelo», «Fijar base» al pie de
+  una pared, apuntar a donde la pared toca el techo y «Es el techo».
+- **Pendiente de un techo o una rampa:** Cámara › Horizonte lo explica: gira el teléfono hasta que la línea siga el
+  borde; el número es su ángulo.
+- **Arka:** herramienta nueva `level_area` (solo calcula: puntos, o a/b/c, o ancho y largo). `level_distance` acepta
+  `surface` = `ceiling` y `ceiling_height_m`. `level_measurements` devuelve `area_m2` y `perimeter_m` en las áreas.
+  Frases: «área de un triángulo de 3, 4 y 5», «cuántos metros cuadrados tiene un cuarto de 3 por 4», «a qué distancia
+  está el techo».
+
 # Nivel 0.8.0: metro sin láser
 
 - **Cámara › Metro:** mide distancias y alturas sin láser. Indicas a qué altura sostienes el teléfono (1,40 m de

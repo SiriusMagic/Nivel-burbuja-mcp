@@ -1,0 +1,13 @@
+# Capturas y vídeo de vista previa para Tienda (store/screenshots/ y store/preview.mp4), con el flujo reutilizable de
+# Tienda: pruebas de capturas de Robolectric + GSAP en Chromium + ffmpeg. El guion está en store/promo.json.
+name: vista-previa
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/*.apk", "store/promo.json"]
+permissions:
+  contents: write
+jobs:
+  promo:
+    uses: SiriusMagic/tienda-de-app/.github/workflows/vista-previa.yml@main
