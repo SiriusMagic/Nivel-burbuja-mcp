@@ -1,5 +1,6 @@
 <resources>
-    <!-- Launcher icon backgrounds (Ajustes › Icono de la app). Pixelado is the default. -->
+    <!-- Launcher icon backgrounds (Ajustes › Icono de la app). Mochila is the default (1.0.0). -->
+    <color name="launcher_background_backpack">#DFE3E0</color>
     <color name="launcher_background_pixel">#1B2333</color>
     <color name="launcher_background_real">#2A2D33</color>
     <color name="launcher_background_watercolor">#F4ECDD</color>

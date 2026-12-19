@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/launcher_background_pixel" />
-    <foreground android:drawable="@mipmap/ic_launcher_pixel_foreground" />
-    <monochrome android:drawable="@mipmap/ic_launcher_pixel_foreground" />
+    <!-- «Mochila» (default since 1.0.0): the owner's picture of a tool backpack. A photo makes no monochrome layer. -->
+    <background android:drawable="@color/launcher_background_backpack" />
+    <foreground android:drawable="@mipmap/ic_launcher_backpack_foreground" />
 </adaptive-icon>

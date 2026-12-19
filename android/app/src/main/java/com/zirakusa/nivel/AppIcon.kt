@@ -33,12 +33,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The app's launcher icons: the bubble level drawn in five styles, «Pixelado» by default (since 0.2.0). Each is an
- * `activity-alias` in the manifest; exactly one is enabled. Alias names never change (Android keeps the enabled state by
- * name), so the old colour aliases now carry the new drawings.
+ * The app's launcher icons: the tool backpack («Mochila», by default since 1.0.0) and the bubble level drawn in five
+ * styles. Each is an `activity-alias` in the manifest; exactly one is enabled. Alias names never change (Android keeps
+ * the enabled state by name), so «.Home» now carries the backpack and «Pixelado» moved to the new «.HomePixel».
  */
 enum class AppIcon(val alias: String, val label: Int, val preview: Int, val background: Long) {
-    PIXEL("Home", R.string.icon_pixel, R.mipmap.ic_launcher_pixel_foreground, 0xFF1B2333),
+    BACKPACK("Home", R.string.icon_backpack, R.mipmap.ic_launcher_backpack_foreground, 0xFFDFE3E0),
+    PIXEL("HomePixel", R.string.icon_pixel, R.mipmap.ic_launcher_pixel_foreground, 0xFF1B2333),
     REAL("HomeClaro", R.string.icon_real, R.mipmap.ic_launcher_real_foreground, 0xFF2A2D33),
     WATERCOLOR("HomeDorado", R.string.icon_watercolor, R.mipmap.ic_launcher_watercolor_foreground, 0xFFF4ECDD),
     NEON("HomeAzul", R.string.icon_neon, R.mipmap.ic_launcher_neon_foreground, 0xFF070B16),
@@ -47,15 +48,15 @@ enum class AppIcon(val alias: String, val label: Int, val preview: Int, val back
     private fun component(context: Context) = ComponentName(context.packageName, "com.zirakusa.nivel.$alias")
     fun isEnabled(context: Context): Boolean = when (context.packageManager.getComponentEnabledSetting(component(context))) {
         PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> this == PIXEL           // as the manifest says
+        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> this == BACKPACK        // as the manifest says
         else -> false
     }
 
     companion object {
-        var current by mutableStateOf(PIXEL); private set
+        var current by mutableStateOf(BACKPACK); private set
 
-        /** Reads the enabled one; if none is (an odd update), «Pixelado» comes back so the app never loses its icon. */
-        fun load(context: Context) { val on = entries.firstOrNull { it.isEnabled(context) }; if (on == null) apply(context, PIXEL) else current = on }
+        /** Reads the enabled one; if none is (an odd update), «Mochila» comes back so the app never loses its icon. */
+        fun load(context: Context) { val on = entries.firstOrNull { it.isEnabled(context) }; if (on == null) apply(context, BACKPACK) else current = on }
 
         /** Enables [icon] first and then disables the others, without closing the app. Launchers refresh on their own. */
         fun apply(context: Context, icon: AppIcon) {
@@ -69,7 +70,7 @@ enum class AppIcon(val alias: String, val label: Int, val preview: Int, val back
     }
 }
 
-/** «Icono de la app»: the five icons; a tap changes the home-screen icon. */
+/** «Icono de la app»: the six icons; a tap changes the home-screen icon. */
 @Composable fun IconCard(card: Color, text: Color, muted: Color, accent: Color) {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(card).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -80,9 +81,9 @@ enum class AppIcon(val alias: String, val label: Int, val preview: Int, val back
                 val name = stringResource(icon.label)
                 Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = name) { AppIcon.apply(context, icon) }.padding(2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(Color(icon.background))
-                        .border(if (on) 3.dp else 0.dp, if (on) accent else Color.Transparent, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        Image(painterResource(icon.preview), null, Modifier.requiredSize(78.dp))   // the 108dp layer, cropped like a launcher
+                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(Color(icon.background))
+                        .border(if (on) 3.dp else 0.dp, if (on) accent else Color.Transparent, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                        Image(painterResource(icon.preview), null, Modifier.requiredSize(69.dp))   // the 108dp layer, cropped like a launcher
                     }
                     Text(name, color = if (on) accent else muted, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1)
                 }

@@ -42,7 +42,7 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: LevelD
             "initialize" -> JSONObject()
                 .put("protocolVersion", params.optString("protocolVersion").takeIf { it in VERSIONS } ?: VERSIONS.first())
                 .put("capabilities", JSONObject().put("tools", JSONObject().put("listChanged", false)))
-                .put("serverInfo", JSONObject().put("name", "nivel").put("title", "Nivel").put("version", version))
+                .put("serverInfo", JSONObject().put("name", "nivel").put("title", "Herramientas").put("version", version))
                 .put("instructions", "The phone's bubble level (Nivel). level_reading gives the live tilt of the phone in degrees (x: left-right, " +
                     "y: top-bottom, after the user's calibration), the slope in a unit and whether it is level (within ±0.5°). " +
                     "level_calibration gives the zero the user set. The phone must have Nivel open to measure. All tools only read. " +

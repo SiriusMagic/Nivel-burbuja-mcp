@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nivel</string>
+    <string name="app_name">Herramientas</string>
     <string name="tab_level">Nivel</string>
     <string name="tab_plumb">Plomada</string>
     <string name="tab_incline">Ángulo</string>
@@ -34,16 +34,16 @@
     <string name="ruler_inch">pulg</string>
     <string name="ruler_hint">Apoya el objeto contra el borde de la pantalla, desde el 0.</string>
     <string name="camera_title">Nivel con cámara</string>
-    <string name="camera_permission">Para dibujar el horizonte y medir distancias sobre lo que ves, Nivel necesita usar la cámara. Las imágenes no se guardan ni salen del teléfono.</string>
+    <string name="camera_permission">Para dibujar el horizonte y medir distancias sobre lo que ves, Herramientas necesita usar la cámara. Las imágenes no se guardan ni salen del teléfono.</string>
     <string name="camera_allow">Permitir cámara</string>
     <string name="camera_see_here">Ver con la cámara</string>
     <string name="camera_not_now">Ahora no</string>
-    <string name="camera_settings">Si lo rechazaste, permítelo en Ajustes del teléfono › Apps › Nivel.</string>
+    <string name="camera_settings">Si lo rechazaste, permítelo en Ajustes del teléfono › Apps › Herramientas.</string>
     <string name="reset_calibration">Restablecer calibración</string>
     <string name="reset_calibration_hint">Vuelve al cero de fábrica del sensor.</string>
     <string name="reset_done">Calibración restablecida</string>
     <string name="keep_screen_on">Mantener la pantalla encendida</string>
-    <string name="keep_screen_on_hint">Mientras Nivel esté abierta.</string>
+    <string name="keep_screen_on_hint">Mientras Herramientas esté abierta.</string>
     <string name="slope_unit">Unidad de pendiente</string>
     <string name="unit_degrees">Grados °</string>
     <string name="unit_percent">Porcentaje %</string>
@@ -62,7 +62,7 @@
     <string name="accent_green">Verde</string>
     <string name="hub_link_permission">Vincular con Gateway Hub</string>
     <string name="mcp_status_off">Apagado</string>
-    <string name="privacy_text">Nivel no tiene anuncios ni estadísticas. Tus ajustes y mediciones se guardan solo en este teléfono, fuera de las copias en la nube. La cámara solo se usa para dibujar el horizonte y no guarda imágenes. Solo si activas el Modo MCP, la IA que conectes con un token puede leer la inclinación, la calibración y tus mediciones a través del relay.</string>
+    <string name="privacy_text">Herramientas no tiene anuncios ni estadísticas. Tus ajustes y mediciones se guardan solo en este teléfono, fuera de las copias en la nube. La cámara solo se usa para dibujar el horizonte y no guarda imágenes. Solo si activas el Modo MCP, la IA que conectes con un token puede leer la inclinación, la calibración y tus mediciones a través del relay.</string>
     <string name="icon_title">Icono de la app</string>
     <string name="icon_pixel">Pixelado</string>
     <string name="icon_real">Realista</string>
@@ -113,7 +113,7 @@
     <string name="area_side_taken">Lado anotado en Área</string>
     <string name="area_no_gyro">Este teléfono no tiene giroscopio: usa «＋ Lado» o escribe los puntos</string>
     <string name="area_noted_sides">Triángulo: %1$d de 3 lados</string>
-    <string name="area_metro_points_hint">Con el metro: quédate en un sitio, apunta la mira a cada esquina en orden y toca «＋ Punto». Nivel usa la distancia y cuánto giraste el teléfono.</string>
+    <string name="area_metro_points_hint">Con el metro: quédate en un sitio, apunta la mira a cada esquina en orden y toca «＋ Punto». Herramientas usa la distancia y cuánto giraste el teléfono.</string>
     <string name="metro_floor">Suelo</string>
     <string name="metro_ceiling">Techo</string>
     <string name="metro_ceiling_height">Altura del techo</string>
@@ -133,7 +133,7 @@
     <string name="plan_height">Techo (m)</string>
     <string name="plan_height_hint">Con la altura del techo salen los m² de paredes (pintura, cerámica) y el volumen. En el metro la tienes en %1$s.</string>
     <string name="plan_no_shape">Primero dibuja una forma en Área por puntos.</string>
-    <string name="plan_save_hint">Se guarda donde elijas (Descargas, Drive…). Nivel no envía nada.</string>
+    <string name="plan_save_hint">Se guarda donde elijas (Descargas, Drive…). Herramientas no envía nada.</string>
     <string name="plan_saved">Plano guardado</string>
     <string name="plan_not_saved">No se pudo guardar el plano</string>
     <string name="plan_perimeter">Perímetro</string>
@@ -156,5 +156,6 @@
     <string name="ar_look_around">Mueve el teléfono despacio de un lado a otro para que reconozca el lugar.</string>
     <string name="ar_no_surface">No hay superficie en la mira: apunta a algo con textura o acércate un poco.</string>
     <string name="ar_failed">No se pudo abrir la cámara con ARCore. Ciérrala en otras apps y vuelve a entrar.</string>
-    <string name="ar_privacy">Esta función usa Servicios de Google Play para RA (ARCore), de Google LLC, sujeto a la política de privacidad de Google. Nivel no guarda ni envía imágenes.</string>
+    <string name="ar_privacy">Esta función usa Servicios de Google Play para RA (ARCore), de Google LLC, sujeto a la política de privacidad de Google. Herramientas no guarda ni envía imágenes.</string>
+    <string name="icon_backpack">Mochila</string>
 </resources>

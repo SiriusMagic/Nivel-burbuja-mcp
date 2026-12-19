@@ -209,11 +209,11 @@ class ScreenshotsTest {
         compose.onNodeWithText("Restablecer calibración").assertExists()
         shot("settings")
         // The family's settings from Stone (module familia).
-        listOf("Pantalla inmersiva", "Idioma", "Conexión IPC con Gateway Hub", "Opiniones y sugerencias", "Sobre Nivel").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
+        listOf("Pantalla inmersiva", "Idioma", "Conexión IPC con Gateway Hub", "Opiniones y sugerencias", "Sobre Herramientas").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
         compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
         compose.onNodeWithText("Restablecer personalización").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
-        compose.onNodeWithText("Sobre Nivel").performScrollTo().assertExists()
+        compose.onNodeWithText("Sobre Herramientas").performScrollTo().assertExists()
     }
 
     @Test fun lightAndBlackThemes() {
