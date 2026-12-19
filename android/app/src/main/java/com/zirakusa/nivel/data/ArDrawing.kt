@@ -18,7 +18,14 @@ object ArDrawing {
     data class Line(val a: P2, val b: P2, val live: Boolean = false) : Item
     data class Outline(val points: List<P2>, val fill: Boolean) : Item
     data class Dot(val at: P2, val figure: Int, val index: Int) : Item
-    data class Label(val text: String, val at: P2, val big: Boolean = false) : Item
+    /** A text pill; a shape's main label carries its [figure] (−1 for none) and shows a «×» to delete that shape. */
+    data class Label(val text: String, val at: P2, val big: Boolean = false, val figure: Int = -1) : Item
+
+    /** Where a main label's «×» sits (above the pill's middle), at [scale] pixels per dp; the page taps there to delete. */
+    fun closeAt(label: Label, scale: Float): P2 {
+        val lines = label.text.count { it == '\n' } + 1
+        return P2(label.at.x, label.at.y - (lines * 20f / 2 + 18f) * scale)
+    }
 
     /**
      * A point in space on the screen: [viewProj] is ARCore's projection × view (column-major, as OpenGL), the screen
@@ -118,7 +125,7 @@ object ArDrawing {
                     s.size >= 2 -> mid(s[0], s[s.size - 1])
                     else -> s.firstOrNull() ?: return@forEachIndexed
                 }
-                add(Label(text, P2(at.x, at.y - 28f), big = true))
+                add(Label(text, P2(at.x, at.y - 28f), big = true, figure = if (dots) fi else -1))
             }
         }
     }

@@ -77,6 +77,9 @@ class AppActions(
     val thumbnail: (String, Int) -> android.graphics.Bitmap? = { _, _ -> null },
     val shareCapture: (String) -> Unit = {},
     val saveCapture: (String) -> Unit = {},
+    /** «Guardar en la galería» (Android 10 and up: MediaStore, no permission). */
+    val galleryOffered: Boolean = false,
+    val saveToGallery: (String) -> Unit = {},
     val deleteFiles: (List<String>) -> Unit = {},
     /** «Anotar foto o PDF»: the photo picker, the file picker for PDFs and another page of the open PDF. */
     val pickPicture: () -> Unit = {},

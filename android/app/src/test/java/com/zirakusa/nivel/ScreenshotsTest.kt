@@ -248,7 +248,11 @@ class ScreenshotsTest {
         assertEquals(Page.CALC, state.page)
         compose.runOnIdle { state.workshop.expression = "2 m + 50 cm" }
         compose.onNodeWithText("2,50 m").assertExists()
+        compose.runOnIdle { state.workshop.expression = "7.4 in"; state.workshop.rounding = com.zirakusa.nivel.data.Calc.Rounding(denominator = 8)
+            state.changeLengthUnit(com.zirakusa.nivel.data.LengthUnit.IN) }
+        compose.onNodeWithText("7 3/8 in").assertExists()
         shot("calc")
+        compose.runOnIdle { state.changeLengthUnit(com.zirakusa.nivel.data.LengthUnit.M) }
         compose.runOnIdle { state.page = Page.CONVERT; state.workshop.value = "10" }
         compose.onNodeWithText("3,048 m").assertExists()
         shot("convert")
@@ -283,6 +287,19 @@ class ScreenshotsTest {
         compose.runOnIdle { state.page = Page.CAPTURES; state.formOpen = null }
         compose.onNodeWithText("Aún no hay capturas", substring = true).assertExists()
         shot("captures")
+        compose.runOnIdle {
+            state.captures.addFolder("Cocina", 1)
+            state.captures.addPhoto("a.png", listOf("1,20 m"), 2); state.captures.addPhoto("b.png", listOf("2,00 m²"), 3)
+            state.capturesChanged()
+        }
+        compose.onNodeWithText("Medición 2").assertExists()
+        shot("captures-grid")
+        compose.runOnIdle { state.captureSelected = setOf(2L, 3L) }
+        compose.onNodeWithText("Elegidas: 2").assertExists()
+        compose.runOnIdle { state.captures.moveAll(state.captureSelected, 1, 4); state.captureSelected = emptySet(); state.capturesChanged() }
+        compose.onNodeWithText("Medición 2").assertDoesNotExist()
+        compose.runOnIdle { state.changeCaptureGrid(false) }
+        shot("captures-list")
         compose.runOnIdle { state.page = Page.PHOTO }
         compose.onNodeWithText("Elegir foto").assertExists()
         compose.runOnIdle { state.back() }

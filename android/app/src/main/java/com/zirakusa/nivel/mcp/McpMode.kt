@@ -47,14 +47,19 @@ object LiveReading {
     @Volatile var ar: com.zirakusa.nivel.data.Tape.Live? = null
     /** Metro AR's shapes, while its page is open; null otherwise. */
     @Volatile var shapes: com.zirakusa.nivel.data.ArLive? = null
+    /** «Anotar foto o PDF»: the open picture's notes (never its pixels); null when none is open. */
+    @Volatile var photo: com.zirakusa.nivel.data.PhotoScale.Sheet? = null
 }
 
 /** The real data for the tools: the live sensor and the settings and measurements the screens keep in the same preferences. */
 class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
     private val settings = Settings(values)
     private val store = MeasurementStore(values)
+    private val plans = com.zirakusa.nivel.data.SavedPlanStore(values)
     override fun reading() = LiveReading.latest
     override fun arTape() = LiveReading.ar
+    override fun annotations() = LiveReading.photo
+    override fun plans() = plans.list()
     override fun calibration() = settings.calibration
     override fun unit() = settings.unit
     override fun phoneHeight() = settings.phoneHeight

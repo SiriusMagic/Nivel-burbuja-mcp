@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zirakusa.nivel.data.ArDrawing
+import com.zirakusa.nivel.data.ArEnvironment
+import com.zirakusa.nivel.data.ArEnvironment.Problem
 import com.zirakusa.nivel.data.ArLive
 import com.zirakusa.nivel.data.Figure
 import com.zirakusa.nivel.data.LengthUnit
@@ -55,7 +57,12 @@ class ArState {
     @Volatile var dragAt: Pair<Float, Float>? = null
 
     /** One frame: tracking or not ([failure] says why not), and what the cross hits (point, distance, surface normal). */
-    fun onFrame(tracking: Boolean, hit: Tape.Point3?, metres: Double?, surfaceNormal: Tape.Point3? = null, failure: Status? = null) {
+    fun onFrame(tracking: Boolean, hit: Tape.Point3?, metres: Double?, surfaceNormal: Tape.Point3? = null, failure: Status? = null,
+        light: Double? = null, at: Long = System.currentTimeMillis()) {
+        val found = tracking && hit != null && metres != null && Tape.believable(metres)
+        val why = when (failure) { Status.DARK -> Problem.DARK; Status.FAST -> Problem.FAST; Status.FEATURELESS -> Problem.FEATURELESS; else -> null }
+        val angle = forward?.let { f -> surfaceNormal?.let { ArEnvironment.grazing(f, it) } }
+        advice = watch.onFrame(ArEnvironment.Frame(at, tracking, found, metres, angle, why, light, camera))
         if (!tracking) { status = failure ?: Status.LOOK_AROUND; aimed = null; distance = null; publish(); return }
         if (hit == null || metres == null || !Tape.believable(metres)) { status = Status.NO_SURFACE; aimed = null; distance = null; publish(); return }
         status = Status.READY; aimed = hit; distance = metres; normal = surfaceNormal
@@ -65,12 +72,21 @@ class ArState {
     /** The camera this frame: its position, the direction it looks, projection × view and the screen size. */
     fun onCamera(position: Tape.Point3, looking: Tape.Point3, matrix: FloatArray, width: Int, height: Int) {
         camera = position; forward = looking; viewProj = matrix; screen = width to height
+        val f = current?.takeIf { it.raising && it.kind == Shapes.Kind.VOLUME }
+        raised = f?.let { raise.update(Shapes.heightFrom(it.points.first(), position, looking), ArEnvironment.pitch(looking)) }
     }
+
+    /** The advice about the surroundings to show now (too dark, too close, too flat…), or null. */
+    var advice by mutableStateOf<Problem?>(null); private set
+    private val watch = ArEnvironment.Watch()
+    /** A volume's height while it is raised, held when the phone points almost straight up (see [ArEnvironment.RaiseLimit]). */
+    var raised by mutableStateOf<ArEnvironment.RaiseLimit.Reading?>(null); private set
+    private val raise = ArEnvironment.RaiseLimit()
 
     private fun publish() {
         val now = System.currentTimeMillis()
         LiveReading.ar = distance?.let { Tape.Live(it, span, depth, now) }
-        LiveReading.shapes = ArLive(figures.toList(), aimed, camera, liveHeight, now)
+        LiveReading.shapes = ArLive(figures.toList(), aimed, camera, liveHeight, now, advice, raised?.shown == false)
     }
 
     /** The page closed: the MCP tools stop answering with an old reading. */
@@ -93,6 +109,7 @@ class ArState {
     /** How high the phone points over the base of a height or volume being raised. */
     val liveHeight: Double? get() {
         val f = current?.takeIf { it.raising } ?: return null
+        if (f.kind == Shapes.Kind.VOLUME) return raised?.height
         val c = camera ?: return null; val d = forward ?: return null
         return Shapes.heightFrom(f.points.first(), c, d)
     }
@@ -100,7 +117,7 @@ class ArState {
     /** Another tool: a shape left half done with the old one goes away. */
     fun select(kind: Shapes.Kind) {
         current?.let { if (it.kind != kind) figures.removeAt(figures.lastIndex) }
-        mode = kind; revision++
+        mode = kind; raise.reset(); raised = null; revision++
     }
 
     /** «＋»: the point under the cross goes into the shape in progress (a new one if none). False when nothing is aimed. */
@@ -110,6 +127,7 @@ class ArState {
         val f = open ?: Figure(mode, normal = normal).also { figures.add(it) }
         f.add(p, liveHeight, distance ?: 1.0)
         if (f.kind == Shapes.Kind.LINE && f.points.size == 1) marked = p
+        if (f.done) { raise.reset(); raised = null }
         revision++; publish(); return true
     }
 
@@ -119,10 +137,18 @@ class ArState {
     fun undo(): Boolean {
         val f = figures.lastOrNull() ?: return false
         if (!f.undo()) figures.removeAt(figures.lastIndex)
+        raise.reset(); raised = null
         revision++; publish(); return true
     }
 
-    fun clear() { figures.clear(); marked = null; revision++; publish() }
+    fun clear() { figures.clear(); marked = null; raise.reset(); raised = null; revision++; publish() }
+
+    /** The «×» on a shape's label: that shape goes. */
+    fun remove(index: Int): Boolean {
+        if (index !in figures.indices) return false
+        if (index == figures.lastIndex && current != null) { raise.reset(); raised = null }
+        figures.removeAt(index); release(); revision++; publish(); return true
+    }
 
     /** The finger went down on a finished point at [x], [y]: it is dragged until [release]. */
     fun startDrag(figure: Int, point: Int, x: Float, y: Float) { dragging = figure to point; dragAt = x to y }
@@ -139,7 +165,8 @@ class ArState {
         val m = viewProj ?: return emptyList()
         val (w, h) = screen
         if (w == 0 || h == 0) return emptyList()
-        return ArDrawing.items(figures, aimed, camera, liveHeight, unit, dots) { ArDrawing.project(m, it, w, h) }
+        val shownHeight = if (current?.kind == Shapes.Kind.VOLUME && raised?.shown == false) null else liveHeight
+        return ArDrawing.items(figures, aimed, camera, shownHeight, unit, dots) { ArDrawing.project(m, it, w, h) }
     }
 
     /** Each shape's main text (kept with a capture, and searchable). */

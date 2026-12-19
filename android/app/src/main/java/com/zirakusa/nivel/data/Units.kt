@@ -26,7 +26,7 @@ enum class LengthUnit(val key: String, val symbol: String, val perMetre: Double,
 object Units {
     private val SPANISH: Locale = Locale.forLanguageTag("es-ES")
 
-    private fun number(value: Double, decimals: Int): String =
+    internal fun number(value: Double, decimals: Int): String =
         String.format(SPANISH, "%.${decimals}f", value).let { if (it.trimStart('-').all { c -> c == '0' || c == ',' }) it.trimStart('-') else it }
 
     /** «3,24 m»; in metres, under one metre it reads «85 cm» as the app always did. */

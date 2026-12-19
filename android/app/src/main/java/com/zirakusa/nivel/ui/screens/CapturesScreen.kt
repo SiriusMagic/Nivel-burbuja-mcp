@@ -2,7 +2,7 @@ package com.zirakusa.nivel.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +17,8 @@ import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
@@ -58,23 +60,42 @@ import java.util.Date
     val list = store.list(state.captureFolder, state.captureQuery, state.captureOrder)
     var naming by remember { mutableStateOf<String?>(null) }
     val orders = CaptureStore.Order.entries
+    val selecting = state.captureSelected.isNotEmpty()
     ToolPage(folder?.title ?: stringResource(R.string.captures_title), onBack = { if (state.captureFolder != null) state.captureFolder = folder?.folder else onBack() }, right = {
         RoundButton(Icons.Outlined.CreateNewFolder, stringResource(R.string.captures_new_folder)) { naming = "" }
         RoundButton(Icons.Outlined.Delete, stringResource(R.string.captures_bin)) { state.captureBin = true }
     }) {
+        if (selecting) item { SelectionBar(state) } else item { Hint(stringResource(R.string.captures_select_hint)) }
         item { TextInput(state.captureQuery, stringResource(R.string.captures_search), Modifier.fillMaxWidth()) { state.captureQuery = it } }
-        item { Chips(listOf(R.string.order_newest, R.string.order_oldest, R.string.order_az, R.string.order_za).map { stringResource(it) }, orders.indexOf(state.captureOrder)) { state.changeCaptureOrder(orders[it]) } }
+        item { Row(verticalAlignment = Alignment.CenterVertically) {
+            Chips(listOf(R.string.order_newest, R.string.order_oldest, R.string.order_az, R.string.order_za).map { stringResource(it) },
+                orders.indexOf(state.captureOrder), Modifier.weight(1f)) { state.changeCaptureOrder(orders[it]) }
+            RoundButton(if (state.captureGrid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView,
+                stringResource(if (state.captureGrid) R.string.captures_list else R.string.captures_grid)) { state.changeCaptureGrid(!state.captureGrid) }
+        } }
         naming?.let { name -> item { Box16 {
             TextInput(name, stringResource(R.string.captures_folder_name), Modifier.fillMaxWidth()) { naming = it }
             AccentButton(stringResource(R.string.captures_new_folder)) { store.addFolder(name, state.nowMs(), state.captureFolder); naming = null; state.capturesChanged() }
         } } }
         if (list.isEmpty()) item { Hint(stringResource(R.string.captures_empty)) }
-        items(list, key = { it.id }) { e -> CaptureRow(e, actions) { if (e.isFolder) { state.captureFolder = e.id; state.captureQuery = "" } else state.captureOpen = e.id } }
+        val tap: (CaptureStore.Entry) -> Unit = { e ->
+            when {
+                selecting -> state.captureSelected = state.captureSelected.let { if (e.id in it) it - e.id else it + e.id }
+                e.isFolder -> { state.captureFolder = e.id; state.captureQuery = "" }
+                else -> state.captureOpen = e.id
+            }
+        }
+        val hold: (CaptureStore.Entry) -> Unit = { e -> state.captureSelected = state.captureSelected + e.id }
+        if (state.captureGrid) items(list.chunked(3)) { row -> CaptureGridRow(row, state.captureSelected, actions, tap, hold) }
+        else items(list, key = { it.id }) { e -> CaptureRow(e, actions, selected = e.id in state.captureSelected, onHold = { hold(e) }) { tap(e) } }
     }
 }
 
-@Composable private fun CaptureRow(e: CaptureStore.Entry, actions: AppActions, trailing: @Composable () -> Unit = {}, onClick: () -> Unit) =
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(LevelColors.Card).clickable(onClick = onClick).padding(10.dp),
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable private fun CaptureRow(e: CaptureStore.Entry, actions: AppActions, trailing: @Composable () -> Unit = {}, selected: Boolean = false,
+    onHold: (() -> Unit)? = null, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) LevelColors.Chip else LevelColors.Card)
+        .combinedClickable(onLongClick = onHold, onClick = onClick).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(LevelColors.Chip), contentAlignment = Alignment.Center) {
             val thumb = e.file?.let { remember(it) { actions.thumbnail(it, 160) } }
@@ -108,6 +129,7 @@ import java.util.Date
         } }
         item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             e.file?.let { f -> AccentButton(stringResource(R.string.save_png)) { actions.saveCapture(f) } }
+            if (actions.galleryOffered) e.file?.let { f -> OutlinedButton({ actions.saveToGallery(f) }) { Text(stringResource(R.string.captures_gallery), color = LevelColors.Text) } }
             OutlinedButton({ moving = !moving }) {
                 Icon(Icons.AutoMirrored.Outlined.DriveFileMove, null, tint = LevelColors.Text); Text(" " + stringResource(R.string.captures_move), color = LevelColors.Text)
             }

@@ -49,9 +49,15 @@ private fun r6(v: Double) = Calc.plain(v)
 @Composable fun CalcScreen(state: LevelState, actions: AppActions, onBack: () -> Unit) {
     val w = state.workshop
     val result = if (w.expression.isBlank()) null else w.calc()
-    val answer = result?.getOrNull()?.let { Calc.text(it, state.lengthUnit) }
+    val answer = result?.getOrNull()?.let { w.answer(it, state.lengthUnit) }
     ToolPage(stringResource(R.string.calc_title), onBack) {
         item { UnitChips(state) }
+        item {
+            val options = listOf<Calc.Rounding?>(null) + (0..3).map { Calc.Rounding(decimals = it) } + listOf(2, 4, 8, 16, 32, 64).map { Calc.Rounding(denominator = it) }
+            val labels = listOf(stringResource(R.string.calc_exact)) + (0..3).map { stringResource(R.string.calc_decimals, it) } + listOf(2, 4, 8, 16, 32, 64).map { "1/$it" }
+            Hint(stringResource(R.string.calc_rounding))
+            Chips(labels, options.indexOf(w.rounding)) { w.rounding = options[it] }
+        }
         item { TextInput(w.expression, stringResource(R.string.calc_expression), Modifier.fillMaxWidth(), max = Calc.MAX_LENGTH) { w.expression = it } }
         item {
             when {
@@ -123,5 +129,6 @@ private fun r6(v: Double) = Calc.plain(v)
         }
         item { TextInput(w.spring, stringResource(R.string.miter_spring), Modifier.fillMaxWidth(), max = 10) { w.spring = it } }
         w.crown?.let { k -> item { Answer(stringResource(R.string.miter_crown, n1(k.miter), n1(k.bevel))) } }
+        item { SavedPlansBox(state, com.zirakusa.nivel.data.SavedPlans.Kind.MITER) }
     }
 }

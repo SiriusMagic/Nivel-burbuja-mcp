@@ -241,4 +241,29 @@ object Calc {
         val s = String.format(java.util.Locale.ROOT, "%.6f", v).trimEnd('0').trimEnd('.')
         return (if (s == "-0") "0" else s).replace('.', ',')
     }
+
+    /** «Redondeo»: [decimals] (0–6) in the unit chosen, or the nearest 1/[denominator] (2–64) of it, as a mixed fraction. */
+    data class Rounding(val decimals: Int? = null, val denominator: Int? = null) {
+        init {
+            require(decimals == null || decimals in 0..6) { "decimals 0–6" }
+            require(denominator == null || denominator in setOf(2, 4, 8, 16, 32, 64)) { "denominator 2–64" }
+        }
+    }
+
+    /**
+     * The answer rounded: a length in [unit] («7 3/8 in», «2,5 m»), a plain number, or areas and volumes in [unit]²/³ (a
+     * fraction only makes sense for lengths and numbers; areas and volumes then keep two decimals).
+     */
+    fun rounded(q: Quantity, unit: LengthUnit, r: Rounding): String {
+        val (value, symbol) = when (q.dim) {
+            0 -> q.value to ""
+            1 -> unit.of(q.value) to " " + unit.symbol
+            2 -> unit.area(q.value) to " " + unit.symbol + "²"
+            else -> unit.volume(q.value) to " " + unit.symbol + "³"
+        }
+        val den = r.denominator
+        val body = if (den != null && q.dim <= 1) Units.inchFraction(value, den)
+            else Units.number(value, r.decimals ?: 2)
+        return body + symbol
+    }
 }

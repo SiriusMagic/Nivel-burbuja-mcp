@@ -186,7 +186,9 @@ private class ArMetro(private val activity: Activity, private val state: ArState
                 else -> null
             }
             val found = point; val far = metres; val facing = normal
-            main.post { state.onFrame(tracking, found, far, facing, failure) }
+            // ARCore's light estimate (on by default): the picture's mean brightness, 0–1, for the «too dark» advice.
+            val light = frame.lightEstimate.takeIf { it.state == com.google.ar.core.LightEstimate.State.VALID }?.pixelIntensity?.toDouble()
+            main.post { state.onFrame(tracking, found, far, facing, failure, light) }
             if (state.captureAsked) { state.captureAsked = false; readPixels()?.let { main.post { onPhoto(it) } } }
         } catch (_: Exception) {
             main.post { state.status = ArState.Status.FAILED }

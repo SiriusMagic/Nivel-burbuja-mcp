@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
+import com.zirakusa.nivel.data.ArEnvironment
 import com.zirakusa.nivel.data.Shapes.Kind
 import com.zirakusa.nivel.data.Tape
 import com.zirakusa.nivel.ui.ArState
@@ -67,6 +68,15 @@ fun statusText(status: ArState.Status) = when (status) {
     ArState.Status.FAILED -> R.string.ar_failed
 }
 
+/** The advice about the surroundings, in a line. */
+fun adviceText(p: ArEnvironment.Problem) = when (p) {
+    ArEnvironment.Problem.DARK -> R.string.ar_dark
+    ArEnvironment.Problem.FAST -> R.string.ar_fast
+    ArEnvironment.Problem.FEATURELESS -> R.string.ar_featureless
+    ArEnvironment.Problem.TOO_CLOSE -> R.string.ar_too_close
+    ArEnvironment.Problem.STEEP -> R.string.ar_steep
+}
+
 /** Under the buttons: «Empezar de nuevo», and a finished floor outline can go to «Plano». */
 @Composable fun ArExtras(state: LevelState) {
     val ar = state.ar
@@ -89,7 +99,7 @@ fun statusText(status: ArState.Status) = when (status) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(LevelColors.Card).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.ar_help), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = LevelColors.Text)
-            listOf(R.string.help_1, R.string.help_2, R.string.help_3, R.string.help_4, R.string.help_5).forEach {
+            listOf(R.string.help_1, R.string.help_2, R.string.help_3, R.string.help_4, R.string.ar_delete_hint, R.string.help_5).forEach {
                 Text("• " + stringResource(it), color = LevelColors.Text, fontSize = 15.sp)
             }
             Text(stringResource(titleOf(Tool.entries.first { it.ar == ar.mode })), color = LevelColors.AccentText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

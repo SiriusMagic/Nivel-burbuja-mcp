@@ -35,6 +35,10 @@ interface LevelData {
     fun captures(): List<com.zirakusa.nivel.data.CaptureStore.Entry> = emptyList()
     /** Formularios. */
     fun forms(): List<com.zirakusa.nivel.data.Forms.Form> = emptyList()
+    /** «Anotar foto o PDF»: the open picture's notes; null when none is open. */
+    fun annotations(): com.zirakusa.nivel.data.PhotoScale.Sheet? = null
+    /** Cut plans and mitres kept with a name. */
+    fun plans(): List<com.zirakusa.nivel.data.SavedPlans.Entry> = emptyList()
 }
 
 /** An expected failure the AI can read (structuredContent.error.code), never a crash. */

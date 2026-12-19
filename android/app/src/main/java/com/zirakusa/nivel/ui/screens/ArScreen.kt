@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,6 +79,13 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                     ?.takeIf { (it.at.x - at.x) * (it.at.x - at.x) + (it.at.y - at.y) * (it.at.y - at.y) <= grab * grab }
                     ?.let { ar.startDrag(it.figure, it.index, at.x, at.y) }
             }, onDragEnd = ar::release, onDragCancel = ar::release) { change, _ -> ar.moveDrag(change.position.x, change.position.y) }
+        }.pointerInput(Unit) {
+            // The «×» on a shape's label deletes that shape.
+            detectTapGestures { at ->
+                ar.drawing(state.lengthUnit).filterIsInstance<ArDrawing.Label>().filter { it.figure >= 0 }
+                    .firstOrNull { val x = ArDrawing.closeAt(it, density); (x.x - at.x) * (x.x - at.x) + (x.y - at.y) * (x.y - at.y) <= grab * grab / 2 }
+                    ?.let { ar.remove(it.figure) }
+            }
         }) {
             drawIntoCanvas { ArPaint.paint(it.nativeCanvas, items, density, accent.toArgb()) }
             val ring = if (ar.status == ArState.Status.READY) accent else Color.White.copy(alpha = 0.9f)
@@ -109,6 +117,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
             ar.distance?.let { Text(stringResource(R.string.ar_to_surface) + " " + Units.length(it, unit), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp) }
             if (live.isNotEmpty()) Text(live, color = accent, fontFamily = FontFamily.Monospace, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             ar.distance?.takeIf { ar.figures.isEmpty() }?.let { Text(Units.length(it, unit), color = accent, fontFamily = FontFamily.Monospace, fontSize = 40.sp, fontWeight = FontWeight.Bold) }
+            ar.advice?.let { Text(stringResource(adviceText(it)), color = accent, textAlign = TextAlign.Center, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
             Text(stringResource(if (ar.status == ArState.Status.READY) guide(ar) else statusText(ar.status)), color = Color.White, textAlign = TextAlign.Center, fontSize = 14.sp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 RoundButton(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.ar_undo)) { ar.undo() }

@@ -152,6 +152,11 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     val forms = com.zirakusa.nivel.data.FormStore(values)
     /** The workshop pages' own state (calculator, converter, cut lists, mitre, photo). */
     val workshop = WorkshopState()
+    /** Cut plans and mitres kept with a name. */
+    val plans = com.zirakusa.nivel.data.SavedPlanStore(values)
+    var planList by mutableStateOf(plans.list()); private set
+    fun savePlan(name: String, kind: com.zirakusa.nivel.data.SavedPlans.Kind) { plans.save(name, kind, workshop.inputs(kind), now()); planList = plans.list() }
+    fun deletePlan(id: Long) { plans.delete(id); planList = plans.list() }
     /** «Anotar foto o PDF» (the picture stays in memory only). */
     val photo = PhotoState()
     /** «Capturas»: the folder open, the search and whether the bin is shown; [captureList] reread after each change. */
@@ -164,6 +169,10 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     fun changeCaptureOrder(o: com.zirakusa.nivel.data.CaptureStore.Order) { captureOrder = o; captures.order = o }
     /** The photo shown big in «Capturas». */
     var captureOpen by mutableStateOf<Long?>(null)
+    var captureGrid by mutableStateOf(captures.grid)
+    fun changeCaptureGrid(on: Boolean) { captureGrid = on; captures.grid = on }
+    /** Selection mode in Capturas: the ids chosen (empty = not selecting). */
+    var captureSelected by mutableStateOf<Set<Long>>(emptySet())
     /** «Formularios»: the forms and the one open. */
     var formList by mutableStateOf(forms.list()); private set
     var formOpen by mutableStateOf<Long?>(null)
@@ -175,11 +184,15 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
         formOpen = id; return id
     }
     fun nowMs() = now()
+    /** «Copiar» in Formularios: a row's values or a field, until pasted (memory only). */
+    var copiedRow by mutableStateOf<Map<String, String>?>(null)
+    var copiedField by mutableStateOf<com.zirakusa.nivel.data.Forms.Field?>(null)
 
     /** Android's back: out of a sub-page first, then to the page's parent, then to «Herramientas». */
     fun back() {
         when {
             page == Page.PLAN -> page = Page.AREA
+            page == Page.CAPTURES && captureSelected.isNotEmpty() -> captureSelected = emptySet()
             page == Page.CAPTURES && captureOpen != null -> captureOpen = null
             page == Page.CAPTURES && captureBin -> captureBin = false
             page == Page.CAPTURES && captureQuery.isNotEmpty() -> captureQuery = ""

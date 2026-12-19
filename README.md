@@ -30,28 +30,31 @@ puede volver a los demás).
 
 Con ARCore de Google (solo aparece si el teléfono lo admite). Nueve modos: **línea, altura, ángulo, distancia,
 polilínea, rectángulo, círculo, área y volumen**. ＋ pone el punto bajo la mira; **Deshacer**; un punto de una figura
-terminada se puede **arrastrar**; **linterna**; **«Cómo medir»**; **Captura** guarda la foto con las medidas dibujadas
+terminada se puede **arrastrar** y la **×** de su etiqueta la borra; avisos de luz, movimiento, detalle, **demasiado
+cerca** y **ángulo muy tendido**; en Volumen la altura se sostiene si el teléfono apunta casi al techo; **linterna**; **«Cómo medir»**; **Captura** guarda la foto con las medidas dibujadas
 en **Capturas**. El área usa la fórmula del cordón (en 3D, también figuras cóncavas) y el volumen es base × altura. Un
 área terminada pasa al Plano con «→ Plano». Toda la matemática está en `data/` con pruebas; ARCore solo da los puntos.
 
 ### Taller
 
 - **Calculadora de obra:** medidas con unidades, fracciones y pies-pulgadas («5' 7 3/8" + 32 cm»); resultado en la
-  unidad elegida y en pies-pulgadas. Analizador propio, sin `eval`.
+  unidad elegida y en pies-pulgadas, con **redondeo** a decimales o a fracción (1/2 a 1/64). Analizador propio, sin `eval`.
 - **Conversor:** longitud, área, volumen, masa, temperatura, velocidad, presión, fuerza, potencia, caudal y ángulo
   (también % y mm/m).
 - **Cortes de listón** (piezas en barras, desperdicio) y **Cortes de tablero** (piezas en tableros, con giro o veta);
-  dibujados y en CSV.
+  dibujados y en CSV; se pueden **guardar con nombre**.
 - **Ingletes:** corte para una esquina, polígonos de N lados, molduras de techo (ángulo de apoyo) y botón «Del
-  inclinómetro».
+  inclinómetro»; también se guardan con nombre.
 - **Anotar foto o PDF:** escala (dos puntos de largo conocido) o perspectiva (las 4 esquinas de un rectángulo real);
-  líneas, ángulos y áreas; se guarda como PNG o PDF. La foto se lee en memoria y no sale del teléfono.
+  líneas, ángulos, áreas, **flechas y texto** con color y grosor; **girar** la página; se guarda como PNG o PDF. La foto se lee en memoria y no sale del teléfono.
 
 ### Guardado
 
-- **Formularios:** campos de medida, ángulo, número, texto, sí/no, opción, varias y **fórmula** (con los otros campos
-  por su nombre), objetivo y tolerancia; una fila por cosa medida; **CSV y PDF**.
-- **Capturas:** carpetas, búsqueda, orden y **papelera de 30 días**; compartir o guardar como PNG.
+- **Formularios:** campos de medida, ángulo, número, texto, sí/no, opción, varias, **fórmula** (con los otros campos
+  por su nombre) y **conversión**, objetivo, tolerancia, instrucciones y **bloqueo**; filas y campos se duplican, copian
+  y pegan; **CSV** e **informe PDF** con portada y conclusión opcionales.
+- **Capturas:** carpetas, búsqueda, orden, **rejilla o lista**, **selección** para mover o borrar varias y **papelera
+  de 30 días**; compartir, guardar como PNG o en la **galería** (Android 10 o más nuevo).
 - **Mediciones guardadas**, como antes.
 
 ### Unidades
@@ -72,15 +75,17 @@ Todas solo leen o calculan; ninguna escribe en el teléfono. Mismo canal IPC con
 | `level_area` | Área y perímetro por puntos, por lados (a, b, c) o por ancho y largo. |
 | `level_plan` | El plano en SVG o DXF con área, paredes, volumen, puertas y ventanas. |
 | `level_ar_tape` | Lo que mide Metro AR mientras está abierto. |
-| `level_ar_shapes` | Las figuras de Metro AR en vivo, o calcula una figura con puntos dados. |
+| `level_ar_shapes` | Las figuras de Metro AR en vivo (con el aviso del entorno), o calcula una figura con puntos dados. |
 | `level_captures` | Las capturas guardadas (carpetas, títulos y medidas; nunca la imagen). |
 | `level_forms` | Los formularios y sus filas con las fórmulas calculadas. |
-| `level_calc` | La calculadora de obra. |
+| `level_calc` | La calculadora de obra, con redondeo. |
 | `level_convert` | El conversor de unidades. |
 | `level_cut_boards` | Cortes de listón. |
 | `level_cut_sheets` | Cortes de tablero. |
 | `level_miter` | Ingletes y molduras. |
 | `level_photo_measure` | Medidas sobre una foto con escala o perspectiva (con píxeles dados). |
+| `level_annotation` | La foto o página abierta en «Anotar»: tamaño, página, escala y sus notas (nunca la imagen). |
+| `level_saved_plans` | Planes de corte e ingletes guardados con nombre, o uno calculado de nuevo. |
 
 ### Privacidad
 

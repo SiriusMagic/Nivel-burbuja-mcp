@@ -8,6 +8,7 @@ import com.zirakusa.nivel.data.Calc
 import com.zirakusa.nivel.data.Convert
 import com.zirakusa.nivel.data.Cuts
 import com.zirakusa.nivel.data.Miter
+import com.zirakusa.nivel.data.SavedPlans
 
 /**
  * What the workshop pages hold while open (typed text, choices), and what it gives worked out by `data/`. The pages
@@ -22,6 +23,9 @@ class WorkshopState {
     fun keep(text: String) { if (expression.isBlank()) return; history.add(0, expression to text); while (history.size > 20) history.removeAt(history.lastIndex) }
     fun type(piece: String) { if (expression.length + piece.length <= Calc.MAX_LENGTH) expression += piece }
     fun backspace() { expression = expression.dropLast(1) }
+    /** «Redondeo»: null = exact; else decimals or a fraction (1/2 … 1/64). */
+    var rounding by mutableStateOf<Calc.Rounding?>(null)
+    fun answer(q: Calc.Quantity, unit: com.zirakusa.nivel.data.LengthUnit): String = rounding?.let { Calc.rounded(q, unit, it) } ?: Calc.text(q, unit)
 
     // ---- Conversor ----
     var category by mutableStateOf(Convert.Category.LENGTH)
@@ -48,37 +52,37 @@ class WorkshopState {
     var horizontal by mutableStateOf(true)
     val parts = mutableStateListOf(PieceRow())
 
-    private fun count(r: PieceRow) = r.quantity.trim().toIntOrNull()?.coerceIn(1, Cuts.MAX_PIECES) ?: 1
-    private fun label(r: PieceRow, i: Int) = r.label.trim().ifEmpty { "P${i + 1}" }
+    private fun rows(list: List<PieceRow>) = list.map { SavedPlans.Row(it.length, it.width, it.quantity, it.label) }
 
-    fun boardPlan(): Cuts.BoardPlan? {
-        val lengths = stock.split(';', ' ', '/').mapNotNull { number(it) }.filter { it > 0 }
-        if (lengths.isEmpty()) return null
-        val list = pieces.withIndex().flatMap { (i, r) -> number(r.length)?.takeIf { it > 0 }?.let { l -> List(count(r)) { Cuts.Piece(label(r, i), l) } } ?: emptyList() }
-            .take(Cuts.MAX_PIECES)
-        if (list.isEmpty()) return null
-        return Cuts.boards(lengths, list, number(kerf)?.coerceIn(0.0, 50.0) ?: 0.0)
+    /** What a page holds now, to keep it with a name or work it out. */
+    fun inputs(kind: SavedPlans.Kind): SavedPlans.Inputs = when (kind) {
+        SavedPlans.Kind.BOARDS -> SavedPlans.Inputs(stock = stock, kerf = kerf, rows = rows(pieces))
+        SavedPlans.Kind.SHEETS -> SavedPlans.Inputs(kerf = kerf, rows = rows(parts), width = sheetWidth, height = sheetHeight, rotate = rotate, horizontal = horizontal)
+        SavedPlans.Kind.MITER -> SavedPlans.Inputs(corner = corner, spring = spring)
     }
 
-    fun sheetPlan(): Cuts.SheetPlan? {
-        val w = number(sheetWidth)?.takeIf { it > 0 } ?: return null
-        val h = number(sheetHeight)?.takeIf { it > 0 } ?: return null
-        val list = parts.withIndex().flatMap { (i, r) ->
-            val pw = number(r.width)?.takeIf { it > 0 }; val ph = number(r.length)?.takeIf { it > 0 }
-            if (pw == null || ph == null) emptyList() else List(count(r)) { Cuts.Part(label(r, i), pw, ph) }
-        }.take(Cuts.MAX_PIECES)
-        if (list.isEmpty()) return null
-        return Cuts.sheets(w, h, list, number(kerf)?.coerceIn(0.0, 50.0) ?: 0.0, rotate, horizontal)
+    /** Opens a kept plan: its page is filled again with what was typed. */
+    fun load(e: SavedPlans.Entry) {
+        val i = e.inputs
+        fun fill(list: MutableList<PieceRow>) { list.clear(); i.rows.forEach { list.add(PieceRow(it.length, it.width, it.quantity, it.label)) }; if (list.isEmpty()) list.add(PieceRow()) }
+        when (e.kind) {
+            SavedPlans.Kind.BOARDS -> { stock = i.stock; kerf = i.kerf; fill(pieces) }
+            SavedPlans.Kind.SHEETS -> { sheetWidth = i.width; sheetHeight = i.height; kerf = i.kerf; rotate = i.rotate; horizontal = i.horizontal; fill(parts) }
+            SavedPlans.Kind.MITER -> { corner = i.corner; spring = i.spring }
+        }
     }
+
+    fun boardPlan(): Cuts.BoardPlan? = SavedPlans.boards(inputs(SavedPlans.Kind.BOARDS))
+    fun sheetPlan(): Cuts.SheetPlan? = SavedPlans.sheets(inputs(SavedPlans.Kind.SHEETS))
 
     // ---- Inglete ----
     var corner by mutableStateOf("90")
     var spring by mutableStateOf("")
-    val miter: Miter.Cut? get() = number(corner)?.let(Miter::cut)
-    val crown: Miter.Compound? get() = number(spring)?.let { s -> number(corner)?.let { Miter.compound(it, s) } }
+    val miter: Miter.Cut? get() = SavedPlans.miter(inputs(SavedPlans.Kind.MITER))
+    val crown: Miter.Compound? get() = SavedPlans.crown(inputs(SavedPlans.Kind.MITER))
 
     companion object {
         /** A number as people type it: «3,5», «3.5», « 12 ». */
-        fun number(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+        fun number(text: String): Double? = SavedPlans.number(text)
     }
 }

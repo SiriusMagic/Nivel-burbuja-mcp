@@ -118,11 +118,22 @@ class CaptureStore(private val kv: KeyValues) {
         get() = Order.from(kv.get(ORDER)) ?: Order.NEWEST
         set(value) = kv.put(ORDER, value.key)
 
+    /** «Rejilla» or «Lista», kept like the order. */
+    var grid: Boolean
+        get() = kv.get(VIEW) != "list"
+        set(value) = kv.put(VIEW, if (value) "grid" else "list")
+
+    /** Several chosen at once (selection mode): all moved to [folder]; those that would go inside themselves stay. Returns how many moved. */
+    fun moveAll(ids: Collection<Long>, folder: Long?, at: Long): Int = ids.count { move(it, folder, at) }
+    /** Several to the bin at once. */
+    fun trashAll(ids: Collection<Long>, at: Long) = ids.forEach { trash(it, at) }
+
     companion object {
         const val BIN_DAYS = 30
         const val DAY = 86_400_000L
         const val MAX_TITLE = 60
         private const val KEY = "captures"
         private const val ORDER = "captures_order"
+        private const val VIEW = "captures_view"
     }
 }

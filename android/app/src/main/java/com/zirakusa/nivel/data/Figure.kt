@@ -154,4 +154,5 @@ class Figure(val kind: Kind, points: List<Point3> = emptyList(), var height: Dou
 }
 
 /** What Metro AR shows now, for the MCP tool: the shapes, the cross, the phone and the height it points at; [at] in ms. */
-data class ArLive(val figures: List<Figure>, val cursor: Point3?, val camera: Point3?, val liveHeight: Double?, val at: Long)
+data class ArLive(val figures: List<Figure>, val cursor: Point3?, val camera: Point3?, val liveHeight: Double?, val at: Long,
+    val advice: ArEnvironment.Problem? = null, val heightHeld: Boolean = false)

@@ -4,6 +4,7 @@ import com.zirakusa.nivel.data.Forms
 import com.zirakusa.nivel.data.Measurement
 import com.zirakusa.nivel.data.Mode
 import com.zirakusa.nivel.data.Reading
+import com.zirakusa.nivel.data.SavedPlans
 import com.zirakusa.nivel.data.SlopeUnit
 import com.zirakusa.nivel.data.Tilt
 import com.zirakusa.nivel.mcp.Access
@@ -44,6 +45,10 @@ class McpTest {
         override fun forms() = sheets
         var length = com.zirakusa.nivel.data.LengthUnit.M
         override fun lengthUnit() = length
+        var photo: com.zirakusa.nivel.data.PhotoScale.Sheet? = null
+        override fun annotations() = photo
+        var kept = emptyList<com.zirakusa.nivel.data.SavedPlans.Entry>()
+        override fun plans() = kept
     }
     private val reader = Token("niv_" + "r".repeat(40), Access.READ)
     private val handler = McpHandler({ listOf(reader) }, data, "0.1.0")
@@ -62,7 +67,7 @@ class McpTest {
         val tools = rpc(reader, "tools/list").getJSONArray("tools")
         assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area", "level_plan", "level_ar_tape",
             "level_ar_shapes", "level_captures", "level_forms", "level_calc", "level_convert", "level_cut_boards", "level_cut_sheets", "level_miter",
-            "level_photo_measure"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+            "level_photo_measure", "level_annotation", "level_saved_plans"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue((0 until tools.length()).all { tools.getJSONObject(it).getJSONObject("annotations").getBoolean("readOnlyHint") })
         val init = rpc(reader, "initialize")
         assertEquals("nivel", init.getJSONObject("serverInfo").getString("name"))
@@ -325,5 +330,50 @@ class McpTest {
         assertEquals("BAD_ARGUMENT", code("level_plan", JSONObject().put("width", 4).put("length", 3).put("openings", arr(JSONObject().put("side", 0).put("kind", "door").put("offset_m", 3.5).put("width_m", 0.9)))))
         assertEquals("BAD_ARGUMENT", code("level_plan", JSONObject().put("width", 4).put("length", 3).put("format", "dwg")))
         assertEquals("BAD_ARGUMENT", code("level_plan", JSONObject().put("width", 4).put("length", 3).put("wall_thickness_m", 5)))
+    }
+
+    /** Ronda 2: the open photo's notes, kept cut plans, calculator rounding, form conversions and locks, AR advice. */
+    @Test fun annotationAndSavedPlans() {
+        assertEquals("NO_READING", code("level_annotation"))
+        assertEquals("BAD_ARGUMENT", code("level_annotation", JSONObject().put("unit", "parsec")))
+        data.photo = com.zirakusa.nivel.data.PhotoScale.Sheet(800, 600, 0, 3, true, listOf(
+            com.zirakusa.nivel.data.PhotoScale.Note("line", "1,20 m", listOf(com.zirakusa.nivel.data.PhotoScale.Px(10.0, 20.0), com.zirakusa.nivel.data.PhotoScale.Px(110.0, 20.0))),
+            com.zirakusa.nivel.data.PhotoScale.Note("text", "Ventana", listOf(com.zirakusa.nivel.data.PhotoScale.Px(5.0, 5.0)))), 9_000)
+        val a = ok("level_annotation")
+        assertEquals(3, a.getInt("pages")); assertEquals(1, a.getInt("page")); assertTrue(a.getBoolean("scaled"))
+        assertEquals("Ventana", a.getJSONArray("notes").getJSONObject(1).getString("text"))
+        assertEquals(110.0, a.getJSONArray("notes").getJSONObject(0).getJSONArray("points").getJSONObject(1).getDouble("x"), 1e-9)
+
+        data.kept = listOf(
+            SavedPlans.Entry(1, "Zócalos", SavedPlans.Kind.BOARDS, SavedPlans.Inputs(stock = "2440", kerf = "3", rows = listOf(SavedPlans.Row("900", quantity = "5"))), 1_000),
+            SavedPlans.Entry(2, "Esquina", SavedPlans.Kind.MITER, SavedPlans.Inputs(corner = "135", spring = "38"), 2_000))
+        assertEquals(2, ok("level_saved_plans").getInt("total"))
+        assertEquals(1, ok("level_saved_plans", JSONObject().put("kind", "miter")).getInt("total"))
+        assertEquals(3, ok("level_saved_plans", JSONObject().put("plan_id", 1)).getInt("board_count"))
+        assertEquals(22.5, ok("level_saved_plans", JSONObject().put("plan_id", 2)).getDouble("saw_miter_degrees"), 1e-9)
+        assertEquals("NOT_FOUND", code("level_saved_plans", JSONObject().put("plan_id", 9)))
+        assertEquals("BAD_ARGUMENT", code("level_saved_plans", JSONObject().put("kind", "doors")))
+        assertEquals("BAD_ARGUMENT", code("level_saved_plans", JSONObject().put("plan_id", "uno")))
+    }
+
+    @Test fun roundingConversionsLocksAndAdvice() {
+        val c = ok("level_calc", JSONObject().put("expression", "7.4 in").put("unit", "in").put("denominator", 8))
+        assertEquals("7 3/8 in", c.getString("rounded"))
+        assertEquals("2,5 m", ok("level_calc", JSONObject().put("expression", "2.46 m").put("unit", "m").put("decimals", 1)).getString("rounded"))
+        assertEquals("BAD_ARGUMENT", code("level_calc", JSONObject().put("expression", "1").put("decimals", 9)))
+
+        data.sheets = listOf(Forms.Form(1, "Ventanas", listOf(
+            Forms.Field("ancho", "Ancho", Forms.Type.MEASURE, com.zirakusa.nivel.data.LengthUnit.CM, locked = true, note = "Por dentro"),
+            Forms.Field("ancho_in", "Ancho (in)", Forms.Type.CONVERSION, com.zirakusa.nivel.data.LengthUnit.IN, formula = "ancho")),
+            listOf(mapOf("ancho" to "254")), 1, cover = "Obra 12", conclusion = "Todo bien"))
+        val f = ok("level_forms", JSONObject().put("form_id", 1))
+        assertEquals("Obra 12", f.getString("cover")); assertEquals("Todo bien", f.getString("conclusion"))
+        assertTrue(f.getJSONArray("fields").getJSONObject(0).getBoolean("locked"))
+        assertEquals("ancho", f.getJSONArray("fields").getJSONObject(1).getString("converts"))
+        assertEquals("100,00 in", f.getJSONArray("rows").getJSONObject(0).getJSONObject("ancho_in").getString("text"))
+
+        data.shapes = com.zirakusa.nivel.data.ArLive(emptyList(), null, null, null, 9_500, com.zirakusa.nivel.data.ArEnvironment.Problem.STEEP, true)
+        val live = ok("level_ar_shapes")
+        assertEquals("steep", live.getString("advice")); assertTrue(live.getBoolean("height_held"))
     }
 }

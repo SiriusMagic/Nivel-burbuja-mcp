@@ -2,6 +2,14 @@ package com.zirakusa.nivel.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import com.zirakusa.nivel.data.SavedPlans
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -63,6 +71,7 @@ private fun pct(v: Double) = n1(v * 100) + " %"
             TextInput(w.kerf, stringResource(R.string.cut_kerf), Modifier.weight(1f), max = 6) { w.kerf = it }
         } }
         item { PieceEditor(w.pieces, false) }
+        item { SavedPlansBox(state, SavedPlans.Kind.BOARDS) }
         if (plan != null) {
             item { Answer(stringResource(R.string.boards_count, plan.boards.size), stringResource(R.string.cut_waste, pct(plan.waste))) }
             items(plan.boards.size) { i ->
@@ -105,6 +114,7 @@ private fun pct(v: Double) = n1(v * 100) + " %"
             Chips(listOf(stringResource(R.string.sheets_horizontal), stringResource(R.string.sheets_vertical)), if (w.horizontal) 0 else 1) { w.horizontal = it == 0 }
         }
         item { PieceEditor(w.parts, true) }
+        item { SavedPlansBox(state, SavedPlans.Kind.SHEETS) }
         if (plan != null) {
             item { Answer(stringResource(R.string.sheets_count, plan.sheets.size), stringResource(R.string.cut_waste, pct(plan.waste))) }
             items(plan.sheets.size) { i ->
@@ -126,5 +136,20 @@ private fun pct(v: Double) = n1(v * 100) + " %"
             if (plan.unplaced.isNotEmpty()) item { Hint(stringResource(R.string.cut_unplaced, plan.unplaced.joinToString { it.label })) }
             item { AccentButton(stringResource(R.string.save_csv)) { actions.saveFile("tableros-{date}.csv", "text/csv") { it.write(Cuts.csv(plan).toByteArray()) } } }
         } else item { Hint(stringResource(R.string.cut_empty)) }
+    }
+}
+
+/** «Guardar con nombre»: keeps what the page holds; the plans of this kind below, to open again or delete. */
+@Composable internal fun SavedPlansBox(state: LevelState, kind: SavedPlans.Kind) = Box16 {
+    var name by remember { mutableStateOf("") }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        TextInput(name, stringResource(R.string.plans_name), Modifier.weight(1f)) { name = it }
+        OutlinedButton({ state.savePlan(name, kind); name = "" }) { Text(stringResource(R.string.plans_save), color = LevelColors.Text) }
+    }
+    state.planList.filter { it.kind == kind }.forEach { e ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(e.name, Modifier.weight(1f).clickable { state.workshop.load(e) }.padding(vertical = 8.dp), color = LevelColors.AccentText)
+            RoundButton(Icons.Outlined.Delete, stringResource(R.string.delete)) { state.deletePlan(e.id) }
+        }
     }
 }

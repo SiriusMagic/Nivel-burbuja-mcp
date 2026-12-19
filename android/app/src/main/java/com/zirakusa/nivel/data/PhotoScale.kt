@@ -88,4 +88,12 @@ object PhotoScale {
         val pts = outline.map { m.toPlane(it) ?: return Area.Result.no(Area.Problem.NOT_POSITIVE) }
         return Area.polygon(pts)
     }
+
+    /** A pixel of a [width] × [height] picture after turning it 90° clockwise (the new picture is height × width). */
+    fun rotate(p: Px, height: Int): Px = Px(height - p.y, p.x)
+
+    /** One note on the open picture, for the AI: its kind, its text (a measure or what was typed) and its pixels. */
+    data class Note(val kind: String, val text: String, val points: List<Px>)
+    /** The open picture (never its pixels): size, PDF page, whether it has a scale or a perspective, and the notes. */
+    data class Sheet(val width: Int, val height: Int, val page: Int, val pages: Int, val scaled: Boolean, val notes: List<Note>, val at: Long)
 }

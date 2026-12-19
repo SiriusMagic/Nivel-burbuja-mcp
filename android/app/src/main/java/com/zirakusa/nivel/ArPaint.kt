@@ -41,6 +41,13 @@ object ArPaint {
                     val top = item.at.y - h * lines.size / 2 - 4f * scale
                     canvas.drawRoundRect(RectF(item.at.x - w / 2, top, item.at.x + w / 2, top + h * lines.size + 8f * scale), 10f * scale, 10f * scale, pill)
                     lines.forEachIndexed { i, l -> canvas.drawText(l, item.at.x, top + 4f * scale + h * (i + 1) - text.descent(), text) }
+                    if (item.figure >= 0) {
+                        val x = ArDrawing.closeAt(item, scale)
+                        canvas.drawCircle(x.x, x.y, 11f * scale, pill)
+                        val k = 4.5f * scale
+                        val cross = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; strokeWidth = 2f * scale; strokeCap = Paint.Cap.ROUND }
+                        canvas.drawLine(x.x - k, x.y - k, x.x + k, x.y + k, cross); canvas.drawLine(x.x - k, x.y + k, x.x + k, x.y - k, cross)
+                    }
                 }
             }
         }

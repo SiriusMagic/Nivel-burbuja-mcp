@@ -42,6 +42,30 @@
   y SVG.
   - Arka: `level_plan` acepta `openings`, `wall_thickness_m`, `format` = `svg` | `dxf` y `unit`. «Hazme el plano en
     DXF de un cuarto de 4 por 3 con una puerta de 80 cm».
+- **Metro AR, más:** una **×** en la etiqueta de cada figura la borra sola. Avisos de **demasiado cerca** y de **ángulo
+  muy tendido** al momento, y sin superficie, tras 5 s y luego cada 5 s, el motivo más probable (poca luz por la
+  estimación de ARCore, movimiento rápido por la velocidad de la cámara, falta de detalle). En **Volumen**, apuntando
+  casi al techo (más de 78°) la altura se sostiene en 0,7 × la última buena (mín. 2 cm) y la caja no se dibuja; la
+  altura cuenta desde 5 cm.
+  - Arka: `level_ar_shapes` devuelve `advice` y `height_held`. «¿Por qué no mide Metro AR?».
+- **Capturas, más:** **Galería** (Imágenes/Herramientas, con MediaStore, sin permisos, Android 10 o más nuevo), vista
+  en **rejilla o lista**, y **selección** (mantener pulsado) para mover o eliminar varias. Sin herramienta MCP nueva:
+  son cambios en el teléfono y las herramientas solo leen; `level_captures` ya lista lo que hay.
+- **Formularios, más:** campo **Conversión** (otro campo mostrado en la unidad elegida), **bloquear campo**,
+  **duplicar, copiar y pegar** filas y campos, instrucciones por campo e **informe PDF** con portada y conclusión
+  opcionales.
+  - Arka: `level_forms` devuelve `locked`, `converts`, `instructions`, `cover` y `conclusion`. «¿Cuánto miden en
+    pulgadas los anchos del formulario Ventanas?».
+- **Anotar foto o PDF, más:** **texto**, **flechas**, **color y grosor** del trazo y **girar 90°** la página.
+  - Arka: herramienta nueva `level_annotation` (la foto abierta: tamaño, página, escala y cada nota con su medida;
+    nunca la imagen). «¿Qué he anotado en la foto?».
+- **Guardar con nombre** planes de corte (listón y tablero) e ingletes, en el teléfono.
+  - Arka: herramienta nueva `level_saved_plans` (lista, o un plan calculado de nuevo). «¿Cuántos listones lleva el
+    plan Zócalos?».
+- **Calculadora: redondeo** exacto, a 0–3 decimales o a fracción de 1/2 a 1/64.
+  - Arka: `level_calc` acepta `decimals` y devuelve `rounded`. «Redondea 7,4 pulgadas a octavos».
+- **Inglés:** «AR Tape» como nombre propio de Metro AR; el texto de privacidad dice lo mismo que el español (IPC
+  firmado con Gateway Hub; nada de tokens ni relay).
 - **Privacidad:** sigue sin permiso de internet, anuncios, estadísticas, cuentas ni servidor. Las capturas y los
   formularios se guardan solo en el teléfono, fuera de las copias.
 - **Fuera de esta versión** (motivo en `ROADMAP.md`): visor 3D, vídeo, escáner de QR y documentos, etiquetas, dictado

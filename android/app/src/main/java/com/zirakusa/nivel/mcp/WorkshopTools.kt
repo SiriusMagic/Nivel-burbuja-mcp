@@ -9,6 +9,7 @@ import com.zirakusa.nivel.data.Forms
 import com.zirakusa.nivel.data.LengthUnit
 import com.zirakusa.nivel.data.Miter
 import com.zirakusa.nivel.data.PhotoScale
+import com.zirakusa.nivel.data.SavedPlans
 import com.zirakusa.nivel.data.Shapes
 import com.zirakusa.nivel.data.Tape
 import com.zirakusa.nivel.data.Units
@@ -35,7 +36,8 @@ internal object WorkshopTools {
 
     val tools = listOf(
         Tool("level_ar_shapes", "Metro AR's shapes (beta): with no arguments, the line, height, angle, distance, polyline, rectangle, circle, " +
-            "area or volume measured now in Herramientas › Metro AR (read only). Or give kind and points ([{x, y, z}] in metres, y up; height_m " +
+            "area or volume measured now in Herramientas › Metro AR (read only), with the advice shown about the surroundings " +
+            "(dark, fast, featureless, too_close, steep) and whether a volume's height is held because the phone points almost straight up. Or give kind and points ([{x, y, z}] in metres, y up; height_m " +
             "for volume) to work a shape out without the phone. Areas use the shoelace formula (exact for concave shapes).", false,
             obj("kind" to enum("Shape to work out from points.", Shapes.Kind.entries.filter { it != Shapes.Kind.DISTANCE && it != Shapes.Kind.HEIGHT }.map { it.key }),
                 "points" to JSONObject().put("type", "array").put("description", "Points in order, each {x, y, z} in metres.")
@@ -46,14 +48,15 @@ internal object WorkshopTools {
             obj("folder_id" to JSONObject().put("type", "integer").put("description", "Folder to list; default the top."),
                 "query" to str("Search in titles and measures (all folders)."),
                 "limit" to JSONObject().put("type", "integer").put("description", "How many, 1–100 (default 20)."))),
-        Tool("level_forms", "Formularios: the measuring forms kept in Herramientas (fields and rows, with formulas worked out and values out " +
-            "of tolerance flagged). Without form_id, the list. Read only.", false,
+        Tool("level_forms", "Formularios: the measuring forms kept in Herramientas (fields and rows, with formulas and conversions worked " +
+            "out, values out of tolerance flagged, locked fields marked, and the report's cover and conclusion). Without form_id, the list. Read only.", false,
             obj("form_id" to JSONObject().put("type", "integer").put("description", "One form, with its rows."), "unit" to unitArg)),
         Tool("level_calc", "Construction calculator: + − × ÷ ^ and brackets with fractions («3/16», «72 3/16»), feet and inches («5' 7 1/2\"»), " +
             "mm, cm, m, areas (m2, ft2) and volumes, sqrt/sin/cos/tan/asin/acos/atan (degrees), abs, round, pi. Answers in the unit asked " +
             "and in feet-inches. Pure calculation (a parser of its own, nothing is run as code).", false,
             obj("expression" to str("For example «5' 7 1/2\" + 32 cm» or «3 m * 4,5 m»; up to ${Calc.MAX_LENGTH} characters."), "unit" to unitArg,
-                "denominator" to JSONObject().put("type", "integer").put("description", "Inch fraction for feet-inches: 2, 4, 8, 16, 32 or 64 (default 16)."))),
+                "denominator" to JSONObject().put("type", "integer").put("description", "Fraction for feet-inches and for «rounded»: 2, 4, 8, 16, 32 or 64 (default 16)."),
+                "decimals" to JSONObject().put("type", "integer").put("description", "Rounding: decimals for «rounded» (0–6). Without it, «rounded» uses the fraction when denominator is given, else 2 decimals."))),
         Tool("level_convert", "Unit converter: length, area, volume, mass, temperature, speed, pressure, force, power, flow and angle " +
             "(including slope in percent and mm per metre). Pure calculation.", false,
             obj("category" to enum("Kind of quantity.", Convert.Category.entries.map { it.key }), "value" to num("Number to convert."),
@@ -81,6 +84,13 @@ internal object WorkshopTools {
                 "perspective" to JSONObject().put("type", "object").put("description", "{corners: [4 × {x, y}] round the rectangle, width_m, height_m}"),
                 "points" to JSONObject().put("type", "array").put("items", xy()).put("description", "Pixels: 2+ for a line or path, 3 for an angle (vertex in the middle), 3+ for an area."),
                 "measure" to enum("What to measure (default path).", listOf("path", "angle", "area")), "unit" to unitArg)),
+        Tool("level_annotation", "The photo or PDF page open now in Herramientas › Anotar foto o PDF: its size, page, whether it has a scale " +
+            "or perspective, and each note on it (line, angle, area with their real measure; arrow; typed text) with its pixels. Never the " +
+            "picture itself. Read only.", false, obj("unit" to unitArg)),
+        Tool("level_saved_plans", "Cut plans (boards, sheets) and mitre settings kept with a name in Herramientas. Without plan_id, the list; " +
+            "with it, that plan worked out again (boards or sheets needed, waste, mitre angles). Read only.", false,
+            obj("plan_id" to JSONObject().put("type", "integer").put("description", "One kept plan."),
+                "kind" to enum("Only plans of this kind.", SavedPlans.Kind.entries.map { it.key }))),
     )
 
     private fun fail(msg: String): Nothing = throw ToolFailure("BAD_ARGUMENT", msg)
@@ -101,6 +111,8 @@ internal object WorkshopTools {
         "level_cut_boards" -> boards(args)
         "level_cut_sheets" -> sheets(args)
         "level_miter" -> miter(args)
+        "level_annotation" -> annotation(args, data)
+        "level_saved_plans" -> savedPlans(args, data)
         else -> photo(args, data)
     }
 
@@ -122,6 +134,7 @@ internal object WorkshopTools {
                 ?: throw ToolFailure("NO_READING", "Metro AR is not open: open Herramientas › Metro AR on the phone.")
             return JSONObject().put("unit", unit.key).put("shapes", JSONArray(live.figures.map { measuresJson(it, it.measures(live.cursor, live.camera, live.liveHeight), unit) }))
                 .put("age_ms", data.now() - live.at)
+                .put("advice", live.advice?.name?.lowercase() ?: JSONObject.NULL).put("height_held", live.heightHeld)
         }
         val kind = Shapes.Kind.from(args.opt("kind") as? String)?.takeIf { it != Shapes.Kind.DISTANCE && it != Shapes.Kind.HEIGHT }
             ?: fail("kind must be one of line, angle, polyline, rectangle, circle, area, volume.")
@@ -168,8 +181,14 @@ internal object WorkshopTools {
         val id = (args.opt("form_id") as? Number)?.toLong() ?: fail("form_id must be an integer.")
         val form = all.firstOrNull { it.id == id } ?: throw ToolFailure("NOT_FOUND", "No form $id.")
         return JSONObject().put("id", form.id).put("name", form.name)
+            .put("cover", form.cover).put("conclusion", form.conclusion)
             .put("fields", JSONArray(form.fields.map { f ->
-                JSONObject().put("id", f.id).put("label", f.label).put("type", f.type.key).apply { if (f.type == Forms.Type.FORMULA) put("formula", f.formula) }
+                JSONObject().put("id", f.id).put("label", f.label).put("type", f.type.key).apply {
+                    if (f.type == Forms.Type.FORMULA) put("formula", f.formula)
+                    if (f.type == Forms.Type.CONVERSION) put("converts", f.formula).put("unit", f.unit.key)
+                    if (f.locked) put("locked", true)
+                    if (f.note.isNotBlank()) put("instructions", f.note)
+                }
             }))
             .put("rows", JSONArray(form.rows.map { row ->
                 JSONObject().apply { form.fields.forEach { f ->
@@ -186,9 +205,11 @@ internal object WorkshopTools {
         val text = args.opt("expression") as? String ?: fail("expression must be text.")
         val den = if (!args.has("denominator")) 16 else (args.opt("denominator") as? Int)?.takeIf { it in setOf(2, 4, 8, 16, 32, 64) }
             ?: fail("denominator must be 2, 4, 8, 16, 32 or 64.")
+        val decimals = if (!args.has("decimals")) null else (args.opt("decimals") as? Int)?.takeIf { it in 0..6 } ?: fail("decimals must be an integer from 0 to 6.")
+        val rounding = Calc.Rounding(decimals, if (decimals == null && args.has("denominator")) den else null)
         val q = try { Calc.evaluate(text) } catch (e: Calc.Error) { throw ToolFailure(if (e.code == "TOO_LONG" || e.code == "TOO_DEEP") "BAD_ARGUMENT" else "BAD_EXPRESSION", "${e.code}: ${e.message}") }
         val kind = listOf("number", "length", "area", "volume")[q.dim]
-        return JSONObject().put("kind", kind).put("text", Calc.text(q, unit)).apply {
+        return JSONObject().put("kind", kind).put("text", Calc.text(q, unit)).put("rounded", Calc.rounded(q, unit, rounding)).apply {
             when (q.dim) {
                 0 -> put("value", q.value).put("fraction", Units.inchFraction(q.value, den))
                 1 -> put("metres", q.value).put("value", unit.of(q.value)).put("unit", unit.key).put("feet_inches", Units.feetInches(q.value, den))
@@ -269,6 +290,38 @@ internal object WorkshopTools {
                     put("compound", JSONObject().put("miter_degrees", Format.round2(c.miter)).put("bevel_degrees", Format.round2(c.bevel)))
                 }
             }.put("text", "Esquina ${Format.angle(corner)}: cada tabla a ${Format.angle(cut.edgeAngle)} del canto; ingleteadora a ${Format.angle(cut.sawMiter)}")
+    }
+
+    private fun annotation(args: JSONObject, data: LevelData): JSONObject {
+        unit(args, data)
+        val sheet = data.annotations() ?: throw ToolFailure("NO_READING", "No photo or PDF is open: open Herramientas › Anotar foto o PDF on the phone.")
+        return JSONObject().put("width_px", sheet.width).put("height_px", sheet.height).put("page", sheet.page + 1).put("pages", sheet.pages)
+            .put("scaled", sheet.scaled).put("notes", JSONArray(sheet.notes.map { n ->
+                JSONObject().put("kind", n.kind).put("text", n.text)
+                    .put("points", JSONArray(n.points.map { JSONObject().put("x", Format.round1(it.x)).put("y", Format.round1(it.y)) }))
+            }))
+    }
+
+    private fun savedPlans(args: JSONObject, data: LevelData): JSONObject {
+        val kind = if (!args.has("kind")) null else SavedPlans.Kind.from(args.opt("kind") as? String) ?: fail("kind must be boards, sheets or miter.")
+        val all = data.plans().filter { kind == null || it.kind == kind }
+        if (!args.has("plan_id")) return JSONObject().put("total", all.size).put("plans", JSONArray(all.map {
+            JSONObject().put("id", it.id).put("name", it.name).put("kind", it.kind.key).put("updated", Instant.ofEpochMilli(it.updated).toString())
+        }))
+        val id = (args.opt("plan_id") as? Number)?.toLong() ?: fail("plan_id must be an integer.")
+        val e = all.firstOrNull { it.id == id } ?: throw ToolFailure("NOT_FOUND", "No kept plan $id.")
+        val out = JSONObject().put("id", e.id).put("name", e.name).put("kind", e.kind.key)
+        when (e.kind) {
+            SavedPlans.Kind.BOARDS -> SavedPlans.boards(e.inputs)?.let { p -> out.put("board_count", p.boards.size).put("waste_percent", Format.round1(p.waste * 100))
+                .put("unplaced", p.unplaced.size).put("csv", Cuts.csv(p)) } ?: out.put("problem", "Nothing to cut: no stock or no pieces.")
+            SavedPlans.Kind.SHEETS -> SavedPlans.sheets(e.inputs)?.let { p -> out.put("sheet_count", p.sheets.size).put("waste_percent", Format.round1(p.waste * 100))
+                .put("unplaced", p.unplaced.size).put("csv", Cuts.csv(p)) } ?: out.put("problem", "Nothing to cut: no sheet size or no parts.")
+            SavedPlans.Kind.MITER -> SavedPlans.miter(e.inputs)?.let { c -> out.put("corner_degrees", Format.round2(c.corner))
+                .put("saw_miter_degrees", Format.round2(c.sawMiter)).put("edge_angle_degrees", Format.round2(c.edgeAngle))
+                SavedPlans.crown(e.inputs)?.let { k -> out.put("compound", JSONObject().put("miter_degrees", Format.round2(k.miter)).put("bevel_degrees", Format.round2(k.bevel))) }
+            } ?: out.put("problem", "The corner angle is not valid.")
+        }
+        return out
     }
 
     private fun px(o: Any?, where: String): PhotoScale.Px {

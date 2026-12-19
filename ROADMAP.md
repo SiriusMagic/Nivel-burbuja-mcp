@@ -20,6 +20,13 @@ Cada función nueva llega con su herramienta MCP y su intención en Arka (o el m
 - Herramienta MCP para que la IA pida guardar una medición (con permiso de escritura; hoy todas solo leen o calculan).
 
 ## Después
+- Lienzo libre del Plano (A6: líneas, arcos, desplazamiento paralelo, cotas editables, escala por dos puntos e importar
+  DXF): el Plano de hoy se construye por esquinas; un lienzo con selección, arrastre, restricciones y un lector de DXF
+  es un editor aparte con su propio modelo de datos, y hacerlo a medias dejaría dibujos que no se pueden corregir.
+- Ranuras en Cortes de tablero (A4): la especificación solo nombra «ranuras con ancho y alto» sin decir cómo se cortan
+  ni dónde van; sin esa regla no se puede calcular bien.
+- Buscar texto en un PDF (A7): `PdfRenderer` solo entrega el texto de una página desde Android 15; para los teléfonos
+  anteriores haría falta una librería de PDF, y esta versión no añade librerías.
 - Visor 3D de lo medido (A8): necesita un motor 3D; no cabe bien en esta versión sin librerías grandes.
 - Medir en vídeo (A10): grabar y anotar vídeo pide otro flujo de cámara y mucho almacenamiento; se deja para después.
 - Escáner de QR y documentos (A11): las librerías habituales (ML Kit) dependen de Servicios de Google Play; buscar una

@@ -109,6 +109,25 @@ class MainActivity : ComponentActivity() {
         saveFile(name, "image/png") { out -> file.inputStream().use { it.copyTo(out) } }
     }
 
+    /** Capturas › «Galería»: a copy in Pictures/Herramientas through MediaStore (Android 10+, no storage permission). */
+    private fun saveToGallery(name: String) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return
+        val file = CaptureFiles.file(this, name) ?: return
+        val values = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
+            put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Herramientas")
+            put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val ok = runCatching {
+            val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@runCatching false
+            contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+            contentResolver.update(uri, android.content.ContentValues().apply { put(android.provider.MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+            true
+        }.getOrDefault(false)
+        toast(if (ok) R.string.gallery_saved else R.string.file_not_saved)
+    }
+
     private fun copyText(text: String) {
         getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Herramientas", text))
         toast(R.string.copied)
@@ -135,7 +154,7 @@ class MainActivity : ComponentActivity() {
         CaptureFiles.delete(this, state.captures.purge(System.currentTimeMillis())); state.capturesChanged()
         val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast, openArka = ::openArka,
             arOffered = arOffered(), saveFile = ::saveFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
-            shareCapture = ::shareCapture, saveCapture = ::saveCapture, copy = ::copyText, deleteFiles = { CaptureFiles.delete(this, it) },
+            shareCapture = ::shareCapture, saveCapture = ::saveCapture, galleryOffered = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q, saveToGallery = ::saveToGallery, copy = ::copyText, deleteFiles = { CaptureFiles.delete(this, it) },
             pickPicture = { pickPicture.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             pickPdf = { pickPdf.launch(arrayOf("application/pdf")) }, pdfPage = ::showPdfPage)
         setContent {
