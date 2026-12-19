@@ -9,7 +9,7 @@ import java.security.MessageDigest
 data class Reply(val status: Int, val body: String, val contentType: String = "application/json")
 
 /**
- * Nivel's MCP endpoint (Streamable HTTP, JSON answers). Every request carries a token (Authorization: Bearer,
+ * Herramientas' MCP endpoint (Streamable HTTP, JSON answers). Every request carries a token (Authorization: Bearer,
  * X-Api-Key or ?token=); it is compared in constant time against the tokens being served. 120 requests a minute per
  * token; bodies over 1 MiB are refused.
  */
@@ -20,8 +20,8 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: LevelD
     suspend fun handle(method: String, path: String, headers: Map<String, String>, query: Map<String, String>, body: String): Reply {
         if (method == "OPTIONS") return Reply(204, "")
         if (path.trimEnd('/') !in setOf("/mcp", "")) return error(404, "Not found: use /mcp.")
-        val token = grant(headers, query) ?: return error(401, "Nivel: wrong or missing token. The Modo MCP is turned on from Arka.")
-        if (limited(token.secret)) return error(429, "Nivel: too many requests. Wait a minute.")
+        val token = grant(headers, query) ?: return error(401, "Herramientas: wrong or missing token. The Modo MCP is turned on from Arka.")
+        if (limited(token.secret)) return error(429, "Herramientas: too many requests. Wait a minute.")
         if (method != "POST") return error(405, "Use POST with JSON-RPC (MCP Streamable HTTP).")
         if (body.length > MAX_BODY) return error(413, "Request too large.")
         return try {
@@ -43,9 +43,10 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: LevelD
                 .put("protocolVersion", params.optString("protocolVersion").takeIf { it in VERSIONS } ?: VERSIONS.first())
                 .put("capabilities", JSONObject().put("tools", JSONObject().put("listChanged", false)))
                 .put("serverInfo", JSONObject().put("name", "nivel").put("title", "Herramientas").put("version", version))
-                .put("instructions", "The phone's bubble level (Nivel). level_reading gives the live tilt of the phone in degrees (x: left-right, " +
-                    "y: top-bottom, after the user's calibration), the slope in a unit and whether it is level (within ±0.5°). " +
-                    "level_calibration gives the zero the user set. The phone must have Nivel open to measure. All tools only read. " +
+                .put("instructions", "Herramientas (formerly Nivel): the phone's toolbox. level_reading gives the live tilt in degrees (x: left-right, " +
+                    "y: top-bottom, after calibration); level_distance, level_ar_tape and level_ar_shapes what the camera tapes measure now; " +
+                    "level_measurements, level_captures and level_forms what the person saved. level_area, level_plan, level_calc, " +
+                    "level_convert, level_cut_boards, level_cut_sheets, level_miter and level_photo_measure only calculate. All tools only read. " +
                     "Errors carry a code (structuredContent.error.code).")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))
             "ping" -> JSONObject()

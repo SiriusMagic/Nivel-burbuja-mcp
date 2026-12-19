@@ -1,5 +1,6 @@
 package com.zirakusa.nivel
 
+import com.zirakusa.nivel.data.Forms
 import com.zirakusa.nivel.data.Measurement
 import com.zirakusa.nivel.data.Mode
 import com.zirakusa.nivel.data.Reading
@@ -35,6 +36,14 @@ class McpTest {
         var ar: com.zirakusa.nivel.data.Tape.Live? = null
         override fun arTape() = ar
         override fun now() = 10_000L
+        var shapes: com.zirakusa.nivel.data.ArLive? = null
+        override fun arShapes() = shapes
+        var library = emptyList<com.zirakusa.nivel.data.CaptureStore.Entry>()
+        override fun captures() = library
+        var sheets = emptyList<com.zirakusa.nivel.data.Forms.Form>()
+        override fun forms() = sheets
+        var length = com.zirakusa.nivel.data.LengthUnit.M
+        override fun lengthUnit() = length
     }
     private val reader = Token("niv_" + "r".repeat(40), Access.READ)
     private val handler = McpHandler({ listOf(reader) }, data, "0.1.0")
@@ -51,7 +60,9 @@ class McpTest {
 
     @Test fun listsTheReadOnlyTools() {
         val tools = rpc(reader, "tools/list").getJSONArray("tools")
-        assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area", "level_plan", "level_ar_tape"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+        assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area", "level_plan", "level_ar_tape",
+            "level_ar_shapes", "level_captures", "level_forms", "level_calc", "level_convert", "level_cut_boards", "level_cut_sheets", "level_miter",
+            "level_photo_measure"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue((0 until tools.length()).all { tools.getJSONObject(it).getJSONObject("annotations").getBoolean("readOnlyHint") })
         val init = rpc(reader, "initialize")
         assertEquals("nivel", init.getJSONObject("serverInfo").getString("name"))
@@ -205,5 +216,114 @@ class McpTest {
         assertEquals(2, JSONObject(ask("tool").getString("response")!!).getInt("id"))
         assertEquals("IPC_ONLY", ask("link").getString("error"))
         com.zirakusa.familia.hub.HubIpc.enable(false)
+    }
+
+    private fun pt(x: Double, y: Double, z: Double = 0.0) = JSONObject().put("x", x).put("y", y).put("z", z)
+    private fun arr(vararg items: Any) = org.json.JSONArray(items.toList())
+
+    @Test fun arShapesLiveAndCalculated() {
+        assertEquals("NO_READING", code("level_ar_shapes"))
+        val line = com.zirakusa.nivel.data.Figure(com.zirakusa.nivel.data.Shapes.Kind.LINE)
+        line.add(com.zirakusa.nivel.data.Tape.Point3(0.0, 0.0, 0.0))
+        data.shapes = com.zirakusa.nivel.data.ArLive(listOf(line), com.zirakusa.nivel.data.Tape.Point3(0.0, 0.0, -2.5), null, null, 9_500)
+        val live = ok("level_ar_shapes").getJSONArray("shapes").getJSONObject(0)
+        assertEquals("line", live.getString("kind")); assertEquals(2.5, live.getDouble("length_m"), 1e-9); assertFalse(live.getBoolean("done"))
+        data.length = com.zirakusa.nivel.data.LengthUnit.CM
+        assertEquals("250,0 cm", ok("level_ar_shapes").getJSONArray("shapes").getJSONObject(0).getString("text"))
+        assertEquals("2,50 m", ok("level_ar_shapes", JSONObject().put("unit", "m")).getJSONArray("shapes").getJSONObject(0).getString("text"))
+        data.length = com.zirakusa.nivel.data.LengthUnit.M
+        // Worked out from points: an L-shaped (concave) floor and a box.
+        val l = arr(pt(2.0, 0.0, -2.0), pt(2.0, 0.0, -4.0), pt(0.0, 0.0, -4.0), pt(0.0, 0.0, 0.0), pt(4.0, 0.0, 0.0), pt(4.0, 0.0, -2.0))
+        assertEquals(12.0, ok("level_ar_shapes", JSONObject().put("kind", "area").put("points", l)).getDouble("area_m2"), 1e-9)
+        assertEquals(24.0, ok("level_ar_shapes", JSONObject().put("kind", "volume").put("points", l).put("height_m", 2)).getDouble("volume_m3"), 1e-9)
+        assertEquals(90.0, ok("level_ar_shapes", JSONObject().put("kind", "angle").put("points", arr(pt(1.0, 0.0), pt(0.0, 0.0), pt(0.0, 1.0)))).getDouble("angle_degrees"), 1e-9)
+        assertEquals("BAD_ARGUMENT", code("level_ar_shapes", JSONObject().put("kind", "line").put("points", arr(pt(0.0, 0.0)))))
+        assertEquals("BAD_ARGUMENT", code("level_ar_shapes", JSONObject().put("kind", "volume").put("points", l)))
+        assertEquals("BAD_ARGUMENT", code("level_ar_shapes", JSONObject().put("kind", "height").put("points", l)))
+        assertEquals("BAD_ARGUMENT", code("level_ar_shapes", JSONObject().put("points", l)))
+        assertEquals("NOT_A_SHAPE", code("level_ar_shapes", JSONObject().put("kind", "area").put("points", arr(pt(0.0, 0.0), pt(1.0, 0.0), pt(2.0, 0.0)))))
+        data.shapes = data.shapes!!.copy(at = 1_000)
+        assertEquals("NO_READING", code("level_ar_shapes"))
+    }
+
+    @Test fun capturesAndForms() {
+        val store = com.zirakusa.nivel.data.CaptureStore(com.zirakusa.nivel.data.MapValues())
+        val folder = store.addFolder("Cocina", 1_000)
+        store.addPhoto("a.png", listOf("S = 12,00 m²"), 2_000, folder = folder.id)
+        val gone = store.addPhoto("b.png", listOf("2,00 m"), 3_000); store.trash(gone.id, 4_000)
+        data.library = store.all()
+        val top = ok("level_captures")
+        assertEquals(1, top.getInt("total")); assertEquals("folder", top.getJSONArray("items").getJSONObject(0).getString("type")); assertEquals(1, top.getInt("in_bin"))
+        assertEquals("Medición 1", ok("level_captures", JSONObject().put("folder_id", folder.id)).getJSONArray("items").getJSONObject(0).getString("title"))
+        assertEquals(1, ok("level_captures", JSONObject().put("query", "12,00")).getInt("total"))
+        assertEquals("NOT_FOUND", code("level_captures", JSONObject().put("folder_id", 99)))
+        assertEquals("BAD_ARGUMENT", code("level_captures", JSONObject().put("limit", 0)))
+
+        data.sheets = listOf(Forms.Form(7, "Ventanas", listOf(Forms.Field("ancho", "Ancho", Forms.Type.MEASURE), Forms.Field("alto", "Alto", Forms.Type.MEASURE),
+            Forms.Field("sup", "Superficie", Forms.Type.FORMULA, formula = "ancho * alto")), listOf(mapOf("ancho" to "1,2", "alto" to "1,5")), 5))
+        assertEquals(1, ok("level_forms").getInt("total"))
+        val row = ok("level_forms", JSONObject().put("form_id", 7)).getJSONArray("rows").getJSONObject(0)
+        assertEquals("1,80 m²", row.getJSONObject("sup").getString("text"))
+        assertEquals("NOT_FOUND", code("level_forms", JSONObject().put("form_id", 8)))
+        assertEquals("BAD_ARGUMENT", code("level_forms", JSONObject().put("form_id", "siete")))
+    }
+
+    @Test fun calculatorAndConverter() {
+        val c = ok("level_calc", JSONObject().put("expression", "5' 7 1/2\" + 32 cm").put("unit", "cm"))
+        assertEquals("length", c.getString("kind")); assertEquals(203.45, c.getDouble("value"), 1e-9); assertEquals("6′ 8 1/8″", c.getString("feet_inches"))
+        assertEquals("area", ok("level_calc", JSONObject().put("expression", "3 m * 4,5 m")).getString("kind"))
+        assertEquals("3/16", ok("level_calc", JSONObject().put("expression", "3/16")).getString("fraction"))
+        assertEquals("BAD_EXPRESSION", code("level_calc", JSONObject().put("expression", "1 m + 2")))
+        assertEquals("BAD_EXPRESSION", code("level_calc", JSONObject().put("expression", "Runtime.exec(1)")))
+        assertEquals("BAD_ARGUMENT", code("level_calc", JSONObject().put("expression", "1".repeat(600))))
+        assertEquals("BAD_ARGUMENT", code("level_calc", JSONObject().put("expression", 3)))
+        assertEquals("BAD_ARGUMENT", code("level_calc", JSONObject().put("expression", "1").put("denominator", 10)))
+        assertEquals(30.48, ok("level_convert", JSONObject().put("category", "length").put("value", 1).put("from", "ft").put("to", "cm")).getDouble("value"), 1e-9)
+        assertEquals("BAD_ARGUMENT", code("level_convert", JSONObject().put("category", "length").put("value", 1).put("from", "ft").put("to", "kg")))
+        assertEquals("BAD_ARGUMENT", code("level_convert", JSONObject().put("category", "money").put("value", 1).put("from", "a").put("to", "b")))
+        assertEquals("NOT_A_NUMBER", code("level_convert", JSONObject().put("category", "angle").put("value", 90).put("from", "deg").put("to", "percent")))
+    }
+
+    @Test fun cutListsAndMitre() {
+        val b = ok("level_cut_boards", JSONObject().put("stock_mm", arr(2400)).put("kerf_mm", 3)
+            .put("pieces", arr(JSONObject().put("length_mm", 1000).put("quantity", 4).put("label", "Balda"), JSONObject().put("length_mm", 3000))))
+        assertEquals(2, b.getInt("board_count")); assertEquals(1, b.getJSONArray("unplaced").length()); assertTrue(b.getString("csv").contains("Balda"))
+        assertEquals("BAD_ARGUMENT", code("level_cut_boards", JSONObject().put("stock_mm", arr(2400)).put("pieces", arr(JSONObject().put("length_mm", -1)))))
+        assertEquals("BAD_ARGUMENT", code("level_cut_boards", JSONObject().put("stock_mm", arr()).put("pieces", arr(JSONObject().put("length_mm", 10)))))
+        assertEquals("BAD_ARGUMENT", code("level_cut_boards", JSONObject().put("stock_mm", arr(2400)).put("pieces", arr(JSONObject().put("length_mm", 10).put("colour", "red")))))
+        val s = ok("level_cut_sheets", JSONObject().put("sheet_width_mm", 2440).put("sheet_height_mm", 1220)
+            .put("parts", arr(JSONObject().put("width_mm", 1200).put("height_mm", 600).put("quantity", 4))))
+        assertEquals(1, s.getInt("sheet_count")); assertEquals(4, s.getJSONArray("sheets").getJSONArray(0).length())
+        assertEquals("BAD_ARGUMENT", code("level_cut_sheets", JSONObject().put("sheet_width_mm", 2440).put("sheet_height_mm", 1220).put("direction", "diagonal")
+            .put("parts", arr(JSONObject().put("width_mm", 100).put("height_mm", 100)))))
+        val m = ok("level_miter", JSONObject().put("sides", 8))
+        assertEquals(135.0, m.getDouble("corner_degrees"), 1e-9); assertEquals(22.5, m.getDouble("saw_miter_degrees"), 1e-9)
+        val crown = ok("level_miter", JSONObject().put("corner_degrees", 90).put("spring_degrees", 38)).getJSONObject("compound")
+        assertEquals(31.62, crown.getDouble("miter_degrees"), 1e-9); assertEquals(33.86, crown.getDouble("bevel_degrees"), 1e-9)
+        assertEquals("BAD_ARGUMENT", code("level_miter"))
+        assertEquals("BAD_ARGUMENT", code("level_miter", JSONObject().put("corner_degrees", 90).put("sides", 4)))
+        assertEquals("BAD_ARGUMENT", code("level_miter", JSONObject().put("corner_degrees", 400)))
+    }
+
+    @Test fun measuresOnAPhotoAndPlanOpenings() {
+        val scale = JSONObject().put("a", pt(0.0, 0.0)).put("b", pt(200.0, 0.0)).put("metres", 1)
+        assertEquals(2.5, ok("level_photo_measure", JSONObject().put("scale", scale).put("points", arr(pt(0.0, 0.0), pt(300.0, 400.0)))).getDouble("length_m"), 1e-9)
+        val door = arr(pt(100.0, 100.0), pt(300.0, 140.0), pt(310.0, 520.0), pt(90.0, 600.0))
+        val persp = JSONObject().put("corners", door).put("width_m", 0.8).put("height_m", 2)
+        assertEquals(1.6, ok("level_photo_measure", JSONObject().put("perspective", persp).put("points", door).put("measure", "area")).getDouble("area_m2"), 1e-9)
+        assertEquals(90.0, ok("level_photo_measure", JSONObject().put("perspective", persp).put("points", arr(pt(100.0, 100.0), pt(300.0, 140.0), pt(310.0, 520.0)))
+            .put("measure", "angle")).getDouble("angle_degrees"), 1e-6)
+        assertEquals("BAD_ARGUMENT", code("level_photo_measure", JSONObject().put("points", door)))
+        assertEquals("BAD_ARGUMENT", code("level_photo_measure", JSONObject().put("scale", scale).put("points", door).put("measure", "volume")))
+        assertEquals("NOT_A_SHAPE", code("level_photo_measure", JSONObject().put("scale", JSONObject().put("a", pt(1.0, 1.0)).put("b", pt(1.0, 1.0)).put("metres", 1)).put("points", door)))
+        // The plan with a door and a window, as SVG and as DXF.
+        val openings = arr(JSONObject().put("side", 0).put("kind", "door").put("offset_m", 0.5).put("width_m", 0.9),
+            JSONObject().put("side", 2).put("kind", "window").put("offset_m", 1).put("width_m", 1.2))
+        val svg = ok("level_plan", JSONObject().put("width", 4).put("length", 3).put("openings", openings).put("wall_thickness_m", 0.2))
+        assertEquals(2, svg.getInt("openings")); assertTrue(svg.getString("svg").contains("#8A4B12"))
+        assertTrue(ok("level_plan", JSONObject().put("width", 4).put("length", 3).put("format", "dxf")).getString("dxf").contains("ENTITIES"))
+        assertEquals("BAD_ARGUMENT", code("level_plan", JSONObject().put("width", 4).put("length", 3).put("openings", arr(JSONObject().put("side", 0).put("kind", "door").put("offset_m", 3.5).put("width_m", 0.9)))))
+        assertEquals("BAD_ARGUMENT", code("level_plan", JSONObject().put("width", 4).put("length", 3).put("format", "dwg")))
+        assertEquals("BAD_ARGUMENT", code("level_plan", JSONObject().put("width", 4).put("length", 3).put("wall_thickness_m", 5)))
     }
 }

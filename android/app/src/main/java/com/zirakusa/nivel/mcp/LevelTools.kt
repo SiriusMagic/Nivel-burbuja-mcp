@@ -27,19 +27,27 @@ interface LevelData {
     /** Metro AR: what it sees now, or null when its page is closed. */
     fun arTape(): com.zirakusa.nivel.data.Tape.Live? = null
     fun now(): Long = System.currentTimeMillis()
+    /** Ajustes › Unidad de longitud. */
+    fun lengthUnit(): com.zirakusa.nivel.data.LengthUnit = com.zirakusa.nivel.data.LengthUnit.M
+    /** Metro AR's shapes while its page is open; null otherwise. */
+    fun arShapes(): com.zirakusa.nivel.data.ArLive? = null
+    /** Capturas (titles, folders, measures; never the pictures). */
+    fun captures(): List<com.zirakusa.nivel.data.CaptureStore.Entry> = emptyList()
+    /** Formularios. */
+    fun forms(): List<com.zirakusa.nivel.data.Forms.Form> = emptyList()
 }
 
 /** An expected failure the AI can read (structuredContent.error.code), never a crash. */
 class ToolFailure(val code: String, message: String) : Exception(message)
 
 /**
- * Nivel's MCP tools, all read-only: the live tilt, the calibration and the saved measurements. Arguments are checked
+ * Herramientas' MCP tools (module level_), all read-only: the live tilt, the calibration and the saved measurements. Arguments are checked
  * one by one; nothing is ever run as code.
  */
 object LevelTools {
     class Tool(val name: String, val description: String, val write: Boolean, val schema: JSONObject)
 
-    /** A reading older than this is not live any more (Nivel was closed): the tool answers NO_READING. */
+    /** A reading older than this is not live any more (the app was closed): the tool answers NO_READING. */
     const val FRESH_MS = 5_000L
 
     private fun schema(vararg props: Pair<String, JSONObject>) = JSONObject()
@@ -48,16 +56,16 @@ object LevelTools {
 
     val tools = listOf(
         Tool("level_reading", "The phone's live tilt: x (left-right) and y (top-bottom) in degrees after calibration, the slope " +
-            "in a unit, and is_level (both within ±${Tilt.TOLERANCE}°). Nivel must be open on the phone.", false,
+            "in a unit, and is_level (both within ±${Tilt.TOLERANCE}°). Herramientas must be open on the phone.", false,
             schema("unit" to JSONObject().put("type", "string").put("enum", JSONArray(SlopeUnit.entries.map { it.key }))
-                .put("description", "Slope unit; default the one chosen in Nivel › Ajustes."))),
+                .put("description", "Slope unit; default the one chosen in Herramientas › Ajustes."))),
         Tool("level_calibration", "The zero the user set with «Calibrar»: offsets in degrees (0 and calibrated=false when never set).", false, schema()),
         Tool("level_measurements", "Measurements the user saved (newest first): mode level/plumb/incline with x and y in degrees, " +
             "distance (Cámara › Metro) with distance_m and height_m (0 = not measured), or area (Área por puntos) with area_m2 and perimeter_m; date.", false,
             schema("limit" to JSONObject().put("type", "integer").put("description", "How many, 1–100 (default 20)."))),
-        Tool("level_distance", "Laser-free tape measure (Nivel › Cámara › Metro): the distance along the floor to the point under " +
+        Tool("level_distance", "Laser-free tape measure (Herramientas › Cámara › Metro): the distance along the floor to the point under " +
             "the camera's cross, from the camera's tilt and the height the phone is held at, with its ± (sensor error " +
-            "±${Distance.SENSOR_ERROR}°). The person must be aiming at the foot of the object with Nivel open.", false,
+            "±${Distance.SENSOR_ERROR}°). The person must be aiming at the foot of the object with Herramientas open.", false,
             schema("height_m" to JSONObject().put("type", "number")
                 .put("description", "Phone height in metres, ${Distance.MIN_HEIGHT}–${Distance.MAX_HEIGHT}; default the one set in Metro."),
                 "surface" to JSONObject().put("type", "string").put("enum", JSONArray(listOf("floor", "ceiling")))
@@ -82,11 +90,17 @@ object LevelTools {
                 "a" to side("Triangle side a, metres."), "b" to side("Triangle side b, metres."), "c" to side("Triangle side c, metres."),
                 "width" to side("Rectangle width, metres."), "length" to side("Rectangle length, metres."),
                 "ceiling_height_m" to side("Ceiling height, metres (optional): adds walls_m2 and volume_m3."),
-                "title" to JSONObject().put("type", "string").put("description", "Title on top of the plan (optional, up to 60 letters)."))),
+                "title" to JSONObject().put("type", "string").put("description", "Title on top of the plan (optional, up to 60 letters)."),
+                "openings" to JSONObject().put("type", "array").put("description", "Doors and windows: each {side (0 = from the first corner to the second), " +
+                    "kind door|window, offset_m from that corner, width_m}.").put("items", JSONObject().put("type", "object")),
+                "wall_thickness_m" to side("Walls' thickness, metres (optional, up to 1): draws their outside face."),
+                "format" to JSONObject().put("type", "string").put("enum", JSONArray(listOf("svg", "dxf"))).put("description", "svg (default) or dxf (AutoCAD R12, metres) for CAD."),
+                "unit" to JSONObject().put("type", "string").put("enum", JSONArray(com.zirakusa.nivel.data.LengthUnit.entries.map { it.key }))
+                    .put("description", "Length unit of the texts on the plan; default the one chosen in Herramientas."))),
         Tool("level_ar_tape", "Metro AR (beta, Google's ARCore): the distance from the phone to whatever the cross touches (a wall, the " +
             "ceiling, a roof, the floor) and, when the person marked a point, the tape from it: straight, level and upright metres and the " +
-            "slope in degrees (a roof's pitch). Needs Nivel › Cámara › Metro › Metro AR open on the phone; read only.", false, schema()),
-    )
+            "slope in degrees (a roof's pitch). Needs Herramientas › Metro AR open on the phone; read only.", false, schema()),
+    ) + WorkshopTools.tools
 
     private fun side(description: String) = JSONObject().put("type", "number").put("description", description)
 
@@ -100,8 +114,9 @@ object LevelTools {
             "level_reading" -> reading(args, data)
             "level_distance" -> distance(args, data)
             "level_area" -> area(args)
-            "level_plan" -> plan(args)
+            "level_plan" -> plan(args, data)
             "level_ar_tape" -> arTape(data)
+            in WorkshopTools.tools.map { it.name } -> WorkshopTools.call(name, args, data)
             "level_calibration" -> data.calibration().let { c ->
                 JSONObject().put("calibrated", c != Tilt.ZERO).put("offset_x_degrees", Format.round1(c.x)).put("offset_y_degrees", Format.round1(c.y))
             }
@@ -113,7 +128,7 @@ object LevelTools {
         val unit = if (!args.has("unit")) data.unit() else (args.opt("unit") as? String)?.let(SlopeUnit::from)
             ?: throw ToolFailure("BAD_ARGUMENT", "unit must be one of ${SlopeUnit.entries.joinToString { it.key }}.")
         val reading = data.reading()?.takeIf { data.now() - it.at <= FRESH_MS }
-            ?: throw ToolFailure("NO_READING", "No live reading: open Nivel on the phone (it needs an accelerometer).")
+            ?: throw ToolFailure("NO_READING", "No live reading: open Herramientas on the phone (it needs an accelerometer).")
         val calibration = data.calibration()
         val tilt = reading.raw - calibration
         return JSONObject().put("x_degrees", Format.round1(tilt.x)).put("y_degrees", Format.round1(tilt.y))
@@ -128,7 +143,7 @@ object LevelTools {
             ?.takeIf { it.isFinite() && it in Distance.MIN_HEIGHT..Distance.MAX_HEIGHT }
             ?: throw ToolFailure("BAD_ARGUMENT", "height_m must be a number from ${Distance.MIN_HEIGHT} to ${Distance.MAX_HEIGHT}.")
         val reading = data.reading()?.takeIf { data.now() - it.at <= FRESH_MS }
-            ?: throw ToolFailure("NO_READING", "No live reading: open Nivel › Cámara › Metro on the phone.")
+            ?: throw ToolFailure("NO_READING", "No live reading: open Herramientas › Cámara › Metro on the phone.")
         val ceiling = when (val surface = args.opt("surface")) {
             null, "floor" -> null
             "ceiling" -> if (!args.has("ceiling_height_m")) data.ceilingHeight() else (args.opt("ceiling_height_m") as? Number)?.toDouble()
@@ -156,7 +171,7 @@ object LevelTools {
 
     private fun arTape(data: LevelData): JSONObject {
         val live = data.arTape()?.takeIf { data.now() - it.at <= FRESH_MS }
-            ?: throw ToolFailure("NO_READING", "Metro AR is not measuring: open Nivel › Cámara › Metro › Metro AR and aim the cross at a surface.")
+            ?: throw ToolFailure("NO_READING", "Metro AR is not measuring: open Herramientas › Metro AR and aim the cross at a surface.")
         return JSONObject().put("distance_m", Format.round2(live.distance)).put("text", Format.metres(live.distance))
             .put("depth", live.depth).put("age_ms", data.now() - live.at)
             .put("tape", live.span?.let {
@@ -165,15 +180,36 @@ object LevelTools {
             } ?: JSONObject.NULL)
     }
 
-    private fun plan(args: JSONObject): JSONObject {
+    private fun plan(args: JSONObject, data: LevelData): JSONObject {
         val (corners, shape) = shapeOf(args)
+        val unit = if (!args.has("unit")) data.lengthUnit() else com.zirakusa.nivel.data.LengthUnit.from(args.opt("unit") as? String)
+            ?: throw ToolFailure("BAD_ARGUMENT", "unit must be one of ${com.zirakusa.nivel.data.LengthUnit.entries.joinToString { it.key }}.")
+        val wall = if (!args.has("wall_thickness_m")) 0.0 else (args.opt("wall_thickness_m") as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= 0 && it <= 1 }
+            ?: throw ToolFailure("BAD_ARGUMENT", "wall_thickness_m must be a number of metres from 0 to 1.")
+        val dxf = when (args.opt("format")) { null, "svg" -> false; "dxf" -> true; else -> throw ToolFailure("BAD_ARGUMENT", "format must be svg or dxf.") }
+        val openings = if (!args.has("openings")) emptyList() else {
+            val a = args.opt("openings") as? JSONArray ?: throw ToolFailure("BAD_ARGUMENT", "openings must be a list.")
+            if (a.length() > 50) throw ToolFailure("BAD_ARGUMENT", "At most 50 openings.")
+            (0 until a.length()).map { i ->
+                val o = a.opt(i) as? JSONObject ?: throw ToolFailure("BAD_ARGUMENT", "openings[$i] must be {side, kind, offset_m, width_m}.")
+                val side = (o.opt("side") as? Int) ?: throw ToolFailure("BAD_ARGUMENT", "openings[$i].side must be an integer.")
+                val kind = Plan.OpeningKind.from(o.opt("kind") as? String) ?: throw ToolFailure("BAD_ARGUMENT", "openings[$i].kind must be door or window.")
+                fun m(k: String) = (o.opt(k) as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: throw ToolFailure("BAD_ARGUMENT", "openings[$i].$k must be metres.")
+                Plan.Opening(side, kind, m("offset_m"), m("width_m")).also {
+                    if (!Plan.fits(corners, it)) throw ToolFailure("BAD_ARGUMENT", "openings[$i] does not fit in side $side (from ${Plan.letter(side.coerceAtLeast(0))}).")
+                }
+            }
+        }
         val height = if (!args.has("ceiling_height_m")) null else (args.opt("ceiling_height_m") as? Number)?.toDouble()
             ?.takeIf { it.isFinite() && it > 0 && it <= Distance.MAX_CEILING }
             ?: throw ToolFailure("BAD_ARGUMENT", "ceiling_height_m must be a number of metres above 0 and up to ${Distance.MAX_CEILING}.")
         val title = if (!args.has("title")) "Plano" else (args.opt("title") as? String)?.trim()?.takeIf { it.isNotEmpty() && it.length <= 60 }
             ?: throw ToolFailure("BAD_ARGUMENT", "title must be text of 1 to 60 letters.")
         val room = Plan.room(shape, height)
-        return JSONObject().put("svg", Plan.svg(Plan.drawing(corners, shape, title, height)))
+        return JSONObject().apply {
+            if (dxf) put("dxf", com.zirakusa.nivel.data.Dxf.plan(corners, openings, wall, title))
+            else put("svg", Plan.svg(Plan.drawing(corners, shape, title, height, openings = openings, wall = wall, unit = unit)))
+        }.put("openings", openings.size)
             .put("area_m2", Format.round2(shape.area)).put("perimeter_m", Format.round2(shape.perimeter))
             .put("corners", JSONArray(corners.mapIndexed { i, p ->
                 JSONObject().put("name", Plan.letter(i)).put("x", Format.round2(p.x)).put("y", Format.round2(p.y))
