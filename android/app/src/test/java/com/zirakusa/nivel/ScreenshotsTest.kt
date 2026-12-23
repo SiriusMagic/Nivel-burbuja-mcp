@@ -275,7 +275,7 @@ class ScreenshotsTest {
         shot("miter")
         compose.runOnIdle {
             state.page = Page.FORMS
-            val id = state.newForm("Ventanas")
+            val id = state.newForm("Ventanas")!!
             val f = state.forms.get(id)!!
             state.saveForm(f.copy(fields = listOf(
                 com.zirakusa.nivel.data.Forms.Field("ancho", "Ancho", com.zirakusa.nivel.data.Forms.Type.MEASURE, com.zirakusa.nivel.data.LengthUnit.CM),

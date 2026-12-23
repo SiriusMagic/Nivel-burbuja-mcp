@@ -91,8 +91,8 @@ class RoundTwoTest {
         val sheet = SavedPlans.sheets(SavedPlans.Inputs(width = "2440", height = "1220", kerf = "3", rows = listOf(SavedPlans.Row("600", "400", "8"))))!!
         assertEquals(1, sheet.sheets.size)
         assertNull(SavedPlans.boards(SavedPlans.Inputs(stock = "", rows = boards.rows)))
-        store.delete(id); assertEquals(1, store.list().size)
-        assertEquals("Plan 2", store.list().let { store.save("  ", SavedPlans.Kind.SHEETS, SavedPlans.Inputs(), 40); store.list().first().name })
+        store.delete(id!!); assertEquals(1, store.list().size)
+        assertEquals("Plan 1", store.list().let { store.save("  ", SavedPlans.Kind.SHEETS, SavedPlans.Inputs(), 40); store.list().first().name })
     }
 
     @Test fun rotatingAPageAndCaptureViews() {

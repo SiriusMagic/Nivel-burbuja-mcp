@@ -123,7 +123,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
 
 /** «Guardar medición» and «Mediciones guardadas», on every measuring screen. */
 @Composable fun MeasureButtons(state: LevelState, actions: AppActions) {
-    RoundButton(Icons.Outlined.BookmarkAdd, stringResource(R.string.save)) { if (state.save() != null) actions.toast(R.string.saved) }
+    RoundButton(Icons.Outlined.BookmarkAdd, stringResource(R.string.save)) { if (state.save() != null) actions.toast(R.string.saved) else if (state.measurementsFull) actions.toast(R.string.measurements_full) }
     RoundButton(Icons.AutoMirrored.Outlined.List, stringResource(R.string.measurements)) { state.page = Page.MEASUREMENTS }
 }
 

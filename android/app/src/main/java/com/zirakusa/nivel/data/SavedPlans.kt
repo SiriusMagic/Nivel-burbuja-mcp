@@ -72,14 +72,15 @@ class SavedPlanStore(private val kv: KeyValues) {
         (0 until a.length()).mapNotNull { SavedPlans.parse(a.getJSONObject(it)) }
     }.getOrDefault(emptyList()).sortedByDescending { it.updated }
 
-    /** Keeps [inputs] as [name] (a plan of the same kind and name is replaced). Returns its id. */
-    fun save(name: String, kind: SavedPlans.Kind, inputs: SavedPlans.Inputs, at: Long): Long {
+    /** Keeps [inputs] as [name] (a plan of the same kind and name is replaced; without a name it takes the first free «Plan N»). Its id, or null when there are already [SavedPlans.MAX]: none is ever dropped. */
+    fun save(name: String, kind: SavedPlans.Kind, inputs: SavedPlans.Inputs, at: Long): Long? {
         val all = list()
-        val title = name.trim().take(60).ifEmpty { "Plan ${all.size + 1}" }
+        val title = name.trim().take(60).ifEmpty { (1..SavedPlans.MAX + 1).map { "Plan $it" }.first { n -> all.none { it.name.equals(n, ignoreCase = true) } } }
         val same = all.firstOrNull { it.kind == kind && it.name.equals(title, ignoreCase = true) }
+        if (same == null && all.size >= SavedPlans.MAX) return null
         val id = same?.id ?: ((all.maxOfOrNull { it.id } ?: 0) + 1)
         val e = SavedPlans.Entry(id, title, kind, inputs.copy(rows = inputs.rows.take(Cuts.MAX_PIECES)), at)
-        write((listOf(e) + all.filterNot { it.id == id }).take(SavedPlans.MAX))
+        write(listOf(e) + all.filterNot { it.id == id })
         return id
     }
 

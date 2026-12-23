@@ -43,7 +43,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
             }
             RoundButton(Icons.Outlined.RestartAlt, stringResource(R.string.area_clear), onClick = area::clear)
             RoundButton(Icons.Outlined.BookmarkAdd, stringResource(R.string.save)) {
-                actions.toast(if (state.saveArea() != null) R.string.saved else R.string.area_nothing)
+                actions.toast(if (state.saveArea() != null) R.string.saved else if (state.measurementsFull) R.string.measurements_full else R.string.area_nothing)
             }
         })
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -144,8 +144,10 @@ private fun pct(v: Double) = n1(v * 100) + " %"
     var name by remember { mutableStateOf("") }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         TextInput(name, stringResource(R.string.plans_name), Modifier.weight(1f)) { name = it }
-        OutlinedButton({ state.savePlan(name, kind); name = "" }) { Text(stringResource(R.string.plans_save), color = LevelColors.Text) }
+        OutlinedButton({ if (state.savePlan(name, kind)) name = "" }) { Text(stringResource(R.string.plans_save), color = LevelColors.Text) }
     }
+    // The three pages share the limit, so the one to delete may be in another.
+    if (state.plansFull) { FullNote(SavedPlans.MAX); Hint(stringResource(R.string.plans_shared)) }
     state.planList.filter { it.kind == kind }.forEach { e ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(e.name, Modifier.weight(1f).clickable { state.workshop.load(e) }.padding(vertical = 8.dp), color = LevelColors.AccentText)

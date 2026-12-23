@@ -140,6 +140,8 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
         return store.add(mode, value, now()).also { measurements = store.list() }
     }
 
+    /** No room for another measurement: [save] and [saveArea] give null and nothing is lost. */
+    val measurementsFull get() = measurements.size >= MeasurementStore.MAX
     fun delete(id: Long) { store.delete(id); measurements = store.list() }
 
     /** Área por puntos: the page's own state ([AreaState]); «Guardar» keeps its m² and perimeter in Mediciones. */
@@ -159,7 +161,9 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     /** Cut plans and mitres kept with a name. */
     val plans = com.zirakusa.nivel.data.SavedPlanStore(values)
     var planList by mutableStateOf(plans.list()); private set
-    fun savePlan(name: String, kind: com.zirakusa.nivel.data.SavedPlans.Kind) { plans.save(name, kind, workshop.inputs(kind), now()); planList = plans.list() }
+    val plansFull get() = planList.size >= com.zirakusa.nivel.data.SavedPlans.MAX
+    /** False when there is no room: nothing is saved nor lost. */
+    fun savePlan(name: String, kind: com.zirakusa.nivel.data.SavedPlans.Kind): Boolean = (plans.save(name, kind, workshop.inputs(kind), now()) != null).also { planList = plans.list() }
     fun deletePlan(id: Long) { plans.delete(id); planList = plans.list() }
     /** «Anotar foto o PDF» (the picture stays in memory only). */
     val photo = PhotoState()
@@ -180,11 +184,13 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     /** «Formularios»: the forms and the one open. */
     var formList by mutableStateOf(forms.list()); private set
     var formOpen by mutableStateOf<Long?>(null)
-    fun saveForm(form: com.zirakusa.nivel.data.Forms.Form) { forms.save(form.copy(updated = now())); formList = forms.list() }
+    val formsFull get() = formList.size >= com.zirakusa.nivel.data.FormStore.MAX
+    fun saveForm(form: com.zirakusa.nivel.data.Forms.Form): Boolean = forms.save(form.copy(updated = now())).also { formList = forms.list() }
     fun deleteForm(id: Long) { forms.delete(id); formList = forms.list(); if (formOpen == id) formOpen = null }
-    fun newForm(name: String): Long {
+    /** Null when there is no room for another. */
+    fun newForm(name: String): Long? {
         val id = forms.nextId()
-        saveForm(com.zirakusa.nivel.data.Forms.Form(id, name.trim().take(60).ifEmpty { "Formulario $id" }, emptyList(), emptyList(), now()))
+        if (!saveForm(com.zirakusa.nivel.data.Forms.Form(id, name.trim().take(60).ifEmpty { "Formulario $id" }, emptyList(), emptyList(), now()))) return null
         formOpen = id; return id
     }
     fun nowMs() = now()

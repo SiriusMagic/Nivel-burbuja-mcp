@@ -176,9 +176,12 @@ class FormStore(private val kv: KeyValues) {
     fun get(id: Long) = list().firstOrNull { it.id == id }
     fun nextId() = (list().maxOfOrNull { it.id } ?: 0) + 1
 
-    fun save(form: Forms.Form) {
+    /** False when it is a new one and there are already [MAX]: nothing kept is ever dropped. */
+    fun save(form: Forms.Form): Boolean {
         val others = list().filterNot { it.id == form.id }
-        kv.put(KEY, JSONArray((listOf(form) + others).take(MAX).map(Forms::json)).toString())
+        if (others.size >= MAX) return false
+        kv.put(KEY, JSONArray((listOf(form) + others).map(Forms::json)).toString())
+        return true
     }
 
     fun delete(id: Long) = kv.put(KEY, JSONArray(list().filterNot { it.id == id }.map(Forms::json)).toString())

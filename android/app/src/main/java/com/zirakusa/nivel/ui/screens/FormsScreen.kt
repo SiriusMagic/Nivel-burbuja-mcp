@@ -46,7 +46,8 @@ import com.zirakusa.nivel.ui.theme.LevelColors
     ToolPage(stringResource(R.string.forms_title), onBack) {
         item { Box16 {
             TextInput(name, stringResource(R.string.forms_name), Modifier.fillMaxWidth()) { name = it }
-            AccentButton(stringResource(R.string.forms_new)) { if (state.formList.size < 100) { state.newForm(name); name = "" } }
+            AccentButton(stringResource(R.string.forms_new)) { if (state.newForm(name) != null) name = "" }
+            if (state.formsFull) FullNote(com.zirakusa.nivel.data.FormStore.MAX)
         } }
         if (state.formList.isEmpty()) item { Hint(stringResource(R.string.forms_empty)) }
         items(state.formList, key = { it.id }) { f ->

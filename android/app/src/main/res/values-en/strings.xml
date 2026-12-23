@@ -760,4 +760,6 @@
     <string name="home_unstar">Remove from favourites: %1$s</string>
     <string name="list_full">List full (at most: %1$d). Delete something to add more; what is kept stays as it is.</string>
     <string name="build_full">The materials list is full: nothing was added. Delete something first.</string>
+    <string name="measurements_full">Measurements is full: not saved. Delete one first.</string>
+    <string name="plans_shared">The limit is shared by boards, sheets and mitres: you can delete from any of the three.</string>
 </resources>

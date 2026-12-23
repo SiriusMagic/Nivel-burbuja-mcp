@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.data.Format
 import com.zirakusa.nivel.data.Measurement
+import com.zirakusa.nivel.data.MeasurementStore
 import com.zirakusa.nivel.data.Mode
 import java.text.DateFormat
 import java.util.Date
@@ -54,6 +55,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 Text(stringResource(R.string.start), fontSize = 16.sp)
             }
         } else LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (list.size >= MeasurementStore.MAX) item { FullNote(MeasurementStore.MAX) }
             items(list, key = { it.id }) { MeasurementRow(it, onDelete) }
         }
     }

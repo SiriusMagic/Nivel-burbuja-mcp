@@ -36,6 +36,10 @@ Antes de cortar material, haz un doblez de prueba y compara.
   - Arka: `level_projects`. «¿Qué hay en el proyecto Cocina?».
 - **Inicio:** **buscador** (también encuentra cada calculadora, sin importar tildes) y **favoritos** con la estrella.
   - Sin herramienta para Arka: solo ordenan la pantalla del teléfono; no hay nada que leer ni calcular.
+- **Lo guardado ya no se pierde al llenarse una lista.** Hasta la 1.0.0, al llegar al máximo se borraba lo más viejo sin
+  avisar en Mediciones (500), Formularios (100) y planes de corte e ingletes (100 entre los tres). Ahora avisa, no guarda
+  el nuevo y conserva todo lo demás. Un plan sin nombre toma el primer «Plan N» libre y nunca reemplaza a otro. Lo
+  guardado con la 1.0.0 se abre igual.
 - **De dónde salen los números de tabla.** Comprobados solo en fuentes secundarias: diámetro del EMT de 1/2 y 3/4, radio
   de 1/2, 3/4, 1, 1 1/2 y 2, área interior del EMT, área de los cables THHN de 14 a 6, límite de llenado del 40 % (tres cables o más), resistencia del
   cobre de 14, 12 y 8. Los límites del 53 % (un cable) y 31 % (dos) son los de NEC cap. 9, tabla 1, pero no se pudieron

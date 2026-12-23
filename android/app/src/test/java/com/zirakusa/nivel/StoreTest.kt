@@ -50,7 +50,7 @@ class StoreTest {
         val store = MeasurementStore(values)
         assertTrue(store.list().isEmpty())
         store.add(Mode.LEVEL, Tilt(2.84, 1.46), 1_000)
-        val plumb = store.add(Mode.PLUMB, Tilt(-0.9, 0.0), 2_000)
+        val plumb = store.add(Mode.PLUMB, Tilt(-0.9, 0.0), 2_000)!!
         assertEquals(listOf(Mode.PLUMB, Mode.LEVEL), MeasurementStore(values).list().map { it.mode })
         assertEquals(2.8, store.list().last().x, 1e-9)               // one decimal, like the screen
         store.delete(plumb.id)
@@ -59,5 +59,6 @@ class StoreTest {
         assertTrue(store.list().isEmpty())
         repeat(MeasurementStore.MAX + 3) { store.add(Mode.INCLINE, Tilt(it.toDouble(), 0.0), it.toLong()) }
         assertEquals(MeasurementStore.MAX, store.list().size)
+        assertEquals(0.0, store.list().last().x, 0.0)                // the oldest is still there: the last three were refused
     }
 }

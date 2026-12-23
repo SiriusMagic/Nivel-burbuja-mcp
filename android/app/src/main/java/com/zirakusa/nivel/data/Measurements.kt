@@ -29,11 +29,13 @@ class MeasurementStore(private val kv: KeyValues) {
         }
     }.getOrDefault(emptyList())
 
-    fun add(mode: Mode, tilt: Tilt, at: Long): Measurement {
+    /** Null when there are already [MAX]: the person chose to keep each one, so none is ever dropped. */
+    fun add(mode: Mode, tilt: Tilt, at: Long): Measurement? {
         val all = list()
+        if (all.size >= MAX) return null
         val round = if (mode == Mode.DISTANCE || mode == Mode.AREA) Format::round2 else Format::round1
         val m = Measurement((all.maxOfOrNull { it.id } ?: 0) + 1, mode, round(tilt.x), round(tilt.y), at)
-        save((listOf(m) + all).take(MAX))
+        save(listOf(m) + all)
         return m
     }
 

@@ -126,7 +126,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 }
             }
             RoundButton(Icons.Outlined.BookmarkAdd, stringResource(R.string.save)) {
-                actions.toast(if (state.save() != null) R.string.saved else R.string.metro_aim_floor)
+                actions.toast(if (state.save() != null) R.string.saved else if (state.measurementsFull) R.string.measurements_full else R.string.metro_aim_floor)
             }
         }
         if (base == null) MetroToArea(state, actions)
