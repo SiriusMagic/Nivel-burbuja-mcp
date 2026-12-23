@@ -52,7 +52,8 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 TextInput(name, stringResource(R.string.materials_name), Modifier.weight(2f), max = 80) { name = it }
                 TextInput(quantity, stringResource(R.string.materials_qty), Modifier.weight(1f), max = 40) { quantity = it }
             }
-            AccentButton(stringResource(R.string.materials_add), Modifier.fillMaxWidth()) { b.addMaterial(name, quantity); if (name.isNotBlank()) { name = ""; quantity = "" } }
+            AccentButton(stringResource(R.string.materials_add), Modifier.fillMaxWidth()) { if (b.addMaterial(name, quantity)) { name = ""; quantity = "" } }
+            if (b.materialsFull) FullNote(MaterialStore.MAX)
         } }
         if (b.materials.isEmpty()) item { Hint(stringResource(R.string.materials_empty)) }
         items(b.materials, key = { it.id }) { m ->
@@ -98,7 +99,9 @@ private fun kindName(k: ProjectStore.Kind) = when (k) { ProjectStore.Kind.EMT ->
         item { Box16 { Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextInput(name, stringResource(R.string.projects_name), Modifier.weight(1f)) { name = it }
             AccentButton(stringResource(R.string.projects_new)) { b.addProject(name) }
-        } } }
+        }
+            if (b.projectsFull) FullNote(ProjectStore.MAX)
+        } }
         if (b.projects.isEmpty()) item { Hint(stringResource(R.string.projects_empty)) }
         items(b.projects, key = { it.id }) { p -> Box16 { NamedRow(p.name + " · " + stringResource(R.string.projects_count, things.count { it.ref in p.refs }), onOpen = { b.projectOpen = p.id; b.projectEditing = false }, onDelete = { b.deleteProject(p.id) }) } }
         if (b.projects.isNotEmpty()) item { Hint(stringResource(R.string.projects_delete_hint)) }

@@ -675,7 +675,7 @@
     <string name="bl_fill">Fill</string>
     <string name="bl_limit">Limit</string>
     <string name="bl_fill_ok">Result</string>
-    <string name="bl_most">Of the first wire, it holds (40%)</string>
+    <string name="bl_most">Of the first wire alone, it holds</string>
     <string name="bl_fall">Fall</string>
     <string name="bl_travel">Travel</string>
     <string name="bl_multiplier">Multiplier</string>
@@ -758,4 +758,6 @@
     <string name="home_favourites">Favourites</string>
     <string name="home_star">Add to favourites: %1$s</string>
     <string name="home_unstar">Remove from favourites: %1$s</string>
+    <string name="list_full">List full (at most: %1$d). Delete something to add more; what is kept stays as it is.</string>
+    <string name="build_full">The materials list is full: nothing was added. Delete something first.</string>
 </resources>

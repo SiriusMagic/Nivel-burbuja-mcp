@@ -107,7 +107,9 @@ class EmtState(private val store: EmtStore, private val now: () -> Long) {
     }
 
     var saved by mutableStateOf(store.list()); private set
-    fun save(name: String): Long { val id = store.save(name, job, now()); saved = store.list(); return id }
+    val savedFull get() = saved.size >= EmtStore.MAX
+    /** Null when there is no room: nothing is saved nor lost. */
+    fun save(name: String): Long? { val id = store.save(name, job, now()); saved = store.list(); return id }
     fun delete(id: Long) { store.delete(id); saved = store.list() }
     fun load(s: EmtStore.Saved) { change(s.job); stopEditing() }
 }

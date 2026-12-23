@@ -45,7 +45,12 @@ class BuildState(values: KeyValues, private val now: () -> Long) {
     private val materialStore = MaterialStore(values)
     var materials by mutableStateOf(materialStore.list()); private set
     private fun materials(change: MaterialStore.() -> Unit) { materialStore.change(); materials = materialStore.list() }
-    fun addMaterial(name: String, quantity: String, from: String = "") = materials { add(name, quantity, from, now()) }
+    val materialsFull get() = materials.size >= MaterialStore.MAX
+    /** False when it has no name or the list is full. */
+    fun addMaterial(name: String, quantity: String, from: String = ""): Boolean { var id: Long? = null; materials { id = add(name, quantity, from, now()) }; return id != null }
+    /** A calculator's results, all of them or none. */
+    fun addMaterials(items: List<Pair<String, String>>, from: String): Boolean =
+        if (materials.size + items.size > MaterialStore.MAX) false else { items.forEach { (n, q) -> addMaterial(n, q, from) }; true }
     fun toggleMaterial(id: Long) = materials { toggle(id) }
     fun deleteMaterial(id: Long) = materials { delete(id) }
     fun clearMaterials() = materials { clearDone() }
@@ -54,6 +59,7 @@ class BuildState(values: KeyValues, private val now: () -> Long) {
     var projects by mutableStateOf(projectStore.list()); private set
     var projectOpen by mutableStateOf<Long?>(null)
     var projectEditing by mutableStateOf(false)
+    val projectsFull get() = projects.size >= ProjectStore.MAX
     fun addProject(name: String) { projectStore.add(name, now())?.let { projectOpen = it; projectEditing = true }; projects = projectStore.list() }
     fun renameProject(id: Long, name: String) { projectStore.rename(id, name, now()); projects = projectStore.list() }
     fun toggleRef(id: Long, ref: ProjectStore.Ref) { projectStore.toggle(id, ref, now()); projects = projectStore.list() }

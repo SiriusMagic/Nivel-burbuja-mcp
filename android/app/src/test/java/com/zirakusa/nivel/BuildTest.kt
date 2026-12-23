@@ -157,4 +157,26 @@ class BuildTest {
         val f = Favourites(kv); f.toggle("EMT"); f.toggle("slab"); assertEquals(listOf("EMT", "slab"), f.list()); f.toggle("EMT"); assertEquals(listOf("slab"), f.list())
         assertTrue(Favourites.matches("angulo tec", listOf("Ángulo", "altura del techo"))); assertFalse(Favourites.matches("angulo xyz", listOf("Ángulo"))); assertTrue(Favourites.matches(" ", listOf("a")))
     }
+
+    /** «Caben» agrees with the limit of that many wires: one 53 %, two 31 %, more 40 %. */
+    @Test fun mostWiresKeepTheirOwnLimit() {
+        run("conduit_fill", "wire1" to "6").has("most", 1.0); run("conduit_fill", "wire1" to "12").has("most", 9.0)
+        // 0.44 in across: 0.152 in², half of a 1/2 tube.
+        run("conduit_fill", "wire1" to "other", "diameter1" to "0.44 in", "count1" to "1").let { it.has("fill", 50.0, 0.1); it.has("most", 1.0); it.has("fill_ok", 1.0) }
+        run("conduit_fill", "wire1" to "other", "diameter1" to "0.5 in", "count1" to "1").let { it.has("most", 0.0); it.has("fill_ok", 0.0) }
+        val wires = BuildTrades.WIRE_AREA.keys.map { arrayOf("wire1" to it) } + (1..60).map { arrayOf("wire1" to "other", "diameter1" to "${it * 0.02} in") }
+        for (size in BuildTrades.EMT_AREA.keys) for (w in wires) {
+            fun at(n: Int) = run("conduit_fill", "size" to size, "count1" to "$n", *w)
+            val most = at(1).getValue("most").toInt()
+            if (most in 1..500) assertEquals("$size ${w.toList()} $most", 1.0, at(most).getValue("fill_ok"), 0.0)
+            if (most < 500) assertEquals("$size ${w.toList()} ${most + 1}", 0.0, at(most + 1).getValue("fill_ok"), 0.0)
+        }
+    }
+
+    @Test fun fullListsRefuseAndKeepEverything() {
+        val m = MaterialStore(MapValues()); repeat(MaterialStore.MAX) { m.add("M$it", "1", "", 1) }
+        assertNull(m.add("Otro", "1", "", 2)); assertEquals(MaterialStore.MAX, m.list().size); assertEquals("M0", m.list().first().name)
+        val p = ProjectStore(MapValues()); repeat(ProjectStore.MAX) { p.add("P$it", 1) }
+        assertNull(p.add("Otro", 2)); assertEquals(ProjectStore.MAX, p.list().size)
+    }
 }

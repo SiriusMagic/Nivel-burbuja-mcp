@@ -78,7 +78,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         if (buy.isNotEmpty()) item {
             val names = buy.map { stringResource(buildLabels.getValue(it.key)) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccentButton(stringResource(R.string.build_to_list), Modifier.weight(1f)) { buy.forEachIndexed { i, o -> b.addMaterial(names[i], Build.text(o, system), title) }; actions.toast(R.string.build_added) }
+                AccentButton(stringResource(R.string.build_to_list), Modifier.weight(1f)) { actions.toast(if (b.addMaterials(buy.mapIndexed { i, o -> names[i] to Build.text(o, system) }, title)) R.string.build_added else R.string.build_full) }
                 RoundButton(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.materials_title)) { state.page = com.zirakusa.nivel.ui.Page.MATERIALS }
             }
         }

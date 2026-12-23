@@ -103,4 +103,16 @@ class BuildScreenTest {
         compose.runOnIdle { state.page = Page.PROJECTS; state.back(); assertEquals(null, state.build.projectOpen) }
         compose.onNodeWithText("Cocina · cosas: 1").assertExists()
     }
+
+    /** A full list says so on the page, and a calculator adds all its results or none. */
+    @Test fun fullListsSayIt() {
+        val said = mutableListOf<Int>()
+        repeat(com.zirakusa.nivel.data.MaterialStore.MAX - 1) { state.build.addMaterial("M$it", "1") }
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, com.zirakusa.nivel.ui.AppActions(toast = { said += it })) } }
+        compose.runOnIdle { state.openCalc(Build.find("slab")!!) }; compose.onNodeWithText("A la lista de materiales").performClick()
+        compose.runOnIdle { assertEquals(listOf(R.string.build_full), said); assertEquals(com.zirakusa.nivel.data.MaterialStore.MAX - 1, state.build.materials.size); state.build.addMaterial("Último", "1"); state.page = Page.MATERIALS }
+        compose.onNodeWithText("Lista llena", substring = true).assertExists()
+        compose.runOnIdle { state.emt.run { dir = Emt.Dir.DOWN; length = "12"; add(); repeat(com.zirakusa.nivel.data.EmtStore.MAX) { save("T$it") }; assertEquals(null, save("Otro")) }; state.page = Page.EMT }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Lista llena", substring = true)); shot("emt-full")
+    }
 }

@@ -218,7 +218,7 @@ class EmtTest {
         val job = EmtStore.Job(Size.ONE, listOf(Step(Dir.UP, 12.375), Step(Dir.FRONT, 8.0, 22.5)), Reference.AXIS, true)
         store.draft = job; assertEquals(job, store.draft)
         val id = store.save("Cocina", job, 5); assertEquals(id, store.save("cocina", job, 6)); assertEquals(job, store.list().single().job)
-        store.delete(id); assertTrue(store.list().isEmpty())
+        store.delete(id!!); assertTrue(store.list().isEmpty())
         // Nothing bent yet: a straight tube; half way: still the same length.
         val r = solve(Step(Dir.RIGHT, 20.0), Step(Dir.UP, 20.0), Step(Dir.FRONT, 20.0))
         assertEquals(r.cut, (EmtShape.bent(r, 0.0).last().at - r.legs[0].from).length, 1e-9)
@@ -227,5 +227,18 @@ class EmtTest {
         val f = EmtShape.fit(r.legs.map { it.to } + r.legs[0].from, EmtShape.Camera.FRONT, 200.0, 100.0, 10.0)
         assertTrue(f.y(Vec(0.0, 5.0, 0.0)) < f.y(Vec(0.0, 0.0, 0.0))); assertEquals(f.x(Vec(1.0, 0.0, 9.0)), f.x(Vec(1.0, 0.0, 0.0)), 1e-9)
         assertNotNull(EmtShape.Camera.CORNER.dragged(10.0, 200.0).also { assertEquals(89.0, it.pitch, 0.0) })
+    }
+
+    /** At the limit a new route is refused; nothing kept is dropped, and one of the same name can still be updated. */
+    @Test fun savedRoutesAreNeverDropped() {
+        val store = EmtStore(MapValues()); val job = EmtStore.Job(steps = listOf(Step(Dir.UP, 12.0)))
+        repeat(EmtStore.MAX) { assertNotNull(store.save("T$it", job, it.toLong())) }
+        val before = store.list(); assertEquals(EmtStore.MAX, before.size)
+        assertNull(store.save("Otro", job, 999)); assertNull(store.save("", job, 999)); assertEquals(before, store.list())
+        assertNotNull(store.save("t0", job.copy(fromEnd = true), 1_000)); assertEquals(EmtStore.MAX, store.list().size); assertTrue(store.list().first().job.fromEnd)
+        store.delete(before[5].id); assertNotNull(store.save("Otro", job, 1_001)); assertEquals(EmtStore.MAX, store.list().size)
+        // Without a name it takes a free one: it never replaces another.
+        val free = EmtStore(MapValues()); val first = free.save("", job, 1)!!; free.save("", job, 2); free.delete(first); free.save("", job, 3); free.save("", job, 4)
+        assertEquals(setOf("EMT 1", "EMT 2", "EMT 3"), free.list().map { it.name }.toSet())
     }
 }

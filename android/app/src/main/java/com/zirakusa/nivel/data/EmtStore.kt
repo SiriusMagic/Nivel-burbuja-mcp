@@ -33,12 +33,14 @@ class EmtStore(private val kv: KeyValues) {
         (0 until a.length()).mapNotNull { i -> runCatching { a.getJSONObject(i).let { Saved(it.getLong("id"), it.getString("name"), parseJob(it.getJSONObject("job"))!!, it.optLong("updated")) } }.getOrNull() }
     }.getOrDefault(emptyList()).sortedByDescending { it.updated }
 
-    /** Keeps [job] as [name] (one with the same name is replaced). Returns its id. */
-    fun save(name: String, job: Job, at: Long): Long {
+    /** Keeps [job] as [name] (one with the same name is replaced). Its id, or null when there are already [MAX]: nothing saved is ever dropped. */
+    fun save(name: String, job: Job, at: Long): Long? {
         val all = list()
-        val title = name.trim().take(60).ifEmpty { "EMT ${all.size + 1}" }
-        val id = all.firstOrNull { it.name.equals(title, ignoreCase = true) }?.id ?: ((all.maxOfOrNull { it.id } ?: 0) + 1)
-        write((listOf(Saved(id, title, job, at)) + all.filterNot { it.id == id }).take(MAX))
+        val title = name.trim().take(60).ifEmpty { (1..MAX + 1).map { "EMT $it" }.first { n -> all.none { it.name.equals(n, ignoreCase = true) } } }
+        val same = all.firstOrNull { it.name.equals(title, ignoreCase = true) }
+        if (same == null && all.size >= MAX) return null
+        val id = same?.id ?: ((all.maxOfOrNull { it.id } ?: 0) + 1)
+        write(listOf(Saved(id, title, job, at)) + all.filterNot { it.id == id })
         return id
     }
     fun delete(id: Long) = write(list().filterNot { it.id == id })

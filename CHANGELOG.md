@@ -15,6 +15,8 @@ Antes de cortar material, haz un doblez de prueba y compara.
   - **Asistentes:** 90° (stub), desvío, silla de 3 y de 4 puntos y espalda con espalda.
   - **Avisos:** tramo más corto que la toma o el radio, más de 360° entre registros (NEC 358.26), tubo más largo que la
     pieza y dónde cae el cople, tubo que se cruza y vuelta de 180°. Si no se puede doblar, no da marcas.
+  - Hasta 100 tubos guardados: con la lista llena avisa y no guarda otro; nunca borra uno por su cuenta. Lo mismo en la
+    lista de materiales (500) y los proyectos (100).
   - Se guarda con nombre y se comparte la hoja como imagen o PDF. La medida puede ir a la espalda, al eje o al interior.
   - Arka: `level_emt_bend` y `level_emt_routes`. «Dobla un stub de 12 pulgadas en tubo de media», «desvío de 6
     pulgadas a 30 grados en tres cuartos a 40 pulgadas del extremo», «¿dónde marco el tubo Cuadro?».
@@ -35,8 +37,9 @@ Antes de cortar material, haz un doblez de prueba y compara.
 - **Inicio:** **buscador** (también encuentra cada calculadora, sin importar tildes) y **favoritos** con la estrella.
   - Sin herramienta para Arka: solo ordenan la pantalla del teléfono; no hay nada que leer ni calcular.
 - **De dónde salen los números de tabla.** Comprobados solo en fuentes secundarias: diámetro del EMT de 1/2 y 3/4, radio
-  de 1/2, 3/4, 1, 1 1/2 y 2, área interior del EMT, área de los cables THHN de 14 a 6, límites de llenado, resistencia del
-  cobre de 14, 12 y 8. La toma de 1/2, 3/4 y 1 es la del dueño. **Sin comprobar, puestos como valores típicos que se
+  de 1/2, 3/4, 1, 1 1/2 y 2, área interior del EMT, área de los cables THHN de 14 a 6, límite de llenado del 40 % (tres cables o más), resistencia del
+  cobre de 14, 12 y 8. Los límites del 53 % (un cable) y 31 % (dos) son los de NEC cap. 9, tabla 1, pero no se pudieron
+  confirmar en línea. La toma de 1/2, 3/4 y 1 es la del dueño. **Sin comprobar, puestos como valores típicos que se
   pueden cambiar:** diámetro de 1, 1 1/4, 1 1/2 y 2; radio de 1 1/4; toma de 1 1/4, 1 1/2 y 2; largo recto de la zapata;
   rendimiento del saco; densidad de la grava; esponjamiento; hueco entre balaustres. El cable de más de 6 AWG se pone por
   su diámetro.

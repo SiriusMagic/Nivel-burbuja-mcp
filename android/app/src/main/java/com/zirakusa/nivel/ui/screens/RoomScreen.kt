@@ -58,6 +58,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
             LengthInput(b.wallLength, stringResource(R.string.emt_length, unit.symbol), Modifier.fillMaxWidth()) { b.wallLength = it }
             if (Build.System.of(unit).imperial) Fractions(b.wallLength) { b.wallLength = it }
             AccentButton(stringResource(R.string.room_add), Modifier.fillMaxWidth().height(54.dp)) { b.addWall(unit) }
+            if (b.walls.size >= Room.MAX_WALLS) FullNote(Room.MAX_WALLS)
         } }
         if (b.walls.isNotEmpty()) item { Box16 {
             b.walls.forEachIndexed { i, w -> Row(verticalAlignment = Alignment.CenterVertically) {

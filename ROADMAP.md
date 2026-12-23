@@ -19,6 +19,9 @@ Cada función nueva llega con su herramienta MCP y su intención en Arka (o el m
 - Vista previa de la cámara en horizontal sin recorte y con el giro del sensor de la cámara.
 
 ## 1.4.0: mediciones
+- Avisar en vez de descartar lo más viejo al llegar al máximo en Mediciones, Formularios y planes de corte (viene de
+  versiones anteriores; en 1.1.0 ya avisan los tubos EMT, los materiales y los proyectos). En los planes, guardar sin
+  nombre tampoco debe reemplazar otro «Plan N».
 - Nombre o nota en cada medición, compartir y exportar a CSV.
 - Herramienta MCP para que la IA pida guardar una medición (con permiso de escritura; hoy todas solo leen o calculan).
 

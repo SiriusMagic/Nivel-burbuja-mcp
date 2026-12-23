@@ -120,8 +120,9 @@ internal fun degrees(d: Double) = com.zirakusa.nivel.data.Units.number(d, 1).rem
     var name by remember { mutableStateOf("") }
     if (s.steps.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         TextInput(name, stringResource(R.string.emt_name), Modifier.weight(1f)) { name = it }
-        OutlinedButton({ s.save(name); name = "" }) { Text(stringResource(R.string.plans_save), color = LevelColors.Text) }
+        OutlinedButton({ if (s.save(name) != null) name = "" }) { Text(stringResource(R.string.plans_save), color = LevelColors.Text) }
     }
+    if (s.savedFull) FullNote(com.zirakusa.nivel.data.EmtStore.MAX)
     if (route != null && route.possible) {
         val sheet = emtSheet(s, route, name)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

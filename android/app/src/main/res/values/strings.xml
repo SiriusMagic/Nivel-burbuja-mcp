@@ -675,7 +675,7 @@
     <string name="bl_fill">Llenado</string>
     <string name="bl_limit">Límite</string>
     <string name="bl_fill_ok">Resultado</string>
-    <string name="bl_most">Del primer cable caben (40 %)</string>
+    <string name="bl_most">Del primer cable, solo, caben</string>
     <string name="bl_fall">Caída</string>
     <string name="bl_travel">Tramo inclinado</string>
     <string name="bl_multiplier">Multiplicador</string>
@@ -758,4 +758,6 @@
     <string name="home_favourites">Favoritos</string>
     <string name="home_star">Añadir a favoritos: %1$s</string>
     <string name="home_unstar">Quitar de favoritos: %1$s</string>
+    <string name="list_full">Lista llena (máximo: %1$d). Borra algo para añadir más; lo guardado no se toca.</string>
+    <string name="build_full">La lista de materiales está llena: no se añadió nada. Borra algo antes.</string>
 </resources>

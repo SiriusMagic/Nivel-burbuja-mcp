@@ -36,6 +36,13 @@ internal object BuildTrades {
     /** Table 1: one wire 53 %, two 31 %, more 40 %. */
     fun fillLimit(wires: Int) = when (wires) { 1 -> 53.0; 2 -> 31.0; else -> 40.0 }
 
+    /** The most wires of [area] alone in a tube of [total]: one and two have their own limits. */
+    fun mostWires(total: Double, area: Double): Int {
+        fun ok(n: Int) = n * area <= fillLimit(n) / 100 * total + 1e-12
+        val many = floor(total * fillLimit(3) / 100 / area + 1e-9).toInt()
+        return if (many >= 3) many else (2 downTo 1).firstOrNull(::ok) ?: 0
+    }
+
     /** The longest thing [width] wide that turns the corner between halls [a] and [b] wide, kept level: the tightest moment of the turn. */
     fun longestRoundCorner(a: Double, b: Double, width: Double): Double {
         if (width >= minOf(a, b)) return 0.0
@@ -80,7 +87,7 @@ internal object BuildTrades {
         Def("conduit_fill", Group.ELECTRIC, listOf(Input("size", Kind.CHOICE, "1/2", options = EMT_AREA.keys.toList()), Input("wire1", Kind.CHOICE, "12", options = WIRE_AREA.keys.toList() + "other"), Input("diameter1", Kind.SMALL, "4 mm", "0.16 in", only = setOf("other"), onlyOf = "wire1", max = 0.2), Input("count1", Kind.COUNT, "3", max = 500.0),
             Input("wire2", Kind.CHOICE, "14", options = WIRE_AREA.keys.toList() + "other"), Input("diameter2", Kind.SMALL, "4 mm", "0.16 in", only = setOf("other"), onlyOf = "wire2", max = 0.2), Input("count2", Kind.COUNT, "0", zero = true, max = 500.0)), code = true,
             formula = { v -> val total = EMT_AREA.getValue(v.pick("size")); val n = (v["count1"] + v["count2"]).toInt(); val used = wire(v, "1") * v["count1"] + wire(v, "2") * v["count2"]; val limit = fillLimit(n); val pct = used / total * 100
-                listOf(Out("fill", Show.PERCENT, pct), Out("limit", Show.PERCENT, limit), Out("fill_ok", Show.VERDICT, if (pct <= limit) 1.0 else 0.0), Out("most", Show.COUNT, floor(total * 0.40 / wire(v, "1") + 1e-9).coerceAtLeast(0.0))) },
+                listOf(Out("fill", Show.PERCENT, pct), Out("limit", Show.PERCENT, limit), Out("fill_ok", Show.VERDICT, if (pct <= limit + 1e-9) 1.0 else 0.0), Out("most", Show.COUNT, mostWires(total, wire(v, "1")).toDouble())) },
             sketch = { v -> draw { ring(50.0, 50.0, 50.0, fill = true, strong = true); val r = sqrt(EMT_AREA.getValue(v.pick("size")) / PI)
                 val wires = (List(v["count1"].toInt().coerceAtMost(60)) { wire(v, "1") } + List(v["count2"].toInt().coerceAtMost(60)) { wire(v, "2") }).map { (sqrt(it / PI) / r * 46).coerceIn(1.5, 46.0) }
                 pack(wires, 47.0).forEach { (x, y, w) -> ring(50 + x, 50 + y, w, strong = true) }; dim(0.0, 114.0, 100.0, 114.0, "fill") } }),

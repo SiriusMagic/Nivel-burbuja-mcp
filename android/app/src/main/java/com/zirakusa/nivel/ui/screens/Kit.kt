@@ -100,3 +100,6 @@ val LocalLengthUnit = androidx.compose.runtime.compositionLocalOf { com.zirakusa
         Text(name, Modifier.weight(1f).clickable(onClick = onOpen).padding(vertical = 12.dp), color = LevelColors.AccentText, fontSize = 16.sp)
         RoundButton(Icons.Outlined.Delete, stringResource(R.string.delete), onClick = onDelete)
     }
+
+/** A list at its limit says so: the new one is refused and what is kept is never dropped. */
+@Composable internal fun FullNote(max: Int) = Text(stringResource(R.string.list_full, max), color = LevelColors.Danger, fontSize = 14.sp)

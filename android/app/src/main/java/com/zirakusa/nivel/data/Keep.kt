@@ -51,14 +51,14 @@ class ProjectStore(private val kv: KeyValues) {
 
     fun add(name: String, at: Long): Long? {
         val all = list(); val n = name.trim().take(60)
-        if (n.isEmpty() || all.size >= 100) return null
+        if (n.isEmpty() || all.size >= MAX) return null
         val id = (all.maxOfOrNull { it.id } ?: 0) + 1
         write(all + Project(id, n, emptySet(), at)); return id
     }
     fun rename(id: Long, name: String, at: Long) = name.trim().take(60).let { n -> if (n.isNotEmpty()) write(list().map { if (it.id == id) it.copy(name = n, updated = at) else it }) }
     fun toggle(id: Long, ref: Ref, at: Long) = write(list().map { if (it.id == id) it.copy(refs = if (ref in it.refs) it.refs - ref else it.refs + ref, updated = at) else it })
     fun delete(id: Long) = write(list().filterNot { it.id == id })
-    private companion object { const val KEY = "projects" }
+    companion object { private const val KEY = "projects"; const val MAX = 100 }
 }
 
 /** A saved list; an entry that cannot be read is skipped, never the rest with it. */
