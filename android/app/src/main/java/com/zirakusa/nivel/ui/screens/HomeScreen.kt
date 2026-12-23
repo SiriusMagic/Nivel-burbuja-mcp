@@ -63,6 +63,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
 }
 
 private fun groupName(g: Tool.Group) = when (g) {
+    Tool.Group.BUILD -> R.string.group_build
     Tool.Group.LEVEL -> R.string.group_level; Tool.Group.MEASURE -> R.string.group_measure; Tool.Group.AR -> R.string.group_ar
     Tool.Group.WORKSHOP -> R.string.group_workshop; Tool.Group.KEEP -> R.string.group_keep
 }
@@ -75,6 +76,7 @@ fun titleOf(t: Tool): Int = when (t) {
     Tool.AR_LINE -> R.string.ar_line; Tool.AR_HEIGHT -> R.string.ar_height; Tool.AR_ANGLE -> R.string.ar_angle
     Tool.AR_DISTANCE -> R.string.ar_distance; Tool.AR_POLYLINE -> R.string.ar_polyline; Tool.AR_RECTANGLE -> R.string.ar_rectangle
     Tool.AR_CIRCLE -> R.string.ar_circle; Tool.AR_AREA -> R.string.ar_area; Tool.AR_VOLUME -> R.string.ar_volume
+    Tool.EMT -> R.string.emt_title
     Tool.CALC -> R.string.calc_title; Tool.CONVERT -> R.string.convert_title; Tool.BOARDS -> R.string.boards_title
     Tool.SHEETS -> R.string.sheets_title; Tool.MITER -> R.string.miter_title; Tool.PHOTO -> R.string.photo_title
     Tool.FORMS -> R.string.forms_title; Tool.CAPTURES -> R.string.captures_title; Tool.MEASUREMENTS -> R.string.measurements
@@ -86,6 +88,7 @@ private fun exampleOf(t: Tool): Int = when (t) {
     Tool.AR_LINE -> R.string.ex_ar_line; Tool.AR_HEIGHT -> R.string.ex_ar_height; Tool.AR_ANGLE -> R.string.ex_ar_angle
     Tool.AR_DISTANCE -> R.string.ex_ar_distance; Tool.AR_POLYLINE -> R.string.ex_ar_polyline; Tool.AR_RECTANGLE -> R.string.ex_ar_rectangle
     Tool.AR_CIRCLE -> R.string.ex_ar_circle; Tool.AR_AREA -> R.string.ex_ar_area; Tool.AR_VOLUME -> R.string.ex_ar_volume
+    Tool.EMT -> R.string.ex_emt
     Tool.CALC -> R.string.ex_calc; Tool.CONVERT -> R.string.ex_convert; Tool.BOARDS -> R.string.ex_boards; Tool.SHEETS -> R.string.ex_sheets
     Tool.MITER -> R.string.ex_miter; Tool.PHOTO -> R.string.ex_photo; Tool.FORMS -> R.string.ex_forms; Tool.CAPTURES -> R.string.ex_captures
     Tool.MEASUREMENTS -> R.string.ex_measurements

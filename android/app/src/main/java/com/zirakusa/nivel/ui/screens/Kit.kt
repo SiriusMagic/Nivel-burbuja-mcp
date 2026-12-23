@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -85,3 +86,17 @@ val LocalLengthUnit = androidx.compose.runtime.compositionLocalOf { com.zirakusa
 
 /** A short grey explanation. */
 @Composable fun Hint(text: String, modifier: Modifier = Modifier) = Text(text, modifier, color = LevelColors.Muted, fontSize = 13.sp)
+
+/** A number or a length («12 3/8», «3,5»), with the phone's numeric keyboard. */
+@Composable fun LengthInput(value: String, label: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) =
+    OutlinedTextField(value, { onChange(it.take(24)) }, modifier, label = { Text(label, maxLines = 1) }, singleLine = true,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = LevelColors.Text, unfocusedTextColor = LevelColors.Text,
+            focusedBorderColor = LevelColors.Accent, focusedLabelColor = LevelColors.AccentText, cursorColor = LevelColors.Accent))
+
+/** Something kept with a name: tap to open it, bin to delete it. */
+@Composable fun NamedRow(name: String, onOpen: () -> Unit, onDelete: () -> Unit) =
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Text(name, Modifier.weight(1f).clickable(onClick = onOpen).padding(vertical = 12.dp), color = LevelColors.AccentText, fontSize = 16.sp)
+        RoundButton(Icons.Outlined.Delete, stringResource(R.string.delete), onClick = onDelete)
+    }

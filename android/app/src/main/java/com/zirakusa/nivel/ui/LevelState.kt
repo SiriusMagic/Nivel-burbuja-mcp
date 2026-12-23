@@ -25,7 +25,7 @@ import com.zirakusa.nivel.ui.theme.ThemeMode
 enum class Tab { HOME, LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
 
 /** Pages over the tabs. */
-enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS }
+enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS, EMT }
 
 /**
  * The only owner of what the screens show: the smoothed gravity (in screen axes) and everything measured from it, the
@@ -150,6 +150,8 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     val captures = com.zirakusa.nivel.data.CaptureStore(values)
     /** «Formularios». */
     val forms = com.zirakusa.nivel.data.FormStore(values)
+    /** «Doblado EMT». */
+    val emt = EmtState(com.zirakusa.nivel.data.EmtStore(values), now)
     /** The workshop pages' own state (calculator, converter, cut lists, mitre, photo). */
     val workshop = WorkshopState()
     /** Cut plans and mitres kept with a name. */

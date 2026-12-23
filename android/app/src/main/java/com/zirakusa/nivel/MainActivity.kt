@@ -145,6 +145,19 @@ class MainActivity : ComponentActivity() {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
     }
 
+    /** Writes [name] in the app's cache (only the last one is kept) and opens Android's «Compartir» with it. */
+    private fun shareFile(name: String, mime: String, write: (java.io.OutputStream) -> Unit) {
+        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd-HHmm", java.util.Locale.ROOT).format(java.util.Date())
+        val uri = runCatching {
+            val dir = java.io.File(cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+            val file = java.io.File(dir, name.replace("{date}", stamp))
+            file.outputStream().use(write)
+            androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", file)
+        }.getOrNull()
+        if (uri == null) { toast(R.string.file_not_saved); return }
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppIcon.load(this)
@@ -158,7 +171,7 @@ class MainActivity : ComponentActivity() {
         // The bin empties itself: what has been there 30 days goes for good, pictures included.
         CaptureFiles.delete(this, state.captures.purge(System.currentTimeMillis())); state.capturesChanged()
         val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast, openArka = ::openArka,
-            arOffered = arOffered(), saveFile = ::saveFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
+            arOffered = arOffered(), saveFile = ::saveFile, shareFile = ::shareFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
             shareCapture = ::shareCapture, saveCapture = ::saveCapture, galleryOffered = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q, saveToGallery = ::saveToGallery, copy = ::copyText, deleteFiles = { CaptureFiles.delete(this, it) },
             pickPicture = { pickPicture.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             pickPdf = { pickPdf.launch(arrayOf("application/pdf")) }, pdfPage = ::showPdfPage)

@@ -14,9 +14,10 @@ enum class Tool(val group: Group, val tab: Tab? = null, val page: Page? = null, 
     AR_DISTANCE(Group.AR, ar = Shapes.Kind.DISTANCE), AR_POLYLINE(Group.AR, ar = Shapes.Kind.POLYLINE),
     AR_RECTANGLE(Group.AR, ar = Shapes.Kind.RECTANGLE), AR_CIRCLE(Group.AR, ar = Shapes.Kind.CIRCLE),
     AR_AREA(Group.AR, ar = Shapes.Kind.AREA), AR_VOLUME(Group.AR, ar = Shapes.Kind.VOLUME),
+    EMT(Group.BUILD, page = Page.EMT),
     CALC(Group.WORKSHOP, page = Page.CALC), CONVERT(Group.WORKSHOP, page = Page.CONVERT), BOARDS(Group.WORKSHOP, page = Page.BOARDS),
     SHEETS(Group.WORKSHOP, page = Page.SHEETS), MITER(Group.WORKSHOP, page = Page.MITER), PHOTO(Group.WORKSHOP, page = Page.PHOTO),
     FORMS(Group.KEEP, page = Page.FORMS), CAPTURES(Group.KEEP, page = Page.CAPTURES), MEASUREMENTS(Group.KEEP, page = Page.MEASUREMENTS);
 
-    enum class Group { LEVEL, MEASURE, AR, WORKSHOP, KEEP }
+    enum class Group { BUILD, LEVEL, MEASURE, AR, WORKSHOP, KEEP }
 }

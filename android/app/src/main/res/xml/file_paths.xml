@@ -1,4 +1,6 @@
 <!-- «Capturas» › Compartir: only the captures folder is offered to the app the person shares with. -->
 <paths>
     <files-path name="captures" path="captures/" />
+    <!-- The file being shared now (bending sheet, materials list), made in the cache. -->
+    <cache-path name="shared" path="shared/" />
 </paths>

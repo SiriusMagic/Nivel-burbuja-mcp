@@ -46,6 +46,7 @@ import com.zirakusa.nivel.ui.screens.CalcScreen
 import com.zirakusa.nivel.ui.screens.CameraScreen
 import com.zirakusa.nivel.ui.screens.CapturesScreen
 import com.zirakusa.nivel.ui.screens.ConvertScreen
+import com.zirakusa.nivel.ui.screens.EmtScreen
 import com.zirakusa.nivel.ui.screens.FormsScreen
 import com.zirakusa.nivel.ui.screens.HomeScreen
 import com.zirakusa.nivel.ui.screens.MiterScreen
@@ -73,6 +74,8 @@ class AppActions(
     val arOffered: Boolean = false,
     /** Android's «Guardar como» for a file named [name] ({date} becomes the date) of a MIME type, then [write] fills it. */
     val saveFile: (name: String, mime: String, write: (java.io.OutputStream) -> Unit) -> Unit = { _, _, _ -> },
+    /** Android's «Compartir» for a file made now (the bending sheet, a list); the person picks the app. */
+    val shareFile: (name: String, mime: String, write: (java.io.OutputStream) -> Unit) -> Unit = { _, _, _ -> },
     /** «Capturas»: a picture's small copy (null in tests), share one, delete files gone for good. */
     val thumbnail: (String, Int) -> android.graphics.Bitmap? = { _, _ -> null },
     val shareCapture: (String) -> Unit = {},
@@ -106,6 +109,7 @@ class AppActions(
         Page.MITER -> return MiterScreen(state) { state.page = Page.MAIN }
         Page.PHOTO -> return PhotoScreen(state, actions) { state.page = Page.MAIN }
         Page.FORMS -> return FormsScreen(state, actions) { state.page = Page.MAIN }
+        Page.EMT -> return EmtScreen(state, actions) { state.page = Page.MAIN }
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)

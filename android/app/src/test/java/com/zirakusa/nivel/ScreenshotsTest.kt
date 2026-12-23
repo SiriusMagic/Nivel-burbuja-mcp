@@ -323,4 +323,53 @@ class ScreenshotsTest {
         assertEquals(6.0, state.area.result.shape!!.area, 1e-9)
         state.ar.stop()
     }
+
+    /** «Doblado EMT»: a 3D route drawn with the arrows, its marks, the bending animation, the ready-made bends and the sheet. */
+    @Test fun emtBending() {
+        state.page = Page.EMT
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, preview = placeholder) } }
+        val list = androidx.compose.ui.test.hasScrollToNodeAction()
+        fun scrollTo(text: String) = compose.onNode(list).performScrollToNode(androidx.compose.ui.test.hasText(text, substring = true))
+        shot("emt-empty")
+        val s = state.emt
+        // Down 12, right 30 3/8, up 14, by the person's own taps.
+        listOf("Abajo" to "12", "Derecha" to "30 3/8", "Arriba" to "14").forEach { (dir, inches) ->
+            scrollTo("Añadir:")
+            compose.onNodeWithContentDescription(dir).performScrollTo().performClick()
+            compose.runOnIdle { s.length = inches }
+            compose.onNodeWithText("Añadir:", substring = true).performScrollTo().performClick()
+        }
+        compose.runOnIdle { assertEquals(3, s.steps.size); assertEquals(7.0, s.route!!.marks[0].mark, 1e-9) }
+        compose.onNode(list).performScrollToNode(androidx.compose.ui.test.hasText("De frente")); shot("emt-front")
+        compose.runOnIdle { s.dir = com.zirakusa.nivel.data.Emt.Dir.UP; s.length = "3 1/2" }
+        scrollTo("Añadir:"); shot("emt-pad")
+        compose.runOnIdle { s.dir = com.zirakusa.nivel.data.Emt.Dir.FRONT; s.length = "15"; s.add(); s.dir = com.zirakusa.nivel.data.Emt.Dir.RIGHT; s.length = "18"; s.add(); s.view = com.zirakusa.nivel.ui.EmtState.View.SPACE }
+        compose.onNode(list).performScrollToNode(androidx.compose.ui.test.hasText("De frente")); shot("emt-3d")
+        scrollTo("Tubo a cortar"); shot("emt-result")
+        scrollTo("Primera curva"); shot("emt-marks")
+        compose.runOnIdle { s.view = com.zirakusa.nivel.ui.EmtState.View.BEND; s.done = 1.5 }
+        compose.onNode(list).performScrollToNode(androidx.compose.ui.test.hasText("De frente"))
+        compose.onNodeWithText("Curva 2 de 4", substring = true).assertExists(); shot("emt-bending")
+        compose.runOnIdle { s.assist(com.zirakusa.nivel.data.EmtAssist.Kind.OFFSET); s.aHeight = "6"; s.aDistance = "40" }
+        scrollTo("Dibujar esta curva"); shot("emt-offset-form")
+        compose.onNodeWithText("Dibujar esta curva").performClick()
+        compose.runOnIdle { s.view = com.zirakusa.nivel.ui.EmtState.View.FRONT }
+        compose.onNode(list).performScrollToNode(androidx.compose.ui.test.hasText("De frente")); shot("emt-offset")
+        compose.runOnIdle { s.benderOpen = true }
+        compose.onNode(list).performScrollToNode(androidx.compose.ui.test.hasText("Valores de serie")); shot("emt-bender")
+        // A stub shorter than the take-up: a warning and no marks.
+        compose.runOnIdle { s.benderOpen = false; s.clear(); s.dir = com.zirakusa.nivel.data.Emt.Dir.DOWN; s.length = "4 5/8"; s.add(); s.dir = com.zirakusa.nivel.data.Emt.Dir.RIGHT; s.length = "30"; s.add() }
+        scrollTo("más corto que el descuento"); compose.onNodeWithText("Marcas desde el extremo A").assertDoesNotExist(); shot("emt-short")
+    }
+
+    /** The sheet that is shared, as an image (the PDF draws the same page; Robolectric cannot write a PDF). */
+    @Test fun emtSheet() {
+        val s = state.emt
+        var sheet: EmtExport.Sheet? = null
+        listOf("down" to "12", "right" to "30 3/8", "up" to "14", "front" to "15", "right" to "18").forEach { (d, l) -> s.dir = com.zirakusa.nivel.data.Emt.Dir.from(d)!!; s.length = l; s.add() }
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { sheet = com.zirakusa.nivel.ui.screens.emtSheet(s, s.route!!, "Cuadro de la cocina") } }
+        compose.waitForIdle()
+        java.io.File("build/screenshots").mkdirs()
+        java.io.File("build/screenshots/nivel-emt-sheet.png").outputStream().use { EmtExport.png(sheet!!, it) }
+    }
 }
