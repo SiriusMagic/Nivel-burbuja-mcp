@@ -185,7 +185,7 @@ class MainActivity : ComponentActivity() {
                     WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }
                     if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 }
-                BackHandler(state.page != Page.MAIN || state.tab != Tab.HOME) { state.back() }
+                BackHandler(state.page != Page.MAIN || state.tab != Tab.HOME || state.build.query.isNotEmpty()) { state.back() }
                 NivelApp(state, actions, arCamera = { ArMetroView(state.ar, it, ::onArPhoto) }) { CameraPreview(it) }
             }
         }

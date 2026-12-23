@@ -241,8 +241,10 @@ class ScreenshotsTest {
     @Test fun homeAndWorkshop() {
         state.tab = Tab.HOME
         compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state, AppActions(arOffered = true), preview = placeholder) } }
-        compose.onNodeWithText("Medir").assertExists()
         shot("home")
+        // «Medir» comes after «Obra», further down the grid.
+        compose.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Medir"))
+        compose.onNodeWithText("Medir").assertExists()
         compose.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Calculadora de obra"))
         compose.onNodeWithText("Calculadora de obra").performClick()
         assertEquals(Page.CALC, state.page)

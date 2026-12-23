@@ -45,8 +45,8 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: LevelD
                 .put("serverInfo", JSONObject().put("name", "nivel").put("title", "Herramientas").put("version", version))
                 .put("instructions", "Herramientas (formerly Nivel): the phone's toolbox. level_reading gives the live tilt in degrees (x: left-right, " +
                     "y: top-bottom, after calibration); level_distance, level_ar_tape and level_ar_shapes what the camera tapes measure now; " +
-                    "level_measurements, level_captures and level_forms what the person saved. level_area, level_plan, level_calc, " +
-                    "level_convert, level_cut_boards, level_cut_sheets, level_miter and level_photo_measure only calculate. All tools only read. " +
+                    "level_measurements, level_captures, level_forms, level_emt_routes, level_materials and level_projects what the person saved. level_area, level_plan, level_calc, " +
+                    "level_convert, level_cut_boards, level_cut_sheets, level_miter, level_photo_measure, level_emt_bend, level_build_calc and level_room only calculate. All tools only read. " +
                     "Errors carry a code (structuredContent.error.code).")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))
             "ping" -> JSONObject()

@@ -61,6 +61,13 @@ class AreaState {
         return put(p)
     }
 
+    /** «Habitación a mano» goes to the plan: its corners (to the millimetre) replace what was here; [height] is the ceiling's. */
+    fun room(corners: List<Area.Point>, height: Double?) {
+        fun mm(v: Double) = String.format(java.util.Locale.forLanguageTag("es-ES"), "%.3f", v)
+        clear(); kind = Kind.POINTS; points.clear(); corners.forEach { points.add(Row(mm(it.x), mm(it.y))) }
+        if (height != null) planHeight = mm(height)
+    }
+
     private fun restart() { points.clear(); points.addAll(listOf(Row(), Row(), Row())) }
     private fun put(p: Area.Point): Int {
         val i = points.indexOfFirst { it.point() == null }.takeIf { it >= 0 }

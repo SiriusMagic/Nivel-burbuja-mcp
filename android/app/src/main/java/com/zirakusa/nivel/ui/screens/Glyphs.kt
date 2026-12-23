@@ -58,6 +58,9 @@ import kotlin.math.sin
                 poly(0.55f, 0.85f, 0.8f, 0.62f, 0.8f, 0.18f, c = accent, close = false) }
             Tool.EMT -> { line(0.1f, 0.82f, 0.4f, 0.82f); arc(this, p(0.4f, 0.57f), 0.25f * u, 0f, 90f, accent, w); line(0.65f, 0.57f, 0.65f, 0.15f)
                 line(0.24f, 0.74f, 0.24f, 0.9f, accent, thin); poly(0.78f, 0.3f, 0.86f, 0.18f, 0.94f, 0.3f, close = false); line(0.86f, 0.2f, 0.86f, 0.5f, ink, thin) }
+            Tool.ROOM -> { poly(0.12f, 0.2f, 0.88f, 0.2f, 0.88f, 0.82f, 0.5f, 0.82f, 0.5f, 0.55f, 0.12f, 0.55f); line(0.24f, 0.36f, 0.6f, 0.36f, accent, thin); poly(0.52f, 0.29f, 0.62f, 0.36f, 0.52f, 0.43f, c = accent, close = false) }
+            Tool.MATERIALS -> { for (i in 0..2) { box(0.12f, 0.16f + i * 0.26f, 0.16f, 0.16f); line(0.4f, 0.24f + i * 0.26f, 0.88f, 0.24f + i * 0.26f) }; poly(0.15f, 0.23f, 0.2f, 0.29f, 0.32f, 0.12f, c = accent, close = false) }
+            Tool.PROJECTS -> { poly(0.1f, 0.82f, 0.1f, 0.22f, 0.4f, 0.22f, 0.48f, 0.34f, 0.9f, 0.34f, 0.9f, 0.82f); line(0.28f, 0.52f, 0.72f, 0.52f, accent, thin); line(0.28f, 0.66f, 0.58f, 0.66f, accent, thin) }
             Tool.CALC -> { box(0.2f, 0.1f, 0.6f, 0.8f); box(0.3f, 0.2f, 0.4f, 0.15f, soft, fill = true)
                 for (r in 0..1) for (c in 0..2) dot(0.33f + c * 0.17f, 0.52f + r * 0.2f, if (r == 1 && c == 2) accent else ink, 0.045f) }
             Tool.CONVERT -> { line(0.15f, 0.35f, 0.8f, 0.35f); poly(0.7f, 0.25f, 0.85f, 0.35f, 0.7f, 0.45f, close = false); line(0.85f, 0.65f, 0.2f, 0.65f, accent)

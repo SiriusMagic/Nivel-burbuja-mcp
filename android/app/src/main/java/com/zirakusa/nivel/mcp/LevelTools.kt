@@ -39,6 +39,12 @@ interface LevelData {
     fun annotations(): com.zirakusa.nivel.data.PhotoScale.Sheet? = null
     /** Cut plans and mitres kept with a name. */
     fun plans(): List<com.zirakusa.nivel.data.SavedPlans.Entry> = emptyList()
+    /** Doblado EMT: «Mi dobladora» for a size, and the routes kept with a name. */
+    fun bender(size: com.zirakusa.nivel.data.Emt.Size): com.zirakusa.nivel.data.Emt.Bender = com.zirakusa.nivel.data.Emt.Bender.of(size)
+    fun emtRoutes(): List<com.zirakusa.nivel.data.EmtStore.Saved> = emptyList()
+    /** Lista de materiales and Proyectos. */
+    fun materials(): List<com.zirakusa.nivel.data.MaterialStore.Item> = emptyList()
+    fun projects(): List<com.zirakusa.nivel.data.ProjectStore.Project> = emptyList()
 }
 
 /** An expected failure the AI can read (structuredContent.error.code), never a crash. */
@@ -104,7 +110,7 @@ object LevelTools {
         Tool("level_ar_tape", "Metro AR (beta, Google's ARCore): the distance from the phone to whatever the cross touches (a wall, the " +
             "ceiling, a roof, the floor) and, when the person marked a point, the tape from it: straight, level and upright metres and the " +
             "slope in degrees (a roof's pitch). Needs Herramientas › Metro AR open on the phone; read only.", false, schema()),
-    ) + WorkshopTools.tools
+    ) + WorkshopTools.tools + BuildTools.tools
 
     private fun side(description: String) = JSONObject().put("type", "number").put("description", description)
 
@@ -121,6 +127,7 @@ object LevelTools {
             "level_plan" -> plan(args, data)
             "level_ar_tape" -> arTape(data)
             in WorkshopTools.tools.map { it.name } -> WorkshopTools.call(name, args, data)
+            in BuildTools.tools.map { it.name } -> BuildTools.call(name, args, data)
             "level_calibration" -> data.calibration().let { c ->
                 JSONObject().put("calibrated", c != Tilt.ZERO).put("offset_x_degrees", Format.round1(c.x)).put("offset_y_degrees", Format.round1(c.y))
             }

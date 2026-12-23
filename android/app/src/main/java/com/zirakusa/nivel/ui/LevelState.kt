@@ -25,7 +25,7 @@ import com.zirakusa.nivel.ui.theme.ThemeMode
 enum class Tab { HOME, LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
 
 /** Pages over the tabs. */
-enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS, EMT }
+enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS, EMT, BUILD, ROOM, MATERIALS, PROJECTS }
 
 /**
  * The only owner of what the screens show: the smoothed gravity (in screen axes) and everything measured from it, the
@@ -152,6 +152,8 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     val forms = com.zirakusa.nivel.data.FormStore(values)
     /** «Doblado EMT». */
     val emt = EmtState(com.zirakusa.nivel.data.EmtStore(values), now)
+    /** «Obra»: calculators, room by hand, materials, projects, favourites. */
+    val build = BuildState(values, now)
     /** The workshop pages' own state (calculator, converter, cut lists, mitre, photo). */
     val workshop = WorkshopState()
     /** Cut plans and mitres kept with a name. */
@@ -199,8 +201,12 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
             page == Page.CAPTURES && captureBin -> captureBin = false
             page == Page.CAPTURES && captureQuery.isNotEmpty() -> captureQuery = ""
             page == Page.CAPTURES && captureFolder != null -> captureFolder = captureList.firstOrNull { it.id == captureFolder }?.folder
+            page == Page.BUILD && build.open != null && !build.direct -> build.open = null
+            page == Page.PROJECTS && build.projectEditing -> build.projectEditing = false
+            page == Page.PROJECTS && build.projectOpen != null -> build.projectOpen = null
             page == Page.FORMS && formOpen != null -> formOpen = null
             page != Page.MAIN -> page = Page.MAIN
+            tab == Tab.HOME && build.query.isNotEmpty() -> build.query = ""
             else -> tab = Tab.HOME
         }
     }
@@ -213,6 +219,9 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
         if (tool == Tool.METRO) { tab = Tab.CAMERA; metro = true }
         if (tool == Tool.HORIZON) { tab = Tab.CAMERA; metro = false }
     }
+    /** A calculator from Inicio (search or favourite) or one of its groups. */
+    fun openCalc(d: com.zirakusa.nivel.data.Build.Def) { build.group = d.group; build.open = d.id; build.direct = true; page = Page.BUILD }
+    fun openGroup(g: com.zirakusa.nivel.data.Build.Group) { build.group = g; build.open = null; build.direct = false; page = Page.BUILD }
     fun saveArea(): Measurement? {
         val shape = area.result.shape ?: return null
         return store.add(Mode.AREA, Tilt(shape.area, shape.perimeter), now()).also { measurements = store.list() }

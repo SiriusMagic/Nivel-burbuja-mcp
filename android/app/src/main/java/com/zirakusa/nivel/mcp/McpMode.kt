@@ -71,4 +71,11 @@ class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
     private val formStore = com.zirakusa.nivel.data.FormStore(values)
     override fun captures() = captureStore.all()
     override fun forms() = formStore.list()
+    private val emt = com.zirakusa.nivel.data.EmtStore(values)
+    private val materialStore = com.zirakusa.nivel.data.MaterialStore(values)
+    private val projectStore = com.zirakusa.nivel.data.ProjectStore(values)
+    override fun bender(size: com.zirakusa.nivel.data.Emt.Size) = emt.bender(size)
+    override fun emtRoutes() = emt.list()
+    override fun materials() = materialStore.list()
+    override fun projects() = projectStore.list()
 }

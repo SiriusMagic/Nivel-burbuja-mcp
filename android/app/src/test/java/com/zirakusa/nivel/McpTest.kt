@@ -49,6 +49,12 @@ class McpTest {
         override fun annotations() = photo
         var kept = emptyList<com.zirakusa.nivel.data.SavedPlans.Entry>()
         override fun plans() = kept
+        var emt = emptyList<com.zirakusa.nivel.data.EmtStore.Saved>()
+        override fun emtRoutes() = emt
+        var shopping = emptyList<com.zirakusa.nivel.data.MaterialStore.Item>()
+        override fun materials() = shopping
+        var groups = emptyList<com.zirakusa.nivel.data.ProjectStore.Project>()
+        override fun projects() = groups
     }
     private val reader = Token("niv_" + "r".repeat(40), Access.READ)
     private val handler = McpHandler({ listOf(reader) }, data, "0.1.0")
@@ -67,7 +73,8 @@ class McpTest {
         val tools = rpc(reader, "tools/list").getJSONArray("tools")
         assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area", "level_plan", "level_ar_tape",
             "level_ar_shapes", "level_captures", "level_forms", "level_calc", "level_convert", "level_cut_boards", "level_cut_sheets", "level_miter",
-            "level_photo_measure", "level_annotation", "level_saved_plans"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+            "level_photo_measure", "level_annotation", "level_saved_plans",
+            "level_emt_bend", "level_emt_routes", "level_build_calc", "level_room", "level_materials", "level_projects"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue((0 until tools.length()).all { tools.getJSONObject(it).getJSONObject("annotations").getBoolean("readOnlyHint") })
         val init = rpc(reader, "initialize")
         assertEquals("nivel", init.getJSONObject("serverInfo").getString("name"))
@@ -375,5 +382,64 @@ class McpTest {
         data.shapes = com.zirakusa.nivel.data.ArLive(emptyList(), null, null, null, 9_500, com.zirakusa.nivel.data.ArEnvironment.Problem.STEEP, true)
         val live = ok("level_ar_shapes")
         assertEquals("steep", live.getString("advice")); assertTrue(live.getBoolean("height_held"))
+    }
+
+    private fun json(text: String) = JSONObject(text)
+
+    @Test fun bendsEmt() {
+        // The person's own bender: a 12 in stub is marked at 7, 6 and 4 in.
+        listOf("1/2" to 7.0, "3/4" to 6.0, "1" to 4.0).forEach { (size, mark) ->
+            val r = ok("level_emt_bend", json("""{"size":"$size","route":[{"direction":"down","length":12},{"direction":"right","length":"40 in"}]}"""))
+            assertTrue(r.getBoolean("possible")); assertEquals(mark, r.getJSONArray("marks").getJSONObject(0).getDouble("mark_in"), 1e-9) }
+        val o = ok("level_emt_bend", json("""{"preset":{"type":"offset","height":6,"distance":40}}"""))
+        assertEquals(2, o.getJSONArray("marks").length()); assertEquals(30.0, o.getJSONArray("marks").getJSONObject(0).getDouble("angle_degrees"), 1e-9)
+        assertEquals(180.0, kotlin.math.abs(o.getJSONArray("marks").getJSONObject(1).getDouble("rotate_degrees")), 1e-9)
+        assertEquals(8.0, ok("level_emt_bend", json("""{"unit":"cm","bender":{"take_up_in":4},"route":[{"direction":"up","length":30.48},{"direction":"left","length":90}]}"""))
+            .getJSONArray("marks").getJSONObject(0).getDouble("mark_in"), 1e-3)
+        // Too short for the shoe: said, and no mark given.
+        val short = ok("level_emt_bend", json("""{"route":[{"direction":"down","length":4},{"direction":"right","length":40}]}"""))
+        assertFalse(short.getBoolean("possible")); assertFalse(short.has("marks")); assertTrue(short.getJSONArray("warnings").length() > 0)
+        listOf("""{}""", """{"route":[]}""", """{"route":[{"direction":"norte","length":3}]}""", """{"route":[{"direction":"up","length":-3}]}""", """{"route":[{"direction":"up","length":3,"x":1}]}""",
+            """{"size":"9","route":[{"direction":"up","length":3}]}""", """{"unit":"yd","route":[{"direction":"up","length":3}]}""", """{"preset":{"type":"offset","height":6}}""",
+            """{"preset":{"type":"offset","height":6,"distance":2}}""", """{"preset":{"type":"saddle_4","height":2,"distance":40}}""", """{"bender":{"radius_in":-1},"route":[{"direction":"up","length":30}]}""")
+            .forEach { assertEquals(it, "BAD_ARGUMENT", code("level_emt_bend", json(it))) }
+
+        assertEquals(0, ok("level_emt_routes").getInt("total")); assertEquals("NOT_FOUND", code("level_emt_routes", json("""{"route_id":1}"""))); assertEquals("BAD_ARGUMENT", code("level_emt_routes", json("""{"route_id":"a"}""")))
+        data.emt = listOf(com.zirakusa.nivel.data.EmtStore.Saved(1, "Cuadro", com.zirakusa.nivel.data.EmtStore.Job(steps = listOf(
+            com.zirakusa.nivel.data.Emt.Step(com.zirakusa.nivel.data.Emt.Dir.DOWN, 12.0), com.zirakusa.nivel.data.Emt.Step(com.zirakusa.nivel.data.Emt.Dir.RIGHT, 40.0))), 5))
+        assertEquals("Cuadro", ok("level_emt_routes").getJSONArray("routes").getJSONObject(0).getString("name"))
+        val saved = ok("level_emt_routes", json("""{"route_id":1}""")); assertEquals(7.0, saved.getJSONArray("marks").getJSONObject(0).getDouble("mark_in"), 1e-9); assertEquals("down", saved.getJSONArray("route").getJSONObject(0).getString("direction"))
+    }
+
+    @Test fun buildsAndMeasuresRooms() {
+        val all = ok("level_build_calc").getJSONArray("calculators"); assertEquals(com.zirakusa.nivel.data.Build.all.size, all.length())
+        assertEquals(3, ok("level_build_calc", json("""{"group":"concrete"}""")).getJSONArray("calculators").length())
+        // Every calculator answers with its starting values.
+        com.zirakusa.nivel.data.Build.all.forEach { assertTrue(it.id, ok("level_build_calc", JSONObject().put("calculator", it.id)).getJSONObject("results").length() > 0) }
+        val slab = ok("level_build_calc", json("""{"calculator":"slab","inputs":{"length":4,"width":"3 m","thickness":10}}"""))
+        assertEquals(110.0, slab.getJSONObject("results").getJSONObject("bags").getDouble("value"), 0.0); assertEquals("m3", slab.getJSONObject("results").getJSONObject("volume").getString("unit")); assertEquals("10", slab.getJSONObject("assumed").getString("waste"))
+        assertEquals(12.0, ok("level_build_calc", json("""{"calculator":"ohm","inputs":{"watts":1200,"volts":120}}""")).getJSONObject("results").getJSONObject("ohms").getDouble("value"), 1e-9)
+        val fill = ok("level_build_calc", json("""{"calculator":"conduit_fill","inputs":{"wire1":12,"count1":10}}""")); assertFalse(fill.getJSONObject("results").getJSONObject("fill_ok").getBoolean("ok")); assertTrue(fill.has("note"))
+        listOf("""{"calculator":"slab","inputs":{"length":"x"}}""", """{"calculator":"slab","inputs":{"color":1}}""", """{"calculator":"slab","inputs":[1]}""", """{"calculator":"area","inputs":{"shape":"star"}}""",
+            """{"calculator":"area","inputs":{"shape":"circle","length":2}}""", """{"calculator":"slab","group":"walls"}""", """{"group":"x"}""", """{"calculator":"slab","unit":"x"}""").forEach { assertEquals(it, "BAD_ARGUMENT", code("level_build_calc", json(it))) }
+        assertEquals("NOT_FOUND", code("level_build_calc", json("""{"calculator":"nada"}"""))); assertEquals("IMPOSSIBLE", code("level_build_calc", json("""{"calculator":"ohm","inputs":{"volts":3}}""")))
+
+        val r = ok("level_room", json("""{"walls":[{"direction":"right","length":4},{"direction":"up","length":"300 cm"},{"direction":"left","length":4}],"ceiling_height":2.5}"""))
+        assertEquals(12.0, r.getDouble("area_m2"), 1e-9); assertEquals(3.0, r.getDouble("closing_wall_m"), 1e-9); assertEquals(35.0, r.getDouble("walls_m2"), 1e-9); assertEquals(30.0, r.getDouble("volume_m3"), 1e-9)
+        assertEquals(12.0, ok("level_area", JSONObject().put("points", r.getJSONArray("points"))).getDouble("area_m2"), 1e-9)
+        assertEquals("IMPOSSIBLE", code("level_room", json("""{"walls":[{"direction":"right","length":4}]}""")))
+        listOf("""{}""", """{"walls":[{"direction":"front","length":4}]}""", """{"walls":[{"direction":"up"}]}""", """{"walls":[3]}""").forEach { assertEquals(it, "BAD_ARGUMENT", code("level_room", json(it))) }
+    }
+
+    @Test fun readsMaterialsAndProjects() {
+        assertEquals(0, ok("level_materials").getInt("total")); assertEquals("BAD_ARGUMENT", code("level_materials", json("""{"pending_only":"si"}""")))
+        data.shopping = listOf(com.zirakusa.nivel.data.MaterialStore.Item(1, "Sacos", "110", false, "Losa"), com.zirakusa.nivel.data.MaterialStore.Item(2, "Tornillos", "200", true))
+        assertEquals(1, ok("level_materials", json("""{"pending_only":true}""")).getJSONArray("items").length()); assertEquals(1, ok("level_materials").getInt("pending"))
+        fun ref(k: com.zirakusa.nivel.data.ProjectStore.Kind, id: Long) = com.zirakusa.nivel.data.ProjectStore.Ref(k, id)
+        data.groups = listOf(com.zirakusa.nivel.data.ProjectStore.Project(3, "Cocina", setOf(ref(com.zirakusa.nivel.data.ProjectStore.Kind.MATERIAL, 1), ref(com.zirakusa.nivel.data.ProjectStore.Kind.EMT, 9), ref(com.zirakusa.nivel.data.ProjectStore.Kind.MEASUREMENT, 2)), 5))
+        assertEquals("Cocina", ok("level_projects").getJSONArray("projects").getJSONObject(0).getString("name"))
+        // The EMT route 9 is gone: only the two things that are still there.
+        assertEquals(listOf("Sacos 110", "plumb"), ok("level_projects", json("""{"project_id":3}""")).getJSONArray("things").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("name") } })
+        assertEquals("NOT_FOUND", code("level_projects", json("""{"project_id":4}"""))); assertEquals("BAD_ARGUMENT", code("level_projects", json("""{"project_id":1.5}""")))
     }
 }

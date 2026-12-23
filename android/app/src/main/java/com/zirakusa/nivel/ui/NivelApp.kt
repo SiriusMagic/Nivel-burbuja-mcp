@@ -46,7 +46,11 @@ import com.zirakusa.nivel.ui.screens.CalcScreen
 import com.zirakusa.nivel.ui.screens.CameraScreen
 import com.zirakusa.nivel.ui.screens.CapturesScreen
 import com.zirakusa.nivel.ui.screens.ConvertScreen
+import com.zirakusa.nivel.ui.screens.BuildScreen
 import com.zirakusa.nivel.ui.screens.EmtScreen
+import com.zirakusa.nivel.ui.screens.MaterialsScreen
+import com.zirakusa.nivel.ui.screens.ProjectsScreen
+import com.zirakusa.nivel.ui.screens.RoomScreen
 import com.zirakusa.nivel.ui.screens.FormsScreen
 import com.zirakusa.nivel.ui.screens.HomeScreen
 import com.zirakusa.nivel.ui.screens.MiterScreen
@@ -110,6 +114,10 @@ class AppActions(
         Page.PHOTO -> return PhotoScreen(state, actions) { state.page = Page.MAIN }
         Page.FORMS -> return FormsScreen(state, actions) { state.page = Page.MAIN }
         Page.EMT -> return EmtScreen(state, actions) { state.page = Page.MAIN }
+        Page.BUILD -> return BuildScreen(state, actions) { state.back() }
+        Page.ROOM -> return RoomScreen(state) { state.page = Page.MAIN }
+        Page.MATERIALS -> return MaterialsScreen(state, actions) { state.page = Page.MAIN }
+        Page.PROJECTS -> return ProjectsScreen(state) { state.back() }
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)
