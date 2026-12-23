@@ -1,3 +1,46 @@
+# Herramientas 1.1.0: doblado de tubo EMT y calculadoras de obra
+
+**No probado en un teléfono real:** todo lo de esta versión está probado con pruebas automáticas y capturas de pantalla
+simuladas. El PDF de la hoja del tubo no se puede escribir en ese simulador: allí solo se probó la misma hoja como imagen.
+Antes de cortar material, haz un doblez de prueba y compara.
+
+- **Doblado EMT** (tarjeta nueva, la primera de Inicio): se dibuja el recorrido con flechas grandes (arriba, abajo,
+  izquierda, derecha, al frente y atrás) y las pulgadas de cada tramo («12 3/8»; también cm o mm). Curvas de 90° o de
+  22,5°, 30°, 45°, 60° y libre. Se añade, edita, reordena, borra y deshace.
+  - **Dibujo** con el radio real, vista de frente y **3D que se gira con el dedo**, y **animación** paso a paso.
+  - **Resultado:** largo a cortar y, por curva, dónde va la **marca de la flecha de la dobladora** (con la toma ya
+    descontada), dónde empieza la curva, el ángulo y cuánto y hacia dónde girar el tubo.
+  - **Mi dobladora:** 1/2 (toma de 5″), 3/4 (6″) y 1 (8″) primero; 1 1/4, 1 1/2 y 2 aparte. Toma, radio, diámetro y
+    zapata se cambian, y **«Calibrar mi dobladora»** los saca de un doblez de prueba.
+  - **Asistentes:** 90° (stub), desvío, silla de 3 y de 4 puntos y espalda con espalda.
+  - **Avisos:** tramo más corto que la toma o el radio, más de 360° entre registros (NEC 358.26), tubo más largo que la
+    pieza y dónde cae el cople, tubo que se cruza y vuelta de 180°. Si no se puede doblar, no da marcas.
+  - Se guarda con nombre y se comparte la hoja como imagen o PDF. La medida puede ir a la espalda, al eje o al interior.
+  - Arka: `level_emt_bend` y `level_emt_routes`. «Dobla un stub de 12 pulgadas en tubo de media», «desvío de 6
+    pulgadas a 30 grados en tres cuartos a 40 pulgadas del extremo», «¿dónde marco el tubo Cuadro?».
+- **Calculadoras de obra** (27, en 13 grupos, todas con la misma pantalla: dibujo con sus medidas, resultado, datos y
+  cómo se calcula): áreas y volúmenes; losa, zapata y columnas con sacos; Ohm, potencia, caída de tensión y llenado de
+  tubo EMT; escalera; montantes y placas; pendiente, cabio y superficie de techo; bloque y mortero; azulejo y juntas;
+  pintura; grava y excavación; caída de tubo, desvío simple, rodado y curvas concéntricas; balaustres; y **¿Cabe?** (un
+  mueble por una puerta o por la esquina de un pasillo). Las de norma avisan: «comprueba la norma local; no sustituye a
+  un electricista ni a un técnico».
+  - Arka: `level_build_calc`. «¿Cuántos sacos para una losa de 4 por 3 metros y 10 centímetros?», «caída de tensión a 30
+    metros con 15 amperios en cable 12», «¿cabe un sofá de 200 por 90 por 80 por una puerta de 75?».
+- **Habitación a mano:** las paredes una a una con flechas y su medida; la última se cierra sola y pasa al **Plano**.
+  - Arka: `level_room`. «Cuarto: derecha 4 metros, arriba 3, izquierda 4: ¿qué superficie tiene?».
+- **Lista de materiales:** a mano o desde el resultado de una calculadora; se marca lo comprado y se comparte en CSV.
+  - Arka: `level_materials`. «¿Qué me falta por comprar?».
+- **Proyectos:** un nombre que junta tubos, cortes, formularios, mediciones, capturas y materiales ya guardados.
+  - Arka: `level_projects`. «¿Qué hay en el proyecto Cocina?».
+- **Inicio:** **buscador** (también encuentra cada calculadora, sin importar tildes) y **favoritos** con la estrella.
+  - Sin herramienta para Arka: solo ordenan la pantalla del teléfono; no hay nada que leer ni calcular.
+- **De dónde salen los números de tabla.** Comprobados solo en fuentes secundarias: diámetro del EMT de 1/2 y 3/4, radio
+  de 1/2, 3/4, 1, 1 1/2 y 2, área interior del EMT, área de los cables THHN de 14 a 6, límites de llenado, resistencia del
+  cobre de 14, 12 y 8. La toma de 1/2, 3/4 y 1 es la del dueño. **Sin comprobar, puestos como valores típicos que se
+  pueden cambiar:** diámetro de 1, 1 1/4, 1 1/2 y 2; radio de 1 1/4; toma de 1 1/4, 1 1/2 y 2; largo recto de la zapata;
+  rendimiento del saco; densidad de la grava; esponjamiento; hueco entre balaustres. El cable de más de 6 AWG se pone por
+  su diámetro.
+
 # Herramientas 1.0.0: «Nivel» pasa a ser una caja de herramientas
 
 - **Nombre nuevo: Herramientas.** El icono de fábrica es la **mochila** (la foto del dueño; con contorno propio para

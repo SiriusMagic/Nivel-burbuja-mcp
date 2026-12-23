@@ -60,7 +60,7 @@
     <string name="accent_green">Green</string>
     <string name="hub_link_permission">Link with Gateway Hub</string>
     <string name="mcp_status_off">Off</string>
-    <string name="privacy_text">Herramientas has no ads, statistics, accounts or internet permission. Your settings, measurements, captures and forms stay on this phone only, out of cloud backups. The camera only keeps a photo when you tap «Capture» in AR Tape, and the photos or PDFs you annotate are read in memory and never copied. Only if you turn on the IPC connection with Gateway Hub can Arka (on this same phone and signed with the same key) read the tilt, the calibration, your measurements and what the tools work out; it never writes and never receives pictures.</string>
+    <string name="privacy_text">Herramientas has no ads, statistics, accounts or internet permission. Your settings, measurements, captures, forms, EMT jobs, materials and projects stay on this phone only, out of cloud backups. The camera only keeps a photo when you tap «Capture» in AR Tape, and the photos or PDFs you annotate are read in memory and never copied. Only if you turn on the IPC connection with Gateway Hub can Arka (on this same phone and signed with the same key) read the tilt, the calibration, what you saved and what the tools work out; it never writes and never receives pictures.</string>
     <string name="icon_title">App icon</string>
     <string name="icon_pixel">Pixel</string>
     <string name="icon_real">Realistic</string>
@@ -380,7 +380,7 @@
     <string name="photo_width">Trace width</string>
     <string name="captures_select_all">Select all</string>
     <string name="emt_title">EMT bending</string>
-    <string name="ex_emt">6″ offset at 30° in 1/2 tube</string>
+    <string name="ex_emt">6″ offset at 30° in ½ tube</string>
     <string name="emt_size">Tube</string>
     <string name="emt_other_sizes">More sizes</string>
     <string name="emt_my_bender">My bender</string>
@@ -406,7 +406,7 @@
     <string name="emt_change">Save leg %1$d</string>
     <string name="emt_cancel_edit">Stop editing</string>
     <string name="emt_no_reverse">The tube cannot turn straight back (180°) at one point. Go another way first.</string>
-    <string name="emt_max">Up to %1$d legs.</string>
+    <string name="emt_max">Legs at most: %1$d</string>
     <string name="emt_legs">Legs</string>
     <string name="emt_leg_bend">%1$s bend</string>
     <string name="emt_straight_on">straight on</string>
@@ -421,7 +421,7 @@
     <string name="emt_from_start">The first leg</string>
     <string name="emt_from_end">The last leg</string>
     <string name="emt_cut">Cut the tube: %1$s</string>
-    <string name="emt_cut_sum">%1$d bends, %2$s in all</string>
+    <string name="emt_cut_sum">Bends: %1$d · %2$s in all</string>
     <string name="emt_marks">Marks from end A</string>
     <string name="emt_marks_hint">Put the bender\'s arrow on each mark, hook towards end A. Turns are seen from A, looking along the tube.</string>
     <string name="emt_mark_hand">Bender\'s arrow</string>
@@ -559,9 +559,9 @@
     <string name="bf_balusters">The fewest that leave every gap equal. Gap = (length − bars) ÷ (bars + 1).</string>
     <string name="bf_ohm">V = I × R; P = V × I. Fill in only two.</string>
     <string name="bf_power">P = V × I × power factor; three-phase, × √3 with the voltage between phases.</string>
-    <string name="bf_voltage_drop">Drop = 2 × I × R × one-way length (three-phase: √3). R of stranded copper at 75 °C, worked out from its section; type yours if you have it. NEC 210.19(A), informational note: 3% at most is recommended.</string>
+    <string name="bf_voltage_drop">Drop = 2 × I × R × one-way length (three-phase: √3). R of stranded copper at 75 °C, worked out from its section; type yours if you have it. NEC 210.19(A), informational note: three percent at most is recommended.</string>
     <string name="bf_conduit_fill">THHN/THWN-2 wires\' area ÷ the tube\'s inside area. Limit: 1 wire 53%, 2 wires 31%, more 40% (NEC ch. 9, tables 1, 4 and 5). For another wire, type its outside diameter.</string>
-    <string name="bf_pipe_fall">Fall = length × slope. 1/4″ per foot is 2.08%. The least slope depends on the diameter and your code.</string>
+    <string name="bf_pipe_fall">Fall = length × slope. ¼″ per foot is 2.08%. The least slope depends on the diameter and your code.</string>
     <string name="bf_offset">Travel = offset ÷ sin(angle). Run = offset ÷ tan(angle). Centre to centre.</string>
     <string name="bf_rolling_offset">True offset = √(rise² + roll²); travel = true offset ÷ sin(angle). Centre to centre.</string>
     <string name="bf_parallel_bends">One centre for all: each radius adds one spacing. Arc = radius × angle in radians.</string>

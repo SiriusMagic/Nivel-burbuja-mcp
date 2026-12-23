@@ -1,18 +1,29 @@
 # Herramientas (antes «Nivel»)
 
 Caja de herramientas de obra para Android, con fondo azul marino de curvas de nivel y acento lima: nivel de burbuja,
-metro con la cámara y con ARCore, plano, calculadora de obra, conversor, cortes, ingletes, medidas sobre fotos y
+metro con la cámara y con ARCore, plano, doblado de tubo EMT, calculadoras de obra, conversor, cortes, ingletes, medidas sobre fotos y
 formularios. Parte de la familia de Stone, Luma, Calculadora, Notas y Filem: tu IA (Claude, ChatGPT…) puede **leer y
 calcular** con ella por MCP.
 
 La app se llamó «Nivel» hasta la 0.10.0. Mantiene el paquete `com.zirakusa.nivel`, la firma y los nombres `level_*`
 de MCP, para que se actualice sin desinstalar y Arka no se rompa (ver `CHANGELOG.md`).
 
-## Estado (1.0.0)
+## Estado (1.1.0)
 
-Al abrir, **Herramientas**: una cuadrícula de tarjetas por grupos, cada una con su dibujo, su nombre y un ejemplo.
+Al abrir, **Herramientas**: buscador, favoritos (la estrella de cada tarjeta) y una cuadrícula de tarjetas por grupos, cada
+una con su dibujo, su nombre y un ejemplo.
 Barra inferior: **Inicio, Nivel, Ángulo, Regla** y Ajustes. Icono de fábrica: la **mochila** (en Ajustes › Temas se
 puede volver a los demás).
+
+### Obra (nuevo en 1.1.0, sin probar aún en un teléfono real)
+
+- **Doblado EMT:** el recorrido con flechas y pulgadas (o cm, mm); dibujo con el radio real, 3D que se gira y animación;
+  largo a cortar, marca para la flecha de la dobladora, ángulo y giro de cada curva. «Mi dobladora» editable y con
+  calibración (de fábrica: toma de 5″ en 1/2, 6″ en 3/4 y 8″ en 1). Asistentes de 90°, desvío, sillas y espalda con
+  espalda; avisos cuando no se puede doblar; se guarda y se comparte en imagen o PDF.
+- **Calculadoras** en 13 grupos: áreas, concreto, electricidad, escaleras, paredes, techos, bloque, pisos, pintura,
+  terreno, plomería, balaustres y **¿Cabe?**. Cada una enseña su dibujo, su resultado y cómo se calcula. Los valores
+  típicos se pueden cambiar; no sustituyen a la norma local ni a un electricista.
 
 ### Nivel
 
@@ -23,6 +34,7 @@ puede volver a los demás).
 
 - **Regla** en pantalla (cm o pulgadas a tamaño real).
 - **Metro** con la inclinación de la cámara (suelo o techo), con su ±.
+- **Habitación a mano:** las paredes una a una con flechas y su medida; pasa al Plano.
 - **Área por puntos** (esquinas o triángulo por lados) y **Plano** A4 con paredes y volumen; ahora con **puertas,
   ventanas y grosor de muro**, y se guarda como **PNG, PDF, SVG o DXF** (capas MUROS, PUERTAS, VENTANAS, COTAS).
 
@@ -50,6 +62,8 @@ en **Capturas**. El área usa la fórmula del cordón (en 3D, también figuras c
 
 ### Guardado
 
+- **Proyectos** (juntan lo ya guardado bajo un nombre) y **Lista de materiales** (a mano o desde una calculadora, con
+  casillas y CSV).
 - **Formularios:** campos de medida, ángulo, número, texto, sí/no, opción, varias, **fórmula** (con los otros campos
   por su nombre) y **conversión**, objetivo, tolerancia, instrucciones y **bloqueo**; filas y campos se duplican, copian
   y pegan; **CSV** e **informe PDF** con portada y conclusión opcionales.
@@ -86,14 +100,20 @@ Todas solo leen o calculan; ninguna escribe en el teléfono. Mismo canal IPC con
 | `level_photo_measure` | Medidas sobre una foto con escala o perspectiva (con píxeles dados). |
 | `level_annotation` | La foto o página abierta en «Anotar»: tamaño, página, escala y sus notas (nunca la imagen). |
 | `level_saved_plans` | Planes de corte e ingletes guardados con nombre, o uno calculado de nuevo. |
+| `level_emt_bend` | Doblado EMT: del recorrido (o un asistente) al largo a cortar y las marcas, con «Mi dobladora». |
+| `level_emt_routes` | Los tubos EMT guardados con nombre, o uno con sus marcas. |
+| `level_build_calc` | Las calculadoras de obra: la lista con sus datos, o el resultado de una. |
+| `level_room` | Habitación a mano: área, perímetro, pared que cierra, esquinas y volumen. |
+| `level_materials` | La lista de materiales. |
+| `level_projects` | Los proyectos y lo que junta cada uno. |
 
 ### Privacidad
 
-Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara). Ajustes, mediciones, capturas y
-formularios se quedan en el teléfono, fuera de las copias en la nube. Solo se guarda una foto cuando tocas «Captura» en
+Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara). Ajustes, mediciones, capturas,
+formularios, tubos, materiales y proyectos se quedan en el teléfono, fuera de las copias en la nube. Solo se guarda una foto cuando tocas «Captura» en
 Metro AR. ARCore es de Google y se rige por su política de privacidad.
 
-APK: [`android/Herramientas-1.0.0.apk`](android/Herramientas-1.0.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
+APK: [`android/Herramientas-1.1.0.apk`](android/Herramientas-1.1.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
 Gateway Hub).
 
 ## Compilar y probar

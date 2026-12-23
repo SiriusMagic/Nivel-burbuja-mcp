@@ -60,7 +60,7 @@
     <string name="accent_green">Verde</string>
     <string name="hub_link_permission">Vincular con Gateway Hub</string>
     <string name="mcp_status_off">Apagado</string>
-    <string name="privacy_text">Herramientas no tiene anuncios, estadísticas, cuentas ni permiso de internet. Tus ajustes, mediciones, capturas y formularios se guardan solo en este teléfono, fuera de las copias en la nube. La cámara solo guarda una foto cuando tocas «Captura» en Metro AR, y las fotos o PDF que anotas se leen en memoria y no se copian. Solo si activas la Conexión IPC con Gateway Hub, Arka (en este mismo teléfono y firmada con la misma clave) puede leer la inclinación, la calibración, tus mediciones y lo que calculan las herramientas; nunca escribe ni recibe imágenes.</string>
+    <string name="privacy_text">Herramientas no tiene anuncios, estadísticas, cuentas ni permiso de internet. Tus ajustes, mediciones, capturas, formularios, tubos EMT, materiales y proyectos se guardan solo en este teléfono, fuera de las copias en la nube. La cámara solo guarda una foto cuando tocas «Captura» en Metro AR, y las fotos o PDF que anotas se leen en memoria y no se copian. Solo si activas la Conexión IPC con Gateway Hub, Arka (en este mismo teléfono y firmada con la misma clave) puede leer la inclinación, la calibración, lo que guardaste y lo que calculan las herramientas; nunca escribe ni recibe imágenes.</string>
     <string name="icon_title">Icono de la app</string>
     <string name="icon_pixel">Pixelado</string>
     <string name="icon_real">Realista</string>
@@ -380,7 +380,7 @@
     <string name="photo_width">Grosor del trazo</string>
     <string name="captures_select_all">Marcar todo</string>
     <string name="emt_title">Doblado EMT</string>
-    <string name="ex_emt">Desvío de 6″ a 30° en tubo de 1/2</string>
+    <string name="ex_emt">Desvío de 6″ a 30° en tubo de ½</string>
     <string name="emt_size">Tubo</string>
     <string name="emt_other_sizes">Más tamaños</string>
     <string name="emt_my_bender">Mi dobladora</string>
@@ -406,7 +406,7 @@
     <string name="emt_change">Guardar tramo %1$d</string>
     <string name="emt_cancel_edit">Dejar de editar</string>
     <string name="emt_no_reverse">El tubo no puede volver sobre sí mismo (180°) en un solo punto. Ve antes en otra dirección.</string>
-    <string name="emt_max">Hasta %1$d tramos.</string>
+    <string name="emt_max">Tramos como mucho: %1$d</string>
     <string name="emt_legs">Tramos</string>
     <string name="emt_leg_bend">curva de %1$s</string>
     <string name="emt_straight_on">sigue recto</string>
@@ -421,7 +421,7 @@
     <string name="emt_from_start">El primer tramo</string>
     <string name="emt_from_end">El último tramo</string>
     <string name="emt_cut">Tubo a cortar: %1$s</string>
-    <string name="emt_cut_sum">%1$d curvas, %2$s en total</string>
+    <string name="emt_cut_sum">Curvas: %1$d · %2$s en total</string>
     <string name="emt_marks">Marcas desde el extremo A</string>
     <string name="emt_marks_hint">Pon la flecha de la dobladora en cada marca, con el gancho hacia el extremo A. Los giros se ven desde A, mirando a lo largo del tubo.</string>
     <string name="emt_mark_hand">Flecha de la dobladora</string>
@@ -559,9 +559,9 @@
     <string name="bf_balusters">Los menos posibles con todos los huecos iguales. Hueco = (largo − barras) ÷ (barras + 1).</string>
     <string name="bf_ohm">V = I × R; P = V × I. Rellena solo dos.</string>
     <string name="bf_power">P = V × I × factor de potencia; en trifásica, × √3 con la tensión entre fases.</string>
-    <string name="bf_voltage_drop">Caída = 2 × I × R × largo de ida (trifásica: √3). R del cobre trenzado a 75 °C, calculada por su sección; escribe la tuya si la tienes. NEC 210.19(A), nota informativa: se recomienda 3 % como mucho.</string>
+    <string name="bf_voltage_drop">Caída = 2 × I × R × largo de ida (trifásica: √3). R del cobre trenzado a 75 °C, calculada por su sección; escribe la tuya si la tienes. NEC 210.19(A), nota informativa: se recomienda un tres por ciento como mucho.</string>
     <string name="bf_conduit_fill">Sección de los cables THHN/THWN-2 ÷ sección interior del tubo. Límite: 1 cable 53 %, 2 cables 31 %, más 40 % (NEC cap. 9, tablas 1, 4 y 5). Para otro cable, escribe su diámetro exterior.</string>
-    <string name="bf_pipe_fall">Caída = largo × pendiente. 1/4″ por pie es 2,08 %. La pendiente mínima depende del diámetro y de tu norma.</string>
+    <string name="bf_pipe_fall">Caída = largo × pendiente. ¼″ por pie es 2,08 %. La pendiente mínima depende del diámetro y de tu norma.</string>
     <string name="bf_offset">Tramo = desvío ÷ sen(ángulo). Avance = desvío ÷ tan(ángulo). Medidas de centro a centro.</string>
     <string name="bf_rolling_offset">Desvío real = √(subida² + lado²); tramo = desvío real ÷ sen(ángulo). Medidas de centro a centro.</string>
     <string name="bf_parallel_bends">Mismo centro para todos: cada radio suma una separación. Arco = radio × ángulo en radianes.</string>
