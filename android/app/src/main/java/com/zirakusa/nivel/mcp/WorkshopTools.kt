@@ -1,5 +1,6 @@
 package com.zirakusa.nivel.mcp
 
+import com.zirakusa.nivel.data.Secrets
 import com.zirakusa.nivel.data.Calc
 import com.zirakusa.nivel.data.Convert
 import com.zirakusa.nivel.data.Cuts
@@ -155,9 +156,16 @@ internal object WorkshopTools {
         return measuresJson(fig, m, unit)
     }
 
+    /**
+     * What the person typed (names, notes, answers) leaves without its keys, cards or accounts. Measures and what the app
+     * works out are not touched: numbers are what these tools are for.
+     */
+    internal fun written(text: String) = Secrets.mask(text)
+    private val TYPED = setOf(Forms.Type.TEXT, Forms.Type.CHOICE, Forms.Type.MULTI)
+
     private fun captures(args: JSONObject, data: LevelData): JSONObject {
         val limit = if (!args.has("limit")) 20 else (args.opt("limit") as? Int)?.takeIf { it in 1..100 } ?: fail("limit must be an integer from 1 to 100.")
-        val all = data.captures()
+        val all = data.captures().map { it.copy(title = written(it.title)) }
         val folder = if (!args.has("folder_id")) null else ((args.opt("folder_id") as? Number)?.toLong()
             ?: fail("folder_id must be an integer.")).also { id -> if (all.none { it.id == id && it.isFolder && it.deleted == null }) throw ToolFailure("NOT_FOUND", "No folder $id.") }
         val query = if (!args.has("query")) "" else (args.opt("query") as? String)?.takeIf { it.length <= 60 } ?: fail("query must be text up to 60 letters.")
@@ -176,24 +184,24 @@ internal object WorkshopTools {
         val unit = unit(args, data)
         val all = data.forms()
         if (!args.has("form_id")) return JSONObject().put("total", all.size).put("forms", JSONArray(all.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("fields", it.fields.size).put("rows", it.rows.size)
+            JSONObject().put("id", it.id).put("name", written(it.name)).put("fields", it.fields.size).put("rows", it.rows.size)
         }))
         val id = (args.opt("form_id") as? Number)?.toLong() ?: fail("form_id must be an integer.")
         val form = all.firstOrNull { it.id == id } ?: throw ToolFailure("NOT_FOUND", "No form $id.")
-        return JSONObject().put("id", form.id).put("name", form.name)
-            .put("cover", form.cover).put("conclusion", form.conclusion)
+        return JSONObject().put("id", form.id).put("name", written(form.name))
+            .put("cover", written(form.cover)).put("conclusion", written(form.conclusion))
             .put("fields", JSONArray(form.fields.map { f ->
-                JSONObject().put("id", f.id).put("label", f.label).put("type", f.type.key).apply {
+                JSONObject().put("id", written(f.id)).put("label", written(f.label)).put("type", f.type.key).apply {
                     if (f.type == Forms.Type.FORMULA) put("formula", f.formula)
                     if (f.type == Forms.Type.CONVERSION) put("converts", f.formula).put("unit", f.unit.key)
                     if (f.locked) put("locked", true)
-                    if (f.note.isNotBlank()) put("instructions", f.note)
+                    if (f.note.isNotBlank()) put("instructions", written(f.note))
                 }
             }))
             .put("rows", JSONArray(form.rows.map { row ->
                 JSONObject().apply { form.fields.forEach { f ->
                     val c = Forms.cell(form, row, f, unit)
-                    put(f.id, JSONObject().put("text", c.text).apply {
+                    put(written(f.id), JSONObject().put("text", if (f.type in TYPED) written(c.text) else c.text).apply {
                         c.problem?.let { put("problem", it) }; if (c.outOfTolerance) put("out_of_tolerance", true)
                     })
                 } }
@@ -297,7 +305,7 @@ internal object WorkshopTools {
         val sheet = data.annotations() ?: throw ToolFailure("NO_READING", "No photo or PDF is open: open Herramientas › Anotar foto o PDF on the phone.")
         return JSONObject().put("width_px", sheet.width).put("height_px", sheet.height).put("page", sheet.page + 1).put("pages", sheet.pages)
             .put("scaled", sheet.scaled).put("notes", JSONArray(sheet.notes.map { n ->
-                JSONObject().put("kind", n.kind).put("text", n.text)
+                JSONObject().put("kind", n.kind).put("text", if (n.kind == "text") written(n.text) else n.text)
                     .put("points", JSONArray(n.points.map { JSONObject().put("x", Format.round1(it.x)).put("y", Format.round1(it.y)) }))
             }))
     }
@@ -306,10 +314,11 @@ internal object WorkshopTools {
         val kind = if (!args.has("kind")) null else SavedPlans.Kind.from(args.opt("kind") as? String) ?: fail("kind must be boards, sheets or miter.")
         val all = data.plans().filter { kind == null || it.kind == kind }
         if (!args.has("plan_id")) return JSONObject().put("total", all.size).put("plans", JSONArray(all.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("kind", it.kind.key).put("updated", Instant.ofEpochMilli(it.updated).toString())
+            JSONObject().put("id", it.id).put("name", written(it.name)).put("kind", it.kind.key).put("updated", Instant.ofEpochMilli(it.updated).toString())
         }))
         val id = (args.opt("plan_id") as? Number)?.toLong() ?: fail("plan_id must be an integer.")
-        val e = all.firstOrNull { it.id == id } ?: throw ToolFailure("NOT_FOUND", "No kept plan $id.")
+        val e = all.firstOrNull { it.id == id }?.let { it.copy(name = written(it.name), inputs = it.inputs.copy(rows = it.inputs.rows.map { r -> r.copy(label = written(r.label)) })) }
+            ?: throw ToolFailure("NOT_FOUND", "No kept plan $id.")
         val out = JSONObject().put("id", e.id).put("name", e.name).put("kind", e.kind.key)
         when (e.kind) {
             SavedPlans.Kind.BOARDS -> SavedPlans.boards(e.inputs)?.let { p -> out.put("board_count", p.boards.size).put("waste_percent", Format.round1(p.waste * 100))

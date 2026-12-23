@@ -27,6 +27,11 @@ Reglas:
 - La burbuja va hacia el lado alto: X positivo = derecha, Y positivo = arriba. Nivelado = ambos ejes dentro de ±0,5°.
 - `McpTest` usa un `LevelData` falso; `ScreenshotsTest` alimenta gravedad a mano y pone un degradado en lugar de la cámara.
 
+## Quién hace cada cosa (1.1.1)
+- **La IA solo lee y calcula**, así que no hay peticiones que confirmar. Lo que la persona escribe pasa por `Secrets`
+  (`WorkshopTools.written`); medidas y cálculos salen enteros.
+- **`MainActivity.handle`** es la única entrada de órdenes: solo abre la página de la conexión, y nunca saca de un trabajo a medias.
+
 ## Ajustes compartidos (módulo `familia/`)
 `android/familia` trae los Ajustes que toda la familia copia de Stone: Temas y personalización (`LookPage`: vista previa,
 tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias (con

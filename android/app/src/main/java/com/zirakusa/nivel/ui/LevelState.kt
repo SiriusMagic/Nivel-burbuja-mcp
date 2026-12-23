@@ -40,6 +40,8 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
     private var lastAt = 0L
 
     var tab by mutableStateOf(Tab.HOME)
+    /** «Ajustes» opens on «Conexión IPC con Gateway Hub» (from its notification). */
+    var openHub by mutableStateOf(false)
     var page by mutableStateOf(Page.MAIN)
 
     /** Gravity in screen axes (x right, y up, z out of the screen), smoothed; null until the sensor answers. */

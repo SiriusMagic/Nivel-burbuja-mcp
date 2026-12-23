@@ -1,5 +1,6 @@
 package com.zirakusa.nivel.mcp
 
+import com.zirakusa.nivel.mcp.WorkshopTools.written
 import com.zirakusa.nivel.data.Build
 import com.zirakusa.nivel.data.Emt
 import com.zirakusa.nivel.data.EmtAssist
@@ -136,9 +137,9 @@ internal object BuildTools {
     private fun routes(a: JSONObject, data: LevelData): JSONObject {
         val all = data.emtRoutes()
         if (!a.has("route_id")) return JSONObject().put("total", all.size).put("routes", JSONArray(all.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("size", it.job.size.key).put("legs", it.job.steps.size).put("updated", Instant.ofEpochMilli(it.updated).toString()) }))
+            JSONObject().put("id", it.id).put("name", written(it.name)).put("size", it.job.size.key).put("legs", it.job.steps.size).put("updated", Instant.ofEpochMilli(it.updated).toString()) }))
         val s = all.byId(a, "route_id", "saved route") { it.id }
-        return route(s.job.size, s.job.steps, s.job.reference, s.job.fromEnd, data.bender(s.job.size), Emt.STOCK).put("id", s.id).put("name", s.name)
+        return route(s.job.size, s.job.steps, s.job.reference, s.job.fromEnd, data.bender(s.job.size), Emt.STOCK).put("id", s.id).put("name", written(s.name))
             .put("route", JSONArray(s.job.steps.map { t -> JSONObject().put("direction", t.dir.key).put("length_in", t.length).apply { t.turn?.let { put("turn_degrees", it) } } }))
     }
     private fun <T> List<T>.byId(a: JSONObject, key: String, what: String, id: (T) -> Long): T {
@@ -199,13 +200,13 @@ internal object BuildTools {
         val pending = if (!a.has("pending_only")) false else a.opt("pending_only") as? Boolean ?: fail("pending_only must be true or false.")
         val all = data.materials()
         return JSONObject().put("total", all.size).put("pending", all.count { !it.done }).put("items", JSONArray(all.filter { !pending || !it.done }.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("quantity", it.quantity).put("done", it.done).apply { if (it.from.isNotEmpty()) put("from", it.from) } }))
+            JSONObject().put("id", it.id).put("name", written(it.name)).put("quantity", written(it.quantity)).put("done", it.done).apply { if (it.from.isNotEmpty()) put("from", written(it.from)) } }))
     }
 
     private fun projects(a: JSONObject, data: LevelData): JSONObject {
         val all = data.projects()
         if (!a.has("project_id")) return JSONObject().put("total", all.size).put("projects", JSONArray(all.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("updated", Instant.ofEpochMilli(it.updated).toString()) }))
+            JSONObject().put("id", it.id).put("name", written(it.name)).put("updated", Instant.ofEpochMilli(it.updated).toString()) }))
         val p = all.byId(a, "project_id", "project") { it.id }
         fun name(r: ProjectStore.Ref): String? = when (r.kind) {
             ProjectStore.Kind.EMT -> data.emtRoutes().firstOrNull { it.id == r.id }?.name
@@ -216,6 +217,6 @@ internal object BuildTools {
             ProjectStore.Kind.MATERIAL -> data.materials().firstOrNull { it.id == r.id }?.let { "${it.name} ${it.quantity}".trim() }
         }
         // A thing deleted elsewhere is left out, as on the phone.
-        return JSONObject().put("id", p.id).put("name", p.name).put("things", JSONArray(p.refs.mapNotNull { r -> name(r)?.let { JSONObject().put("kind", r.kind.key).put("id", r.id).put("name", it) } }))
+        return JSONObject().put("id", p.id).put("name", written(p.name)).put("things", JSONArray(p.refs.mapNotNull { r -> name(r)?.let { JSONObject().put("kind", r.kind.key).put("id", r.id).put("name", written(it)) } }))
     }
 }

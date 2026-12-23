@@ -1,6 +1,11 @@
 package com.zirakusa.nivel
 
+import com.zirakusa.familia.hub.HubAsk
+import com.zirakusa.familia.hub.HubIpc
 import android.Manifest
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -74,6 +79,17 @@ class MainActivity : ComponentActivity() {
     }
     private var pdf: android.graphics.pdf.PdfRenderer? = null
     private var pdfFile: android.os.ParcelFileDescriptor? = null
+    private val askNotices = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    /** So Arka can say it wants to connect again (Android 13+): asked once, when the person turns the connection on. */
+    private fun askNotifications() {
+        val values = SharedValues(this)
+        if (android.os.Build.VERSION.SDK_INT < 33 || values.get("asked_notifications") != null) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        values.put("asked_notifications", "1")
+        askNotices.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
     private val pickPdf = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
         closePdf()
@@ -168,9 +184,12 @@ class MainActivity : ComponentActivity() {
         heading = HeadingSensor(this) { h -> runOnUiThread { state.heading = h } }
         sensor = TiltSensor(this, { windowManager.defaultDisplay.rotation }) { x, y, z, r -> runOnUiThread { state.onGravity(x, y, z, r) } }
         McpMode.load(this)
+        HubIpc.load(this)
+        lifecycleScope.launch { snapshotFlow { HubIpc.enabled }.collect { if (it) askNotifications() } }
+        if (savedInstanceState == null) handle(intent)
         // The bin empties itself: what has been there 30 days goes for good, pictures included.
         CaptureFiles.delete(this, state.captures.purge(System.currentTimeMillis())); state.capturesChanged()
-        val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast, openArka = ::openArka,
+        val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast,
             arOffered = arOffered(), saveFile = ::saveFile, shareFile = ::shareFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
             shareCapture = ::shareCapture, saveCapture = ::saveCapture, galleryOffered = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q, saveToGallery = ::saveToGallery, copy = ::copyText, deleteFiles = { CaptureFiles.delete(this, it) },
             pickPicture = { pickPicture.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -223,9 +242,19 @@ class MainActivity : ComponentActivity() {
 
     private fun toast(text: Int) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
-    /** «Modo MCP» in Ajustes: it is turned on, allowed on the phone and given tokens in Arka, so this opens Arka. */
-    private fun openArka() {
-        val open = packageManager.getLaunchIntentForPackage("com.zirakusa.gatewayhub")
-        if (open != null) startActivity(open) else Toast.makeText(this, R.string.mcp_no_arka, Toast.LENGTH_LONG).show()
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
+
+    override fun onResume() { super.onResume(); HubIpc.refresh() }
+
+    /**
+     * Any app can open this screen with whatever it likes in its [intent]. Only one thing is read, and it just shows the
+     * page of the connection with Arka. Nothing here takes a photo, deletes or shares. An order opened again from the
+     * recent apps is an old one.
+     */
+    private fun handle(intent: Intent?) {
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0 || !HubAsk.opens(intent)) return
+        intent.removeExtra(HubAsk.OPEN)
+        // Never away from Metro AR, a photo or a form being worked on.
+        if (state.page == Page.MAIN && state.tab != Tab.CAMERA) { state.openHub = true; state.tab = Tab.SETTINGS }
     }
 }

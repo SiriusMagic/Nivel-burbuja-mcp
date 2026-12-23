@@ -1,9 +1,10 @@
 # Hoja de ruta
 
-Hecho hasta 1.1.0: ver [`README.md`](README.md) y [`CHANGELOG.md`](CHANGELOG.md). Todo lo de abajo está pendiente.
+Hecho hasta 1.1.1: ver [`README.md`](README.md) y [`CHANGELOG.md`](CHANGELOG.md). Todo lo de abajo está pendiente.
 Cada función nueva llega con su herramienta MCP y su intención en Arka (o el motivo de no tenerla).
 
 ## 1.2.0: probar en teléfono y Metro AR fuera de beta
+- Comprobar en un teléfono real la conexión con Arka tras actualizar a 1.1.1 (debe quedar apagada y explicarlo).
 - Probar Doblado EMT con un tubo de verdad: calibrar, doblar un 90°, un desvío y una silla, y comparar las marcas con la
   cinta; también compartir la hoja en PDF.
 - Comprobar con la ficha del fabricante o la norma los valores típicos sin verificar (lista en `CHANGELOG.md`, 1.1.0).

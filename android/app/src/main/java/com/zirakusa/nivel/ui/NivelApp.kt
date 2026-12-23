@@ -73,7 +73,6 @@ class AppActions(
     val askCamera: () -> Unit = {},
     val toast: (Int) -> Unit = {},
     val copy: (String) -> Unit = {},
-    val openArka: () -> Unit = {},
     /** Whether «Metro AR» is offered (ARCore can run here: not on phones Google lists as unsupported). */
     val arOffered: Boolean = false,
     /** Android's «Guardar como» for a file named [name] ({date} becomes the date) of a MIME type, then [write] fills it. */

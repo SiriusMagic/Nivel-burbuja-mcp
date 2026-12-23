@@ -8,7 +8,7 @@ calcular** con ella por MCP.
 La app se llamó «Nivel» hasta la 0.10.0. Mantiene el paquete `com.zirakusa.nivel`, la firma y los nombres `level_*`
 de MCP, para que se actualice sin desinstalar y Arka no se rompa (ver `CHANGELOG.md`).
 
-## Estado (1.1.0)
+## Estado (1.1.1)
 
 Al abrir, **Herramientas**: buscador, favoritos (la estrella de cada tarjeta) y una cuadrícula de tarjetas por grupos, cada
 una con su dibujo, su nombre y un ejemplo.
@@ -109,11 +109,11 @@ Todas solo leen o calculan; ninguna escribe en el teléfono. Mismo canal IPC con
 
 ### Privacidad
 
-Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara). Ajustes, mediciones, capturas,
+Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara y, al encender la conexión con Arka, notificaciones). Ajustes, mediciones, capturas,
 formularios, tubos, materiales y proyectos se quedan en el teléfono, fuera de las copias en la nube. Solo se guarda una foto cuando tocas «Captura» en
 Metro AR. ARCore es de Google y se rige por su política de privacidad.
 
-APK: [`android/Herramientas-1.1.0.apk`](android/Herramientas-1.1.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
+APK: [`android/Herramientas-1.1.1.apk`](android/Herramientas-1.1.1.apk) (`com.zirakusa.nivel`, firmado como Stone y
 Gateway Hub).
 
 ## Compilar y probar

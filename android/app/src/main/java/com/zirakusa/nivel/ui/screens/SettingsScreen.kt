@@ -39,6 +39,8 @@ import com.zirakusa.familia.ui.FamiliaMcp
  */
 @Composable fun SettingsScreen(state: LevelState, actions: AppActions) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    // Arka asked for the connection: its page, where only the person turns it on.
+    androidx.compose.runtime.LaunchedEffect(state.openHub) { if (state.openHub) { page = FamiliaPage.HUB; state.openHub = false } }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) { AppLook(state.themeMode, state.accent, state::changeTheme, state::changeAccent) }
         return

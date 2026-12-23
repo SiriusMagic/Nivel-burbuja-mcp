@@ -69,6 +69,26 @@ class McpTest {
     private fun code(name: String, args: JSONObject = JSONObject()) = tool(name, args).also { assertTrue(it.optBoolean("isError")) }
         .getJSONObject("structuredContent").getJSONObject("error").getString("code")
 
+    /** Names, notes and answers people type leave without keys; measures and usual names leave whole. */
+    @Test fun whatIsTypedLeavesWithoutKeys() {
+        val key = "clave 48392017"; val ref = { k: com.zirakusa.nivel.data.ProjectStore.Kind, id: Long -> com.zirakusa.nivel.data.ProjectStore.Ref(k, id) }
+        data.library = listOf(com.zirakusa.nivel.data.CaptureStore.Entry(1, "Portón $key", "a.png", null, 1, 1, measures = listOf("Línea: 12345,67 m")))
+        data.sheets = listOf(Forms.Form(1, "Casa $key", listOf(Forms.Field("ancho", "Ancho", Forms.Type.NUMBER, note = "Alarma: $key"), Forms.Field("nota", "Nota", Forms.Type.TEXT)),
+            listOf(mapOf("ancho" to "483920", "nota" to "Entrar con $key")), 1, cover = "Obra $key", conclusion = key))
+        data.kept = listOf(com.zirakusa.nivel.data.SavedPlans.Entry(1, "Mesa $key", com.zirakusa.nivel.data.SavedPlans.Kind.BOARDS,
+            com.zirakusa.nivel.data.SavedPlans.Inputs(stock = "2440", rows = listOf(com.zirakusa.nivel.data.SavedPlans.Row("500", label = "Pata $key"))), 1))
+        data.shopping = listOf(com.zirakusa.nivel.data.MaterialStore.Item(1, "Cable $key", "3", false, from = "Tienda $key"))
+        data.groups = listOf(com.zirakusa.nivel.data.ProjectStore.Project(1, "Casa $key", setOf(ref(com.zirakusa.nivel.data.ProjectStore.Kind.FORM, 1), ref(com.zirakusa.nivel.data.ProjectStore.Kind.CAPTURE, 1), ref(com.zirakusa.nivel.data.ProjectStore.Kind.MATERIAL, 1)), 1))
+        data.photo = com.zirakusa.nivel.data.PhotoScale.Sheet(10, 10, 0, 1, true, listOf(com.zirakusa.nivel.data.PhotoScale.Note("text", "Caja: $key", emptyList())), 1)
+        for ((name, args) in listOf("level_captures" to JSONObject(), "level_forms" to JSONObject(), "level_forms" to JSONObject().put("form_id", 1), "level_saved_plans" to JSONObject(),
+            "level_saved_plans" to JSONObject().put("plan_id", 1), "level_materials" to JSONObject(), "level_projects" to JSONObject(), "level_projects" to JSONObject().put("project_id", 1), "level_annotation" to JSONObject())) {
+            val out = ok(name, args).toString(); assertFalse("$name: $out", "48392017" in out)
+        }
+        assertEquals(0, ok("level_captures", JSONObject().put("query", "48392017")).getInt("total"))   // nor can it be guessed by searching
+        assertTrue("12345,67" in ok("level_captures").toString()); assertTrue("483920" in ok("level_forms", JSONObject().put("form_id", 1)).toString())
+        for (n in listOf("Ventanas", "Obra 12", "Casa Pérez, piso 3", "Tubo 1/2\" x 10", "Tabla 2440 x 1220", "Ancho (in)", "P12")) assertEquals(n, com.zirakusa.nivel.data.Secrets.mask(n))
+    }
+
     @Test fun listsTheReadOnlyTools() {
         val tools = rpc(reader, "tools/list").getJSONArray("tools")
         assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area", "level_plan", "level_ar_tape",
@@ -225,9 +245,27 @@ class McpTest {
         assertEquals("NOT_SAME_DEVELOPER", ask("tool", arka = false).getString("error"))
         assertEquals("IPC_OFF", ask("tool").getString("error"))
         com.zirakusa.familia.hub.HubIpc.enable(true)
-        assertEquals(2, JSONObject(ask("tool").getString("response")!!).getInt("id"))
-        assertEquals("IPC_ONLY", ask("link").getString("error"))
-        com.zirakusa.familia.hub.HubIpc.enable(false)
+        // Without a signed session nothing runs, not even with the switch on (1.0.0 let the first ones through).
+        assertEquals("NO_SESSION", ask("tool").getString("error"))
+        val key = ByteArray(32) { 9 }
+        val hub = com.zirakusa.familia.hub.HubIpc
+        fun send(method: String, extras: android.os.Bundle) = hub.answer(method, extras, true, "com.zirakusa.gatewayhub", run = { com.zirakusa.nivel.mcp.McpMode.local(it) })
+        send("handshake", android.os.Bundle().apply { putString("key", com.zirakusa.familia.hub.HubSession.encode(key)) })
+        assertEquals("BAD_NONCE", ask("tool").getString("error"))
+        val request = """{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""
+        fun signed(n: Int, at: Long, body: String = request, sent: String = body) = android.os.Bundle().apply {
+            val nonce = com.zirakusa.familia.hub.HubSession.encode(ByteArray(16) { n.toByte() })
+            putString("request", sent); putString("nonce", nonce); putLong("at", at)
+            putString("mac", com.zirakusa.familia.hub.HubSession.run { encode(hmac(key, request(nonce, at, body))) })
+        }
+        val now = System.currentTimeMillis()
+        assertEquals(2, JSONObject(send("tool", signed(1, now)).getString("response")!!).getInt("id"))
+        assertEquals("REPLAY", send("tool", signed(1, now)).getString("error"))
+        assertEquals("STALE", send("tool", signed(2, now - 120_000)).getString("error"))
+        assertEquals("BAD_MAC", send("tool", signed(3, now, sent = request.replace("list", "call"))).getString("error"))
+        // Off, Arka can only ask: a notification, never the switch.
+        hub.enable(false)
+        assertEquals("NEEDS_PERSON", send("connect", android.os.Bundle()).getString("error")); assertFalse(hub.enabled)
     }
 
     private fun pt(x: Double, y: Double, z: Double = 0.0) = JSONObject().put("x", x).put("y", y).put("z", z)

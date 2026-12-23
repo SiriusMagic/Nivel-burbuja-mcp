@@ -1,3 +1,32 @@
+# Herramientas 1.1.1: lo que escribes sale sin claves y Arka con permiso que caduca
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con datos inventados y ataques simulados.
+>
+> **Reduce el riesgo, no lo elimina.** Una app con permiso de **accesibilidad** puede leer la pantalla y tocar por ti: contra
+> eso esta app no puede hacer nada. Los códigos en los nombres se reconocen por patrones: puede escaparse alguno.
+
+**Fallos corregidos**
+- **Lo que escribes salía tal cual:** una clave en el nombre de una captura, un formulario, un plan, un tubo, un material o un
+  proyecto, o en una nota, le llegaba a la IA. Ahora sale como `••••••`, y tampoco se puede adivinar buscándola. Las medidas
+  y los resultados no se tapan: los números son el trabajo de esta app.
+
+**Lo que puede la IA**
+- Nada cambia: **solo lee y calcula**. No borra, no guarda, no toma fotos y no recibe imágenes, así que no hay nada que confirmar.
+
+**Órdenes de otras apps**
+- Cualquier app puede abrir Herramientas, pero solo se muestra algo: nada se confirma, se borra ni se enciende desde fuera, y las
+  órdenes no se repiten al volver desde las apps recientes.
+
+**Conexión con Arka**
+- **Solo tú la enciendes, dentro de Herramientas** (Ajustes › Conexión IPC con Gateway Hub).
+- **Dura 1, 7 o 30 días** (7 de fábrica). **Al actualizar queda apagada** y la app lo explica una vez.
+- **Toda petición va firmada**, siempre. Las versiones de Arka que no firman dejan de funcionar.
+
+**Permiso nuevo:** notificaciones, solo para avisarte de que Arka quiere conectarse. Se pide una vez, al encender la conexión; si
+dices que no, entra tú en Ajustes para renovarla.
+
+**Lo que pierdes:** encender de nuevo la conexión cada cierto tiempo.
+
 # Herramientas 1.1.0: doblado de tubo EMT y calculadoras de obra
 
 **No probado en un teléfono real:** todo lo de esta versión está probado con pruebas automáticas y capturas de pantalla
