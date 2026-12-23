@@ -27,7 +27,10 @@ data class Vec(val x: Double, val y: Double, val z: Double) {
 /**
  * «Doblado de tubo EMT»: a route of legs (a direction and inches each) worked out into what a person bends: how much to
  * cut, where each mark goes from the end, its angle and how far to turn the tube between bends. Everything is inches and
- * follows the tube's axis with its real bend radius: length = Σ legs − Σ(2·R·tan(θ/2) − R·θ). Pure and tested.
+ * follows the tube's axis with its real bend radius: length = Σ legs − Σ(2·R·tan(θ/2) − R·θ), for legs
+ * measured to the axis. Legs measured to the back (the default, [Reference.BACK]) are first brought to the axis: each
+ * 90° corner takes off another od·tan(θ/2), half from each of its two legs; to the inside it adds it. Below 90° legs always
+ * go to the axis. Pure and tested.
  */
 object Emt {
     enum class Dir(val key: String, val axis: Vec) {

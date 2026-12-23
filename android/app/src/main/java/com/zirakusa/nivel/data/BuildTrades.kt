@@ -6,6 +6,9 @@ import com.zirakusa.nivel.data.Build.Input
 import com.zirakusa.nivel.data.Build.Kind
 import com.zirakusa.nivel.data.Build.Out
 import com.zirakusa.nivel.data.Build.Show
+import com.zirakusa.nivel.data.Build.Typical
+import com.zirakusa.nivel.data.Build.Typical.PRACTICE
+import com.zirakusa.nivel.data.Build.Typical.PRODUCT
 import com.zirakusa.nivel.data.Build.draw
 import com.zirakusa.nivel.data.Build.side
 import kotlin.math.PI
@@ -62,8 +65,8 @@ internal object BuildTrades {
         return if (low >= (2 * big * thin * wide + (big * big - thin * thin) * sqrt(d2 - wide * wide)) / d2) 1 else 0
     }
 
-    private fun len(key: String, m: String, i: String) = Input(key, Kind.LENGTH, m, i, max = 10_000.0)
-    private fun small(key: String, m: String, i: String) = Input(key, Kind.SMALL, m, i, max = 100.0)
+    private fun len(key: String, m: String, i: String, typical: Typical? = null) = Input(key, Kind.LENGTH, m, i, max = 10_000.0, typical = typical)
+    private fun small(key: String, m: String, i: String, typical: Typical? = null) = Input(key, Kind.SMALL, m, i, max = 100.0, typical = typical)
     private val ANGLE = Input("angle", Kind.ANGLE, "45", max = 90.0)
     private val THING = listOf(small("length", "200 cm", "80 in"), small("width", "90 cm", "36 in"), small("height", "80 cm", "32 in"))
 
@@ -84,15 +87,15 @@ internal object BuildTrades {
                 val drop = (if (v.pick("phase") == "three") sqrt(3.0) else 2.0) * v["amps"] * r * (v["length"] / 0.3048) / 1000; val pct = drop / v["volts"] * 100
                 if (pct >= 100) null else listOf(Out("drop", Show.VOLTS, drop), Out("percent", Show.PERCENT, pct), Out("end_volts", Show.VOLTS, v["volts"] - drop), Out("drop_ok", Show.VERDICT, if (pct <= 3) 1.0 else 0.0)) },
             sketch = { circuit("volts", "end_volts", "length") }),
-        Def("conduit_fill", Group.ELECTRIC, listOf(Input("size", Kind.CHOICE, "1/2", options = EMT_AREA.keys.toList()), Input("wire1", Kind.CHOICE, "12", options = WIRE_AREA.keys.toList() + "other"), Input("diameter1", Kind.SMALL, "4 mm", "0.16 in", only = setOf("other"), onlyOf = "wire1", max = 0.2), Input("count1", Kind.COUNT, "3", max = 500.0),
-            Input("wire2", Kind.CHOICE, "14", options = WIRE_AREA.keys.toList() + "other"), Input("diameter2", Kind.SMALL, "4 mm", "0.16 in", only = setOf("other"), onlyOf = "wire2", max = 0.2), Input("count2", Kind.COUNT, "0", zero = true, max = 500.0)), code = true,
+        Def("conduit_fill", Group.ELECTRIC, listOf(Input("size", Kind.CHOICE, "1/2", options = EMT_AREA.keys.toList()), Input("wire1", Kind.CHOICE, "12", options = WIRE_AREA.keys.toList() + "other"), Input("diameter1", Kind.SMALL, "4 mm", "0.16 in", only = setOf("other"), onlyOf = "wire1", max = 0.2, typical = PRODUCT), Input("count1", Kind.COUNT, "3", max = 500.0),
+            Input("wire2", Kind.CHOICE, "14", options = WIRE_AREA.keys.toList() + "other"), Input("diameter2", Kind.SMALL, "4 mm", "0.16 in", only = setOf("other"), onlyOf = "wire2", max = 0.2, typical = PRODUCT), Input("count2", Kind.COUNT, "0", zero = true, max = 500.0)), code = true,
             formula = { v -> val total = EMT_AREA.getValue(v.pick("size")); val n = (v["count1"] + v["count2"]).toInt(); val used = wire(v, "1") * v["count1"] + wire(v, "2") * v["count2"]; val limit = fillLimit(n); val pct = used / total * 100
                 listOf(Out("fill", Show.PERCENT, pct), Out("limit", Show.PERCENT, limit), Out("fill_ok", Show.VERDICT, if (pct <= limit + 1e-9) 1.0 else 0.0), Out("most", Show.COUNT, mostWires(total, wire(v, "1")).toDouble())) },
             sketch = { v -> draw { ring(50.0, 50.0, 50.0, fill = true, strong = true); val r = sqrt(EMT_AREA.getValue(v.pick("size")) / PI)
                 val wires = (List(v["count1"].toInt().coerceAtMost(60)) { wire(v, "1") } + List(v["count2"].toInt().coerceAtMost(60)) { wire(v, "2") }).map { (sqrt(it / PI) / r * 46).coerceIn(1.5, 46.0) }
                 pack(wires, 47.0).forEach { (x, y, w) -> ring(50 + x, 50 + y, w, strong = true) }; dim(0.0, 114.0, 100.0, 114.0, "fill") } }),
 
-        Def("pipe_fall", Group.PLUMBING, listOf(len("length", "6 m", "20 ft"), Input("slope", Kind.PERCENT, "2", "2.08", max = 100.0)),
+        Def("pipe_fall", Group.PLUMBING, listOf(len("length", "6 m", "20 ft"), Input("slope", Kind.PERCENT, "2", "2.08", max = 100.0, typical = PRACTICE)),
             formula = { v -> listOf(Out("fall", Show.SMALL, v["length"] * v["slope"] / 100), Out("angle", Show.ANGLE, Math.toDegrees(atan(v["slope"] / 100)))) },
             sketch = { v -> draw { val h = (v["slope"] * 4).coerceIn(6.0, 50.0); line(0.0, 0.0, 130.0, 0.0, soft = true); poly(0.0 to 0.0, 130.0 to h, 130.0 to h + 9, 0.0 to 9.0, fill = true, strong = true); dim(0.0, -12.0, 130.0, -12.0, "length"); dim(144.0, 0.0, 144.0, h, "fall") } }),
         Def("offset", Group.PLUMBING, listOf(small("offset", "30 cm", "12 in"), ANGLE),

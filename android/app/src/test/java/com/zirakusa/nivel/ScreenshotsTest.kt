@@ -364,6 +364,24 @@ class ScreenshotsTest {
         scrollTo("más corto que el descuento"); compose.onNodeWithText("Marcas desde el extremo A").assertDoesNotExist(); shot("emt-short")
     }
 
+    /** A tube that cannot be bent shows its warning and nothing to mark: no marks card, no cut length, no sheet to share. */
+    @Test fun emtThatCannotBeBentHasNoMarks() {
+        val s = state.emt; state.page = Page.EMT; var sheet: EmtExport.Sheet? = null
+        compose.setContent { LevelTheme(state.themeMode, state.accent) { NivelApp(state); s.route?.let { sheet = com.zirakusa.nivel.ui.screens.emtSheet(s, it, "") } } }
+        val list = compose.onNode(androidx.compose.ui.test.hasScrollToNodeAction())
+        fun route(vararg legs: String) = compose.runOnIdle { s.clear(); legs.forEachIndexed { i, l -> s.dir = if (i % 2 == 0) com.zirakusa.nivel.data.Emt.Dir.DOWN else com.zirakusa.nivel.data.Emt.Dir.RIGHT; s.length = l; s.add() } }
+        route("12", "40"); compose.waitForIdle(); org.junit.Assert.assertNotNull(sheet)
+        list.performScrollToNode(androidx.compose.ui.test.hasText("Marcas desde el extremo A"))
+        for ((legs, why) in listOf(arrayOf("4 7/8", "40") to com.zirakusa.nivel.data.Emt.Problem.MARK_OFF, arrayOf("3", "40") to com.zirakusa.nivel.data.Emt.Problem.TOO_SHORT, arrayOf("12", "3", "12") to com.zirakusa.nivel.data.Emt.Problem.TOO_SHORT)) {
+            route(*legs); compose.waitForIdle()
+            assertEquals(false, s.route!!.possible); assertEquals(true, s.route!!.notices.any { it.problem == why }); assertEquals(null, sheet)
+            list.performScrollToNode(androidx.compose.ui.test.hasText("⚠", substring = true))
+            // The whole page, from top to bottom: nothing that gives a mark, a length to cut or a sheet.
+            for (text in listOf("Marcas desde el extremo A", "Tubo a cortar", "Compartir imagen", "Compartir PDF"))
+                assertEquals(text, true, runCatching { list.performScrollToNode(androidx.compose.ui.test.hasText(text, substring = true)) }.isFailure)
+        }
+    }
+
     /** The sheet that is shared, as an image (the PDF draws the same page; Robolectric cannot write a PDF). */
     @Test fun emtSheet() {
         val s = state.emt

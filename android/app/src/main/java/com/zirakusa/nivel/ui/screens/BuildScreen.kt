@@ -47,6 +47,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
             }
         }
         if (group == Build.Group.FLOORS || group == Build.Group.AREAS) item { LinkTo(R.string.area_title) { state.page = com.zirakusa.nivel.ui.Page.AREA } }
+        if (group == Build.Group.AREAS || group == Build.Group.ROOF || group == Build.Group.WALLS) item { LinkTo(R.string.build_height) { state.page = com.zirakusa.nivel.ui.Page.MAIN; state.open(com.zirakusa.nivel.ui.Tool.METRO) } }
         if (group == Build.Group.ELECTRIC) item { LinkTo(R.string.emt_title) { state.page = com.zirakusa.nivel.ui.Page.EMT } }
         if (group == Build.Group.WALLS) item { LinkTo(R.string.boards_title) { state.page = com.zirakusa.nivel.ui.Page.BOARDS } }
     }
@@ -91,6 +92,7 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 } else {
                     val unit = suffix(i, system).trim()
                     LengthInput(text, label + (if (unit.isEmpty()) "" else " ($unit)") + if (i.optional) " · " + stringResource(R.string.build_optional) else "", Modifier.fillMaxWidth()) { b.type(d, i.key, it) }
+                    i.typical?.takeIf { text == Build.start(i, system) }?.let { Hint(stringResource(typicalText(it))) }
                     if (i.key == wrong) Text(stringResource(R.string.build_check), color = LevelColors.Danger, fontSize = 13.sp)
                     if (system.small == com.zirakusa.nivel.data.LengthUnit.IN && i.kind == Build.Kind.SMALL && texts[i.key] != null) Fractions(text) { b.type(d, i.key, it) }
                 }
@@ -104,6 +106,9 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         item { Text("", Modifier.padding(bottom = 16.dp)) }
     }
 }
+
+/** Under a field that still holds a value that is only the usual one. */
+internal fun typicalText(t: Build.Typical) = when (t) { Build.Typical.PRODUCT -> R.string.build_typical_product; Build.Typical.PRACTICE -> R.string.build_typical_practice }
 
 /** The unit a plain number is read in: « cm», « ft²»… */
 private fun suffix(i: Build.Input, s: Build.System) = when (i.kind) {

@@ -24,12 +24,15 @@ object Build {
                 LengthUnit.M -> System(u, LengthUnit.CM, false); LengthUnit.CM, LengthUnit.MM -> System(u, u, false)
                 LengthUnit.IN, LengthUnit.FT, LengthUnit.YD -> System(u, LengthUnit.IN, true) } } }
 
+    /** A starting value that is only the usual one: read yours on the [PRODUCT], or it depends on the job and the local code ([PRACTICE]). */
+    enum class Typical(val key: String) { PRODUCT("product"), PRACTICE("practice") }
+
     /**
      * One field. [metric] and [imperial]: what it starts with, with its unit; for a choice, the option. [only]: shown only
-     * when the choice [onlyOf] (the calculator's first one by default) is one of these. [optional]: may be left empty. [zero]: 0 is a fair answer.
+     * when the choice [onlyOf] (the calculator's first one by default) is one of these. [optional]: may be left empty. [zero]: 0 is a fair answer. [typical]: the page and the tool say so.
      */
     class Input(val key: String, val kind: Kind, val metric: String, val imperial: String = metric, val options: List<String> = emptyList(),
-        val only: Set<String> = emptySet(), val onlyOf: String? = null, val optional: Boolean = false, val zero: Boolean = false, val max: Double = 100_000.0)
+        val only: Set<String> = emptySet(), val onlyOf: String? = null, val optional: Boolean = false, val zero: Boolean = false, val max: Double = 100_000.0, val typical: Typical? = null)
 
     enum class Show { LENGTH, SMALL, AREA, VOLUME, COUNT, NUMBER, PERCENT, ANGLE, TONNES, LITRES, VOLTS, AMPS, OHMS, WATTS, VERDICT }
     /** One result. [buy]: it can go to the materials list. For VERDICT, [value] picks the sentence (0 = no). */

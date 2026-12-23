@@ -45,7 +45,7 @@ internal object BuildTools {
         Tool("level_emt_routes", "Doblado EMT: the routes saved with a name on the phone. Without route_id, the list; with it, its legs, cut length and marks. Read only.", false,
             obj("route_id" to of("integer", "One saved route."))),
         Tool("level_build_calc", "Building calculators: ${Build.all.joinToString { it.id }}. Without calculator, lists them with their inputs and starting values. " +
-            "Inputs left out take their starting value (listed in assumed). Results in SI (m, m2, m3) and as text. Pure calculation. $CHECK", false,
+            "Inputs left out take their starting value (listed in assumed; typical_assumed names the ones that are only usual figures: ask for the product's own, or check the job and the local code). In the list, typical says product or practice. Results in SI (m, m2, m3) and as text. Pure calculation. $CHECK", false,
             obj("calculator" to choice("Which one.", Build.all.map { it.id }),
                 "inputs" to of("object", "Values by input key: a number (read in unit; small sizes in cm or in), text with its unit («4 in», «2,5 m»), or an option."),
                 "group" to choice("List only this group.", Build.Group.entries.map { it.key }),
@@ -154,7 +154,8 @@ internal object BuildTools {
             return JSONObject().put("calculators", JSONArray(Build.all.filter { group == null || it.group == group }.map { d ->
                 JSONObject().put("id", d.id).put("group", d.group.key).put("inputs", JSONArray(d.inputs.map { i ->
                     JSONObject().put("key", i.key).put("kind", i.kind.name.lowercase()).put("start", Build.start(i, system)).apply {
-                        if (i.options.isNotEmpty()) put("options", JSONArray(i.options)); if (i.only.isNotEmpty()) put("only_for", JSONArray(i.only.toList())); if (i.optional) put("optional", true) }
+                        if (i.options.isNotEmpty()) put("options", JSONArray(i.options)); if (i.only.isNotEmpty()) put("only_for", JSONArray(i.only.toList())); if (i.optional) put("optional", true)
+                        i.typical?.let { put("typical", it.key) } }
                 }))
             }))
         }
@@ -175,6 +176,7 @@ internal object BuildTools {
         val outs = d.formula(values) ?: throw ToolFailure("IMPOSSIBLE", "It does not work out with those numbers.")
         return JSONObject().put("calculator", d.id)
             .put("assumed", JSONObject().apply { asked.filter { it.key !in texts && Build.start(it, system).isNotEmpty() }.forEach { put(it.key, Build.start(it, system)) } })
+            .put("typical_assumed", JSONArray(asked.filter { it.key !in texts && it.typical != null }.map { it.key }))
             .put("results", JSONObject().apply { outs.forEach { o -> put(o.key, JSONObject().apply {
                 if (o.show == Build.Show.VERDICT) put("ok", o.value > 0).apply { if (o.key == "fits") put("only_tilted", o.value == 1.0) }
                 else put("value", Math.round(o.value * 1e6) / 1e6).put("unit", unitOf(o.show)).put("text", Build.text(o, system)) }) } })

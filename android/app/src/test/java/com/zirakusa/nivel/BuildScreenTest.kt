@@ -104,6 +104,19 @@ class BuildScreenTest {
         compose.onNodeWithText("Cocina · cosas: 1").assertExists()
     }
 
+    /** A value that is only the usual one says so under its field until the person types theirs; and height by angle is linked, not repeated. */
+    @Test fun typicalValuesAndHeightByAngle() {
+        start(); val slab = Build.find("slab")!!; val product = "Valor típico: mira el dato de tu producto."; val practice = "Valor típico: depende de tu obra y de la norma local."
+        compose.runOnIdle { state.openCalc(slab) }
+        val page = compose.onNode(hasScrollToNodeAction())
+        page.performScrollToNode(hasText(product)); compose.onNodeWithText(practice).assertExists(); shot("typical")
+        compose.runOnIdle { state.build.type(slab, "bag_yield", "0,011 m3"); state.build.type(slab, "waste", "5") }
+        compose.onNodeWithText(product).assertDoesNotExist(); compose.onNodeWithText(practice).assertDoesNotExist()
+        listOf(Build.Group.AREAS, Build.Group.ROOF, Build.Group.WALLS).forEach { g -> compose.runOnIdle { state.openGroup(g) }; compose.onNodeWithText("Altura por ángulo (Metro)", substring = true).assertExists() }
+        compose.onNodeWithText("Altura por ángulo (Metro)", substring = true).performClick()
+        compose.runOnIdle { assertEquals(Page.MAIN, state.page); assertEquals(com.zirakusa.nivel.ui.Tab.CAMERA, state.tab); assertTrue(state.metro) }
+    }
+
     /** A full list says so on the page, and a calculator adds all its results or none. */
     @Test fun fullListsSayIt() {
         val said = mutableListOf<Int>()

@@ -762,4 +762,7 @@
     <string name="build_full">The materials list is full: nothing was added. Delete something first.</string>
     <string name="measurements_full">Measurements is full: not saved. Delete one first.</string>
     <string name="plans_shared">The limit is shared by boards, sheets and mitres: you can delete from any of the three.</string>
+    <string name="build_typical_product">Typical value: check your product\'s own figure.</string>
+    <string name="build_typical_practice">Typical value: it depends on your job and the local code.</string>
+    <string name="build_height">Height by angle (Metro)</string>
 </resources>

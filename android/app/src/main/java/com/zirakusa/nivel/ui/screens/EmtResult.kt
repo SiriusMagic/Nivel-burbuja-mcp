@@ -77,7 +77,7 @@ internal fun degrees(d: Double) = com.zirakusa.nivel.data.Units.number(d, 1).rem
 }
 
 /** The straight tube with its marks and, one by one, where to mark, how to turn it and how far to bend. */
-@Composable internal fun MarksCard(s: EmtState, route: Emt.Route) = Box16 {
+@Composable internal fun MarksCard(s: EmtState, route: Emt.Route) = if (!route.possible) Unit else Box16 {
     val unit = s.unit; val arrow = s.arrowMarks
     Text(stringResource(R.string.emt_marks), color = LevelColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     Segmented(listOf(R.string.emt_mark_hand, R.string.emt_mark_start).map { stringResource(it) }, if (arrow) 0 else 1, Modifier.fillMaxWidth()) { s.arrowMarks = it == 0 }
@@ -123,8 +123,8 @@ internal fun degrees(d: Double) = com.zirakusa.nivel.data.Units.number(d, 1).rem
         OutlinedButton({ if (s.save(name) != null) name = "" }) { Text(stringResource(R.string.plans_save), color = LevelColors.Text) }
     }
     if (s.savedFull) FullNote(com.zirakusa.nivel.data.EmtStore.MAX)
-    if (route != null && route.possible) {
-        val sheet = emtSheet(s, route, name)
+    val sheet = route?.let { emtSheet(s, it, name) }
+    if (sheet != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AccentButton(stringResource(R.string.emt_share_png), Modifier.weight(1f)) { actions.shareFile("doblado-{date}.png", "image/png") { EmtExport.png(sheet, it) } }
             AccentButton(stringResource(R.string.emt_share_pdf), Modifier.weight(1f)) { actions.shareFile("doblado-{date}.pdf", "application/pdf") { EmtExport.pdf(sheet, it) } }
@@ -134,8 +134,9 @@ internal fun degrees(d: Double) = com.zirakusa.nivel.data.Units.number(d, 1).rem
     s.saved.forEach { e -> NamedRow("${e.name} · ${e.job.size.label}″", onOpen = { s.load(e) }, onDelete = { s.delete(e.id) }) }
 }
 
-/** The sheet's words, in the person's language and unit. */
-@Composable internal fun emtSheet(s: EmtState, route: Emt.Route, name: String): EmtExport.Sheet {
+/** The sheet's words, in the person's language and unit; null when the tube cannot be bent: a sheet never carries marks that are not real. */
+@Composable internal fun emtSheet(s: EmtState, route: Emt.Route, name: String): EmtExport.Sheet? {
+    if (!route.possible) return null
     val unit = s.unit; val steps = s.steps; val b = route.bender
     val lines = listOf(stringResource(R.string.emt_cut, Emt.text(route.cut, unit)) + " · " + stringResource(R.string.emt_cut_sum, route.marks.size, degrees(route.degrees)),
         "EMT ${s.job.size.label}″ · " + stringResource(R.string.emt_sheet_bender, Emt.text(b.radius, unit), Emt.text(b.takeUp, unit), com.zirakusa.nivel.data.Units.number(unit.of(b.od * Emt.INCH), if (unit == com.zirakusa.nivel.data.LengthUnit.IN) 3 else 1) + " " + unit.symbol),

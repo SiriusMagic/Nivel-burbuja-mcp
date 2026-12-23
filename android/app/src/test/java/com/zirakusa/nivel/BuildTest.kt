@@ -124,6 +124,16 @@ class BuildTest {
         run("fits_corner").has("fits", 2.0); run("fits_corner", "ceiling" to "150").has("fits", 0.0); run("fits_corner", "ceiling" to "50").has("fits", 0.0)
     }
 
+    /** Which starting values are only the usual ones: the CHANGELOG lists these same fields. */
+    @Test fun typicalValuesAreMarked() {
+        fun of(t: Build.Typical) = Build.all.associate { d -> d.id to d.inputs.filter { it.typical == t }.map { it.key }.toSet() }.filterValues { it.isNotEmpty() }
+        assertEquals(mapOf("slab" to setOf("bag_yield"), "footing" to setOf("bag_yield"), "column" to setOf("bag_yield"), "boards" to setOf("sheet_height", "sheet_width"), "rafter" to setOf("ridge"), "roof_area" to setOf("pack"),
+            "masonry" to setOf("unit_length", "unit_height", "thickness"), "tile" to setOf("tile_length", "tile_width", "thickness", "per_box"), "paint" to setOf("coverage"), "gravel" to setOf("density"), "balusters" to setOf("bar"),
+            "conduit_fill" to setOf("diameter1", "diameter2")), of(Build.Typical.PRODUCT))
+        assertEquals(mapOf("slab" to setOf("waste"), "footing" to setOf("waste"), "column" to setOf("waste"), "stairs" to setOf("riser", "tread"), "studs" to setOf("spacing", "plates"), "boards" to setOf("waste"), "roof_area" to setOf("waste"),
+            "masonry" to setOf("joint", "waste"), "tile" to setOf("joint", "waste"), "paint" to setOf("coats"), "gravel" to setOf("waste"), "excavation" to setOf("swell"), "balusters" to setOf("max_gap"), "pipe_fall" to setOf("slope")), of(Build.Typical.PRACTICE))
+    }
+
     @Test fun readsWhatIsTyped() {
         val d = Build.find("slab")!!; val t = d.inputs.first { it.key == "thickness" }
         assertEquals(0.1, Build.read(t, "10", metric)!!, 1e-9); assertEquals(0.1016, Build.read(t, "4", imperial)!!, 1e-9); assertEquals(0.1016, Build.read(t, "4 in", metric)!!, 1e-9)

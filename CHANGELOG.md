@@ -26,6 +26,15 @@ Antes de cortar material, haz un doblez de prueba y compara.
   pintura; grava y excavación; caída de tubo, desvío simple, rodado y curvas concéntricas; balaustres; y **¿Cabe?** (un
   mueble por una puerta o por la esquina de un pasillo). Las de norma avisan: «comprueba la norma local; no sustituye a
   un electricista ni a un técnico».
+  - **Valores típicos:** debajo de cada dato que solo es una cifra habitual pone «Valor típico», hasta que escribas el tuyo
+    (`level_build_calc` también lo dice).
+    - *Mira el dato de tu producto:* lo que rinde el saco (losa, zapata, columnas), alto y ancho de la placa, grueso de la
+      cumbrera, lo que cubre el paquete de techo, largo, alto y grueso del bloque, largo, ancho y grueso del azulejo,
+      piezas por caja, rendimiento de la pintura, densidad de la grava, ancho del balaustre y diámetro de «otro» cable.
+    - *Depende de tu obra y de la norma local:* desperdicio, contrahuella y huella, separación de montantes, filas de
+      soleras, juntas del bloque y del azulejo, manos de pintura, esponjamiento de la tierra, hueco entre balaustres y
+      pendiente del tubo.
+  - Lo que ya existía se enlaza: Área por puntos, Cortes de listón, Doblado EMT y la **altura por ángulo** del Metro.
   - Arka: `level_build_calc`. «¿Cuántos sacos para una losa de 4 por 3 metros y 10 centímetros?», «caída de tensión a 30
     metros con 15 amperios en cable 12», «¿cabe un sofá de 200 por 90 por 80 por una puerta de 75?».
 - **Habitación a mano:** las paredes una a una con flechas y su medida; la última se cierra sola y pasa al **Plano**.

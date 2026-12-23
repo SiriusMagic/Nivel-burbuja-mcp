@@ -762,4 +762,7 @@
     <string name="build_full">La lista de materiales está llena: no se añadió nada. Borra algo antes.</string>
     <string name="measurements_full">Mediciones llena: no se guardó. Borra alguna antes.</string>
     <string name="plans_shared">El máximo es entre listones, tableros e ingletes: puedes borrar en cualquiera de los tres.</string>
+    <string name="build_typical_product">Valor típico: mira el dato de tu producto.</string>
+    <string name="build_typical_practice">Valor típico: depende de tu obra y de la norma local.</string>
+    <string name="build_height">Altura por ángulo (Metro)</string>
 </resources>
