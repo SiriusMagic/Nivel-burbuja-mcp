@@ -49,7 +49,7 @@ class WorkshopState {
     var sheetWidth by mutableStateOf("2440")
     var sheetHeight by mutableStateOf("1220")
     var rotate by mutableStateOf(true)
-    var horizontal by mutableStateOf(true)
+    var way by mutableStateOf(Cuts.Way.SAVE)
     val parts = mutableStateListOf(PieceRow())
 
     private fun rows(list: List<PieceRow>) = list.map { SavedPlans.Row(it.length, it.width, it.quantity, it.label) }
@@ -57,7 +57,7 @@ class WorkshopState {
     /** What a page holds now, to keep it with a name or work it out. */
     fun inputs(kind: SavedPlans.Kind): SavedPlans.Inputs = when (kind) {
         SavedPlans.Kind.BOARDS -> SavedPlans.Inputs(stock = stock, kerf = kerf, rows = rows(pieces))
-        SavedPlans.Kind.SHEETS -> SavedPlans.Inputs(kerf = kerf, rows = rows(parts), width = sheetWidth, height = sheetHeight, rotate = rotate, horizontal = horizontal)
+        SavedPlans.Kind.SHEETS -> SavedPlans.Inputs(kerf = kerf, rows = rows(parts), width = sheetWidth, height = sheetHeight, rotate = rotate, way = way)
         SavedPlans.Kind.MITER -> SavedPlans.Inputs(corner = corner, spring = spring)
     }
 
@@ -67,13 +67,10 @@ class WorkshopState {
         fun fill(list: MutableList<PieceRow>) { list.clear(); i.rows.forEach { list.add(PieceRow(it.length, it.width, it.quantity, it.label)) }; if (list.isEmpty()) list.add(PieceRow()) }
         when (e.kind) {
             SavedPlans.Kind.BOARDS -> { stock = i.stock; kerf = i.kerf; fill(pieces) }
-            SavedPlans.Kind.SHEETS -> { sheetWidth = i.width; sheetHeight = i.height; kerf = i.kerf; rotate = i.rotate; horizontal = i.horizontal; fill(parts) }
+            SavedPlans.Kind.SHEETS -> { sheetWidth = i.width; sheetHeight = i.height; kerf = i.kerf; rotate = i.rotate; way = i.way; fill(parts) }
             SavedPlans.Kind.MITER -> { corner = i.corner; spring = i.spring }
         }
     }
-
-    fun boardPlan(): Cuts.BoardPlan? = SavedPlans.boards(inputs(SavedPlans.Kind.BOARDS))
-    fun sheetPlan(): Cuts.SheetPlan? = SavedPlans.sheets(inputs(SavedPlans.Kind.SHEETS))
 
     // ---- Inglete ----
     var corner by mutableStateOf("90")

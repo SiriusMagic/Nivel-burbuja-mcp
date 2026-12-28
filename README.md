@@ -8,7 +8,7 @@ calcular** con ella por MCP.
 La app se llamó «Nivel» hasta la 0.10.0. Mantiene el paquete `com.zirakusa.nivel`, la firma y los nombres `level_*`
 de MCP, para que se actualice sin desinstalar y Arka no se rompa (ver `CHANGELOG.md`).
 
-## Estado (1.1.1)
+## Estado (1.2.0)
 
 Al abrir, **Herramientas**: buscador, favoritos (la estrella de cada tarjeta) y una cuadrícula de tarjetas por grupos, cada
 una con su dibujo, su nombre y un ejemplo.
@@ -53,7 +53,8 @@ en **Capturas**. El área usa la fórmula del cordón (en 3D, también figuras c
   unidad elegida y en pies-pulgadas, con **redondeo** a decimales o a fracción (1/2 a 1/64). Analizador propio, sin `eval`.
 - **Conversor:** longitud, área, volumen, masa, temperatura, velocidad, presión, fuerza, potencia, caudal y ángulo
   (también % y mm/m).
-- **Cortes de listón** (piezas en barras, desperdicio) y **Cortes de tablero** (piezas en tableros, con giro o veta);
+- **Cortes de listón** (piezas en barras, desperdicio) y **Cortes de tablero** (piezas en tableros, con giro o veta;
+  «Ahorrar tableros» elige el reparto que gasta menos, siempre con cortes de lado a lado);
   dibujados y en CSV; se pueden **guardar con nombre**.
 - **Ingletes:** corte para una esquina, polígonos de N lados, molduras de techo (ángulo de apoyo) y botón «Del
   inclinómetro»; también se guardan con nombre.
@@ -113,7 +114,7 @@ Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cám
 formularios, tubos, materiales y proyectos se quedan en el teléfono, fuera de las copias en la nube. Solo se guarda una foto cuando tocas «Captura» en
 Metro AR. ARCore es de Google y se rige por su política de privacidad.
 
-APK: [`android/Herramientas-1.1.1.apk`](android/Herramientas-1.1.1.apk) (`com.zirakusa.nivel`, firmado como Stone y
+APK: [`android/Herramientas-1.2.0.apk`](android/Herramientas-1.2.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
 Gateway Hub).
 
 ## Compilar y probar

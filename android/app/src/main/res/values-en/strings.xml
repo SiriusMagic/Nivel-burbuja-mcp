@@ -277,6 +277,7 @@
     <string name="cut_unplaced">Do not fit: %1$s</string>
     <string name="sheets_rotate">Can rotate</string>
     <string name="sheets_grain">Keep the grain</string>
+    <string name="sheets_save">Save sheets</string>
     <string name="sheets_horizontal">Strips across</string>
     <string name="sheets_vertical">Strips down</string>
     <string name="captures_new_folder">New folder</string>

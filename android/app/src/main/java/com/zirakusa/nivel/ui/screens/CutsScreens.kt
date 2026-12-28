@@ -63,7 +63,7 @@ private fun pct(v: Double) = n1(v * 100) + " %"
 /** «Cortes de listón»: pieces on bars of stock, the cut list and the waste. Lengths in mm. */
 @Composable fun BoardsScreen(state: LevelState, actions: AppActions, onBack: () -> Unit) {
     val w = state.workshop
-    val plan = w.boardPlan()
+    val plan = w.inputs(SavedPlans.Kind.BOARDS).let { remember(it) { SavedPlans.boards(it) } }
     ToolPage(stringResource(R.string.boards_title), onBack) {
         item { Hint(stringResource(R.string.cut_mm_hint)) }
         item { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -101,7 +101,7 @@ private fun pct(v: Double) = n1(v * 100) + " %"
 /** «Cortes de tablero»: rectangles on sheets (strips), drawn, with the waste. Sizes in mm. */
 @Composable fun SheetsScreen(state: LevelState, actions: AppActions, onBack: () -> Unit) {
     val w = state.workshop
-    val plan = w.sheetPlan()
+    val plan = w.inputs(SavedPlans.Kind.SHEETS).let { remember(it) { SavedPlans.sheets(it) } }
     ToolPage(stringResource(R.string.sheets_title), onBack) {
         item { Hint(stringResource(R.string.cut_mm_hint)) }
         item { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -111,7 +111,7 @@ private fun pct(v: Double) = n1(v * 100) + " %"
         } }
         item {
             Chips(listOf(stringResource(R.string.sheets_rotate), stringResource(R.string.sheets_grain)), if (w.rotate) 0 else 1) { w.rotate = it == 0 }
-            Chips(listOf(stringResource(R.string.sheets_horizontal), stringResource(R.string.sheets_vertical)), if (w.horizontal) 0 else 1) { w.horizontal = it == 0 }
+            Chips(listOf(stringResource(R.string.sheets_save), stringResource(R.string.sheets_horizontal), stringResource(R.string.sheets_vertical)), w.way.ordinal) { w.way = Cuts.Way.entries[it] }
         }
         item { PieceEditor(w.parts, true) }
         item { SavedPlansBox(state, SavedPlans.Kind.SHEETS) }

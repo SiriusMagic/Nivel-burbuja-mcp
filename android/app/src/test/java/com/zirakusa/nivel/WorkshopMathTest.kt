@@ -103,6 +103,76 @@ class WorkshopMathTest {
         assertTrue(Cuts.csv(plan).lines().first() == "plancha;pieza;x_mm;y_mm;ancho_mm;alto_mm;girada")
     }
 
+    /** 40 lists at random: every piece once, inside its board with its cuts, the same plan each time, and never more stock than the simple way. */
+    @Test(timeout = 60_000) fun boardsNeverUseMoreThanTheSimpleWay() {
+        val r = kotlin.random.Random(3); var simple = 0.0; var now = 0.0; var slowest = 0L
+        repeat(40) { n ->
+            val stock = if (n % 2 == 0) listOf(6000.0) else listOf(2440.0, 3050.0, 3660.0); val kerf = if (n % 5 == 0) 2.5 else 3.0
+            val pieces = List(r.nextInt(2, 60)) { Cuts.Piece("P$it", r.nextInt(50, 475) * 5.0 + if (n % 7 == 0) 0.4 else 0.0) }
+            val at = System.nanoTime(); val plan = Cuts.boards(stock, pieces, kerf); slowest = maxOf(slowest, System.nanoTime() - at)
+            assertEquals(pieces.sortedBy { it.label }, plan.boards.flatMap { it.pieces }.sortedBy { it.label }); assertTrue(plan.unplaced.isEmpty())
+            plan.boards.forEach { b ->
+                assertTrue(b.stock in stock); assertTrue(b.pieces.isNotEmpty())
+                assertEquals(b.pieces.sumOf { it.length } + kerf * (b.pieces.size - 1), b.used, 1e-6); assertTrue(b.used <= b.stock + 1e-9)
+            }
+            assertEquals(plan, Cuts.boards(stock, pieces, kerf))
+            // First fit decreasing, as it was before 1.2.0.
+            val open = ArrayList<Double>()
+            pieces.sortedByDescending { it.length }.forEach { p -> val i = open.indexOfFirst { it + kerf + p.length <= stock.last() + 1e-9 }; if (i < 0) open += p.length else open[i] += kerf + p.length }
+            val before = open.sumOf { u -> stock.first { it + 1e-9 >= u } }
+            assertTrue("$n", plan.stockTotal <= before + 1e-6); simple += before; now += plan.stockTotal
+        }
+        println("listones: antes $simple mm, ahora $now mm; la lista más lenta ${slowest / 1_000_000} ms")
+        assertTrue("$simple $now", now < simple * 0.995)
+        // 5+3+2 and 4+4+2: the longest-first way puts 5+4 together and needs a third bar.
+        assertEquals(2, Cuts.boards(listOf(6000.0), listOf(5, 4, 4, 3, 2, 2).map { Cuts.Piece("$it", it * 600.0) }, 0.0).boards.size)
+    }
+
+    /** Whether [placed] can be cut out of the rectangle with cuts that go right across, [kerf] wide: what a table saw can do. */
+    private fun guillotine(placed: List<Cuts.Placed>, x0: Double, y0: Double, x1: Double, y1: Double, kerf: Double): Boolean {
+        if (placed.size <= 1) return placed.all { it.x >= x0 - 1e-6 && it.y >= y0 - 1e-6 && it.x + it.width <= x1 + 1e-6 && it.y + it.height <= y1 + 1e-6 }
+        for (p in placed) {
+            val cx = p.x + p.width
+            val (a, rest) = placed.partition { it.x + it.width <= cx + 1e-6 }
+            if (rest.isNotEmpty() && rest.all { it.x >= cx + kerf - 1e-6 }) return guillotine(a, x0, y0, cx, y1, kerf) && guillotine(rest, cx + kerf, y0, x1, y1, kerf)
+            val cy = p.y + p.height
+            val (b, under) = placed.partition { it.y + it.height <= cy + 1e-6 }
+            if (under.isNotEmpty() && under.all { it.y >= cy + kerf - 1e-6 }) return guillotine(b, x0, y0, x1, cy, kerf) && guillotine(under, x0, cy + kerf, x1, y1, kerf)
+        }
+        return false
+    }
+
+    @Test(timeout = 60_000) fun sheetsSaveWithoutImpossibleCuts() {
+        val r = kotlin.random.Random(5); var strips = 0; var both = 0; var now = 0; var slowest = 0L
+        repeat(60) { n ->
+            val kinds = List(r.nextInt(2, 8)) { r.nextInt(15, 120) * 10.0 to r.nextInt(15, 90) * 10.0 }; val rotate = n % 3 != 0
+            val parts = kinds.flatMapIndexed { k, (w, h) -> List(r.nextInt(1, 9)) { Cuts.Part("$k-$it", w, h) } }
+            val at = System.nanoTime(); val plan = Cuts.sheets(2440.0, 1220.0, parts, 3.0, rotate, Cuts.Way.SAVE); slowest = maxOf(slowest, System.nanoTime() - at)
+            assertEquals(parts.map { it.label }.sorted(), plan.sheets.flatMap { s -> s.placed.map { it.part.label } }.sorted())
+            plan.sheets.forEach { s ->
+                assertTrue("$n", guillotine(s.placed, 0.0, 0.0, 2440.0, 1220.0, 3.0))
+                s.placed.forEach { assertEquals(if (it.rotated) it.part.height to it.part.width else it.part.width to it.part.height, it.width to it.height); assertTrue(rotate || !it.rotated) }
+            }
+            assertEquals(plan, Cuts.sheets(2440.0, 1220.0, parts, 3.0, rotate, Cuts.Way.SAVE))
+            val a = Cuts.sheets(2440.0, 1220.0, parts, 3.0, rotate, Cuts.Way.ACROSS).sheets.size; val b = Cuts.sheets(2440.0, 1220.0, parts, 3.0, rotate, Cuts.Way.DOWN).sheets.size
+            assertTrue(plan.sheets.size <= minOf(a, b)); strips += a; both += minOf(a, b); now += plan.sheets.size
+        }
+        println("tableros: tiras a lo ancho $strips, la mejor de las dos $both, ahora $now; la lista más lenta ${slowest / 1_000_000} ms")
+        assertTrue(now < both)
+        val big = Cuts.sheets(2440.0, 1220.0, listOf(Cuts.Part("XL", 3000.0, 3000.0), Cuts.Part("A", 100.0, 100.0)), 3.0, true, Cuts.Way.SAVE)
+        assertEquals(listOf("XL"), big.unplaced.map { it.label }); assertEquals(1, big.sheets.size)
+    }
+
+    /** The longest list allowed, with the most awkward sizes, doesn't hold the screen. */
+    @Test(timeout = 60_000) fun longListsStayQuick() {
+        val r = kotlin.random.Random(9)
+        val pieces = List(Cuts.MAX_PIECES) { Cuts.Piece("$it", r.nextInt(3000, 30000) / 10.0) }; val parts = List(Cuts.MAX_PIECES) { Cuts.Part("$it", r.nextInt(100, 1200) + 0.5, r.nextInt(100, 900) + 0.5) }
+        val at = System.nanoTime()
+        assertEquals(500, Cuts.boards(listOf(3000.0, 6000.0, 12000.0), pieces, 3.2).boards.sumOf { it.pieces.size }); val mid = System.nanoTime()
+        assertEquals(500, Cuts.sheets(2440.0, 1220.0, parts, 3.2, true, Cuts.Way.SAVE).sheets.sumOf { it.placed.size }); val end = System.nanoTime()
+        println("500 piezas: listones ${(mid - at) / 1_000_000} ms, tableros ${(end - mid) / 1_000_000} ms")
+    }
+
     @Test fun mitreCuts() {
         Miter.cut(90.0)!!.let { assertEquals(45.0, it.edgeAngle, 1e-9); assertEquals(45.0, it.sawMiter, 1e-9) }
         Miter.cut(135.0)!!.let { assertEquals(67.5, it.edgeAngle, 1e-9); assertEquals(22.5, it.sawMiter, 1e-9) }

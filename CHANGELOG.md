@@ -1,3 +1,16 @@
+# Herramientas 1.2.0: cortes que gastan menos material
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con listas de piezas inventadas.
+
+- **Cortes de tablero, «Ahorrar tableros»:** nueva opción, y la que viene puesta. Prueba tiras a lo ancho, a lo alto y pieza a
+  pieza, y se queda con lo que usa menos tableros; con el mismo número, deja las tiras, que son más fáciles de cortar. Todos los
+  cortes van de lado a lado, como los hace una sierra de mesa. En 60 listas al azar: 203 tableros, frente a 222 con tiras a lo
+  ancho y 208 con la mejor de las dos direcciones. Los planes guardados siguen con la dirección que tenían.
+- **Cortes de listón:** además del método de antes, llena cada listón lo mejor posible y elige lo que gasta menos. Nunca usa más
+  que antes; en 40 listas al azar ahorró un 0,8 %.
+- **Rápido:** 500 piezas, el máximo, tardan menos de un cuarto de segundo en el ordenador.
+- **Modo MCP:** `level_cut_sheets` acepta `direction: "auto"`, que ahora es lo normal si no se dice nada.
+
 # Herramientas 1.1.1: lo que escribes sale sin claves y Arka con permiso que caduca
 
 > **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con datos inventados y ataques simulados.

@@ -2,9 +2,11 @@ package com.zirakusa.nivel.data
 
 /**
  * «Cortes de tabla» and «Cortes de plancha»: how to cut the pieces you need from boards or sheets with the least waste.
- * Boards (one dimension) use «first fit decreasing» over the stock lengths you have; sheets (two dimensions) are cut
- * in strips («guillotine»: every cut goes right across), with the pieces turned when allowed. Each cut eats [kerf]
- * (the saw blade). Heuristics, not the proven best: good and quick for a workshop list. Millimetres everywhere.
+ * Boards (one dimension) use «first fit decreasing» over the stock lengths you have and, when that may be improved, fill
+ * each board as well as its pieces can ([Fill]); sheets (two dimensions) are cut in strips or, with [Way.SAVE], piece by
+ * piece when that saves a whole sheet ([Guillotine]). Every cut goes right across, with the pieces turned when allowed.
+ * Each cut eats [kerf] (the saw blade). Heuristics, not the proven best: good and quick for a workshop list, always the
+ * same plan for the same list, never more material than the simple way. Millimetres everywhere.
  */
 object Cuts {
     const val MAX_PIECES = 500
@@ -40,11 +42,27 @@ object Cuts {
             val cap = lengths.firstOrNull { it + 1e-9 >= p.length }
             if (cap == null) unplaced += p else open += lengths.last() to mutableListOf(p)
         }
-        val boards = open.map { (_, list) ->
+        fun plan(lists: List<List<Piece>>) = BoardPlan(lists.map { list ->
             val u = used(list)
-            Board(lengths.first { it + 1e-9 >= u }, list.toList(), u)
-        }
-        return BoardPlan(boards, unplaced, kerf)
+            Board(lengths.first { it + 1e-9 >= u }, list, u)
+        }, unplaced, kerf)
+        val simple = plan(open.map { it.second.toList() })
+        val better = Fill.boards(lengths, simple.boards.flatMap { it.pieces }, kerf, simple.stockTotal)?.let(::plan)
+        return if (better != null && better.stockTotal < simple.stockTotal - 1e-6) better else simple
+    }
+
+    /** How the first cuts of a sheet go: strips along its width, down its height, or whatever uses fewer sheets. */
+    enum class Way(val key: String) { SAVE("auto"), ACROSS("horizontal"), DOWN("vertical");
+        companion object { fun of(key: String?) = entries.firstOrNull { it.key == key } } }
+
+    /** [Way.SAVE]: strips one way or the other (easier to follow at the saw) unless cutting piece by piece saves a sheet. */
+    fun sheets(width: Double, height: Double, parts: List<Part>, kerf: Double, rotate: Boolean, way: Way): SheetPlan {
+        if (way != Way.SAVE) return sheets(width, height, parts, kerf, rotate, way == Way.ACROSS)
+        val across = sheets(width, height, parts, kerf, rotate, true)
+        val down = sheets(width, height, parts, kerf, rotate, false)
+        val strips = if (down.sheets.size < across.sheets.size) down else across
+        val better = Guillotine.sheets(width, height, strips.sheets.flatMap { s -> s.placed.map { it.part } }, kerf, rotate, strips.sheets.size)
+        return if (better == null) strips else SheetPlan(width, height, better, strips.unplaced)
     }
 
     // ---- Sheets ----

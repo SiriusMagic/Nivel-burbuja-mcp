@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import com.zirakusa.nivel.data.Cuts
 import com.zirakusa.nivel.data.FormStore
 import com.zirakusa.nivel.data.MapValues
 import com.zirakusa.nivel.data.MeasurementStore
@@ -44,6 +45,12 @@ class FullListsTest {
             """{"id":$it,"name":"F$it","updated":$it,"fields":[{"id":"ancho","label":"Ancho","type":"measure","unit":"cm","options":[],"formula":"","note":""}],"cover":"","conclusion":"","rows":[{"ancho":"$it"}]}""" })
         put("saved_plans", (SavedPlans.MAX downTo 1).joinToString(",", "[", "]") {
             """{"id":$it,"name":"Plan $it","kind":"boards","updated":$it,"stock":"2440","kerf":"3","width":"","height":"","rotate":true,"horizontal":true,"corner":"","spring":"","rows":[{"length":"900","width":"","quantity":"$it","label":""}]}""" })
+    }
+
+    @Test fun savedPlansFromBeforeKeepTheirDirection() {
+        fun way(json: String) = SavedPlans.parse(org.json.JSONObject("""{"id":1,"name":"a","kind":"sheets"$json}"""))!!.inputs.way
+        assertEquals(Cuts.Way.DOWN, way(""","horizontal":false""")); assertEquals(Cuts.Way.ACROSS, way(""","horizontal":true"""))
+        Cuts.Way.entries.forEach { w -> val e = SavedPlans.Entry(1, "a", SavedPlans.Kind.SHEETS, SavedPlans.Inputs(way = w), 0); assertEquals(w, SavedPlans.parse(SavedPlans.json(e))!!.inputs.way) }
     }
 
     @Test fun fullListsFromTheLastVersionLoadAndStay() {

@@ -12,8 +12,8 @@ android {
         applicationId = "com.zirakusa.nivel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.1.1"
+        versionCode = 18
+        versionName = "1.2.0"
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {

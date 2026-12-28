@@ -15,9 +15,9 @@ object SavedPlans {
     /** One row of pieces as typed: length (or height), width (sheets), quantity and name. */
     data class Row(val length: String = "", val width: String = "", val quantity: String = "1", val label: String = "")
 
-    /** What a page holds. Boards: [stock] («2440; 3000») and [kerf]; sheets: [width], [height], [kerf], [rotate], [horizontal]; mitre: [corner], [spring]. */
+    /** What a page holds. Boards: [stock] («2440; 3000») and [kerf]; sheets: [width], [height], [kerf], [rotate], [way]; mitre: [corner], [spring]. */
     data class Inputs(val stock: String = "", val kerf: String = "", val rows: List<Row> = emptyList(), val width: String = "", val height: String = "",
-        val rotate: Boolean = true, val horizontal: Boolean = true, val corner: String = "", val spring: String = "")
+        val rotate: Boolean = true, val way: Cuts.Way = Cuts.Way.SAVE, val corner: String = "", val spring: String = "")
 
     data class Entry(val id: Long, val name: String, val kind: Kind, val inputs: Inputs, val updated: Long)
 
@@ -45,7 +45,7 @@ object SavedPlans {
             val pw = number(r.width)?.takeIf { it > 0 }; val ph = number(r.length)?.takeIf { it > 0 }
             if (pw == null || ph == null) emptyList() else List(count(r)) { Cuts.Part(label(r, n), pw, ph) }
         }.take(Cuts.MAX_PIECES)
-        return if (list.isEmpty()) null else Cuts.sheets(w, h, list, kerf(i), i.rotate, i.horizontal)
+        return if (list.isEmpty()) null else Cuts.sheets(w, h, list, kerf(i), i.rotate, i.way)
     }
 
     fun miter(i: Inputs): Miter.Cut? = number(i.corner)?.let(Miter::cut)
@@ -53,7 +53,7 @@ object SavedPlans {
 
     fun json(e: Entry): JSONObject = JSONObject().put("id", e.id).put("name", e.name).put("kind", e.kind.key).put("updated", e.updated)
         .put("stock", e.inputs.stock).put("kerf", e.inputs.kerf).put("width", e.inputs.width).put("height", e.inputs.height)
-        .put("rotate", e.inputs.rotate).put("horizontal", e.inputs.horizontal).put("corner", e.inputs.corner).put("spring", e.inputs.spring)
+        .put("rotate", e.inputs.rotate).put("way", e.inputs.way.key).put("corner", e.inputs.corner).put("spring", e.inputs.spring)
         .put("rows", JSONArray(e.inputs.rows.map { JSONObject().put("length", it.length).put("width", it.width).put("quantity", it.quantity).put("label", it.label) }))
 
     fun parse(o: JSONObject): Entry? = runCatching {
@@ -61,7 +61,8 @@ object SavedPlans {
             Row(it.optString("length"), it.optString("width"), it.optString("quantity", "1"), it.optString("label")) } } } ?: emptyList()
         Entry(o.getLong("id"), o.getString("name"), Kind.from(o.getString("kind"))!!,
             Inputs(o.optString("stock"), o.optString("kerf"), rows, o.optString("width"), o.optString("height"),
-                o.optBoolean("rotate", true), o.optBoolean("horizontal", true), o.optString("corner"), o.optString("spring")), o.optLong("updated"))
+                o.optBoolean("rotate", true), Cuts.Way.of(o.optString("way")) ?: if (o.optBoolean("horizontal", true)) Cuts.Way.ACROSS else Cuts.Way.DOWN, // before 1.2.0 a yes or no
+                 o.optString("corner"), o.optString("spring")), o.optLong("updated"))
     }.getOrNull()
 }
 

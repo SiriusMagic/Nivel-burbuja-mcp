@@ -277,6 +277,7 @@
     <string name="cut_unplaced">No caben: %1$s</string>
     <string name="sheets_rotate">Se pueden girar</string>
     <string name="sheets_grain">Respetar la veta</string>
+    <string name="sheets_save">Ahorrar tableros</string>
     <string name="sheets_horizontal">Tiras a lo ancho</string>
     <string name="sheets_vertical">Tiras a lo alto</string>
     <string name="captures_new_folder">Nueva carpeta</string>

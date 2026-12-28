@@ -62,18 +62,18 @@ internal object WorkshopTools {
             "(including slope in percent and mm per metre). Pure calculation.", false,
             obj("category" to enum("Kind of quantity.", Convert.Category.entries.map { it.key }), "value" to num("Number to convert."),
                 "from" to str("Unit key, e.g. ft, m2, psi, c, gpm, percent."), "to" to str("Unit key to convert to."))),
-        Tool("level_cut_boards", "Cut list for boards (one dimension): which pieces to cut from each board so the fewest boards are used, " +
-            "with the saw's kerf, offcuts and waste, plus a CSV. Heuristic (first fit decreasing). Millimetres. Pure calculation.", false,
+        Tool("level_cut_boards", "Cut list for boards (one dimension): which pieces to cut from each board so the least stock is used, " +
+            "with the saw's kerf, offcuts and waste, plus a CSV. Heuristic. Millimetres. Pure calculation.", false,
             obj("stock_mm" to JSONObject().put("type", "array").put("description", "Board lengths you can buy, mm.").put("items", JSONObject().put("type", "number")),
                 "pieces" to JSONObject().put("type", "array").put("description", "Each {length_mm, quantity?, label?}.").put("items", JSONObject().put("type", "object")),
                 "kerf_mm" to num("Saw blade width, mm (default 3)."))),
-        Tool("level_cut_sheets", "Cut list for sheets (plywood, board, glass): pieces laid in strips across each sheet (guillotine cuts), " +
+        Tool("level_cut_sheets", "Cut list for sheets (plywood, board, glass): pieces laid in strips, or one by one when that saves a sheet (always guillotine cuts), " +
             "turned when allowed, with kerf, number of sheets and waste, plus a CSV. Heuristic. Millimetres. Pure calculation.", false,
             obj("sheet_width_mm" to num("Sheet width, mm."), "sheet_height_mm" to num("Sheet height, mm."),
                 "parts" to JSONObject().put("type", "array").put("description", "Each {width_mm, height_mm, quantity?, label?}.").put("items", JSONObject().put("type", "object")),
                 "kerf_mm" to num("Saw blade width, mm (default 3)."),
                 "rotate" to JSONObject().put("type", "boolean").put("description", "Pieces may be turned 90° (default true; false for grain)."),
-                "direction" to enum("First cuts along the width (horizontal, default) or the height (vertical).", listOf("horizontal", "vertical")))),
+                "direction" to enum("auto (default): whatever uses fewer sheets; or strips along the width (horizontal) or the height (vertical).", Cuts.Way.entries.map { it.key }))),
         Tool("level_miter", "Mitre cuts: for a corner angle (90 for a frame) or a frame of N sides, each board's angle from its edge and the " +
             "mitre saw setting; with spring_degrees also the compound mitre and bevel for crown moulding. Pure calculation.", false,
             obj("corner_degrees" to num("Corner between the two boards, 1–359."), "sides" to JSONObject().put("type", "integer").put("description", "Closed frame of N equal sides, 3–360."),
@@ -266,7 +266,7 @@ internal object WorkshopTools {
         val w = number(args, "sheet_width_mm", max = 100_000.0); val h = number(args, "sheet_height_mm", max = 100_000.0)
         val kerf = if (!args.has("kerf_mm")) 3.0 else number(args, "kerf_mm", max = 50.0, strictMin = false)
         val rotate = if (!args.has("rotate")) true else args.opt("rotate") as? Boolean ?: fail("rotate must be true or false.")
-        val horizontal = when (args.opt("direction")) { null, "horizontal" -> true; "vertical" -> false; else -> fail("direction must be horizontal or vertical.") }
+        val way = if (!args.has("direction")) Cuts.Way.SAVE else Cuts.Way.of(args.opt("direction") as? String) ?: fail("direction must be auto, horizontal or vertical.")
         val raw = array(args, "parts", Cuts.MAX_PIECES)
         val parts = (0 until raw.length()).flatMap { i ->
             val o = raw.opt(i) as? JSONObject ?: fail("parts[$i] must be {width_mm, height_mm, quantity?, label?}.")
@@ -275,7 +275,7 @@ internal object WorkshopTools {
             List(quantity(o, i)) { Cuts.Part(lab, pw, ph) }
         }
         if (parts.size > Cuts.MAX_PIECES) fail("At most ${Cuts.MAX_PIECES} parts in all.")
-        val plan = Cuts.sheets(w, h, parts, kerf, rotate, horizontal)
+        val plan = Cuts.sheets(w, h, parts, kerf, rotate, way)
         return JSONObject().put("sheet_count", plan.sheets.size).put("waste_percent", Format.round1(plan.waste * 100))
             .put("sheets", JSONArray(plan.sheets.map { s -> JSONArray(s.placed.map {
                 JSONObject().put("label", it.part.label).put("x_mm", Format.round1(it.x)).put("y_mm", Format.round1(it.y))
