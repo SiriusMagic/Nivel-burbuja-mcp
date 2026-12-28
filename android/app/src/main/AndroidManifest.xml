@@ -1,8 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- «Cámara»: the preview under the horizon lines (asked when that screen opens); the flashlight needs no permission. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Only for «Arka quiere conectarse»; asked once, when the person turns the connection on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- «Laboratorio». The microphone, only for Sonar and Osciloscopio: asked when one of them opens, and nothing is recorded. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- «Revisar un motor» reads the accelerometer at its full speed; «Sismógrafo» watches with the screen off, with its notification in sight. -->
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" tools:ignore="HighSamplingRate" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
@@ -75,6 +83,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- «Laboratorio» › «Sismógrafo»: only the person starts it, and it stops from its notification. -->
+        <service android:name=".lab.ShakeService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Records shakes with the accelerometer while the screen is off, only when the person starts it" />
+        </service>
         <!-- Metro AR (beta) uses ARCore only when the person opens it: the app works the same without it. -->
         <meta-data android:name="com.google.ar.core" android:value="optional" />
         <!-- «Capturas» › Compartir: a picture is lent to the app the person picks, for that share only. -->

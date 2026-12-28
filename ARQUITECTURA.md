@@ -27,6 +27,18 @@ Reglas:
 - La burbuja va hacia el lado alto: X positivo = derecha, Y positivo = arriba. Nivelado = ambos ejes dentro de ±0,5°.
 - `McpTest` usa un `LevelData` falso; `ScreenshotsTest` alimenta gravedad a mano y pone un degradado en lugar de la cámara.
 
+## Laboratorio (1.3.0)
+- `app/libs/laboratorio.aar`: motor en Rust (una sola biblioteca, `arm64-v8a` y `armeabi-v7a`) y su puente en Kotlin (`com.zirakusa.sonar`,
+  `com.zirakusa.seismic`, `com.stone.wind`, `com.zirakusa.stone.phys`). Se arma con `stone-sonar/laboratorio/compilar.sh`, en un
+  repositorio privado; aquí solo entra el resultado. La biblioteca se carga al abrir la primera herramienta.
+- `lab/`: quien toca el teléfono. `SonarDesk`, `ScopeDesk`, `AirDesk` y `MotionDesk` viven lo que su pantalla; `ShakeService` es el servicio del
+  sismógrafo (lo enciende solo la persona); `LabEngine` dice si el motor corre en este teléfono.
+- `data/Lab.kt`: cuentas, lectura de los `.sts` y de las respuestas JSON del motor. No usa la biblioteca nativa.
+- `ui/screens/`: cada herramienta tiene `XScreen` (crea el motor, después del permiso) y `XContent` (solo pinta: es lo que prueba
+  `LabScreensTest`). `LabParts` trae el aviso del micrófono y las gráficas.
+- `app/src/main/assets/familia/licenses_*.md` sustituye a la de `familia` para sumar los componentes en Rust; una prueba avisa si la de `familia` cambia.
+- `app/src/test/resources/`: `sacudida.sts`, `onda.bin`, `motor.json` y `estado.json` los escribió el motor con señales inventadas.
+
 ## Quién hace cada cosa (1.2.0)
 - **La IA solo lee y calcula**, así que no hay peticiones que confirmar. Lo que la persona escribe pasa por `Secrets`
   (`WorkshopTools.written`); medidas y cálculos salen enteros.

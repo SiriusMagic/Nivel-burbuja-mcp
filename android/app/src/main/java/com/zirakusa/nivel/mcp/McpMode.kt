@@ -25,7 +25,7 @@ object McpMode {
         prefs = p
         // The old Modo MCP kept a hub token, the relay key and the device id here: gone with it.
         p.edit { listOf("arka", "relay", "device", "redirect", "tokens", "enabled").forEach(::remove) }
-        data = LiveData(SharedValues(app))
+        data = LiveData(SharedValues(app), com.zirakusa.nivel.data.ShakeEvents(com.zirakusa.nivel.lab.ShakeService.dir(app)))
     }
 
     private var data: LevelData? = null
@@ -52,7 +52,7 @@ object LiveReading {
 }
 
 /** The real data for the tools: the live sensor and the settings and measurements the screens keep in the same preferences. */
-class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
+class LiveData(values: com.zirakusa.nivel.data.KeyValues, private val events: com.zirakusa.nivel.data.ShakeEvents) : LevelData {
     private val settings = Settings(values)
     private val store = MeasurementStore(values)
     private val plans = com.zirakusa.nivel.data.SavedPlanStore(values)
@@ -78,4 +78,6 @@ class LiveData(values: com.zirakusa.nivel.data.KeyValues) : LevelData {
     override fun emtRoutes() = emt.list()
     override fun materials() = materialStore.list()
     override fun projects() = projectStore.list()
+    override fun shakes() = events
+    override fun shakeWatch() = com.zirakusa.nivel.lab.ShakeService.run { if (current.value != null) saved.value else null }
 }

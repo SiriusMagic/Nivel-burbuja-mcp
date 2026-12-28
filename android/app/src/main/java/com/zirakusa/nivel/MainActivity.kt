@@ -190,7 +190,7 @@ class MainActivity : ComponentActivity() {
         // The bin empties itself: what has been there 30 days goes for good, pictures included.
         CaptureFiles.delete(this, state.captures.purge(System.currentTimeMillis())); state.capturesChanged()
         val actions = AppActions(hasFlash = torch.available, torch = ::setTorch, askCamera = ::askCamera, toast = ::toast,
-            arOffered = arOffered(), saveFile = ::saveFile, shareFile = ::shareFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
+            arOffered = arOffered(), labOffered = com.zirakusa.nivel.lab.LabEngine.offered, airOffered = com.zirakusa.nivel.lab.LabEngine.airOffered, saveFile = ::saveFile, shareFile = ::shareFile, thumbnail = { n, size -> CaptureFiles.thumbnail(this, n, size) },
             shareCapture = ::shareCapture, saveCapture = ::saveCapture, galleryOffered = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q, saveToGallery = ::saveToGallery, copy = ::copyText, deleteFiles = { CaptureFiles.delete(this, it) },
             pickPicture = { pickPicture.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             pickPdf = { pickPdf.launch(arrayOf("application/pdf")) }, pdfPage = ::showPdfPage)

@@ -1,3 +1,22 @@
+# Herramientas 1.3.0: Laboratorio
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con señales inventadas; micrófono, cámara y sensor solo se
+> pueden comprobar en un teléfono.
+
+- **Nueva sección «Laboratorio»** con lo que hacían cuatro apps sueltas, ahora con el diseño de Herramientas:
+  - **Sonar:** radar, distancia a la pared, vigilar movimiento y macizo o hueco por el golpe. Recuerda el sonido que mejor va en tu
+    teléfono y se ajusta a la temperatura del aire.
+  - **Sismógrafo:** vigila con la pantalla apagada y guarda cada sacudida; CSV y miniSEED para compartir. Pregunta antes de borrar.
+  - **Revisar un motor:** vibración en mm/s, zona A–D y a qué se parece el problema. Se elige red de 60 o 50 Hz.
+  - **Ver el aire:** calor y vibraciones que no se ven (Android 9 o más nuevo).
+  - **Osciloscopio** con espectro y generador de tonos.
+  - **Movimiento en video:** gravedad, velocidad y péndulo desde un video, con un ejemplo incluido.
+- **Mediciones:** guarda también las de sonar, motor y video. La distancia del sonar sirve para rellenar un lado en Área.
+- **Permisos:** el micrófono se pide solo al abrir Sonar u Osciloscopio. No se graba nada y sigue sin permiso de internet.
+- **Tamaño:** el APK pasa de 4,0 a 7,3 MB. Las cuatro apps sueltas siguen en la Tienda mientras se prueba.
+- **Modo MCP:** `level_lab_status`, `level_lab_events`, `level_machine_check` y `level_physics`; `level_measurements` trae las nuevas.
+  Ninguna enciende el micrófono, la cámara ni el sismógrafo.
+
 # Herramientas 1.2.0: cortes que gastan menos material
 
 > **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con listas de piezas inventadas.

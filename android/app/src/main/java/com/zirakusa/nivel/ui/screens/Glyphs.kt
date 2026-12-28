@@ -70,6 +70,12 @@ import kotlin.math.sin
             Tool.MITER -> { poly(0.1f, 0.85f, 0.1f, 0.15f, 0.35f, 0.4f, 0.35f, 0.85f); poly(0.1f, 0.85f, 0.9f, 0.85f, 0.65f, 0.6f, 0.35f, 0.6f, c = accent) }
             Tool.PHOTO -> { box(0.1f, 0.2f, 0.8f, 0.6f); poly(0.15f, 0.75f, 0.4f, 0.45f, 0.6f, 0.65f, 0.72f, 0.52f, 0.85f, 0.75f, c = soft, fill = true)
                 line(0.2f, 0.32f, 0.6f, 0.32f, accent, thin); dot(0.2f, 0.32f, accent, 0.04f); dot(0.6f, 0.32f, accent, 0.04f) }
+            Tool.SONAR -> { dot(0.18f, 0.5f, ink, 0.08f); for (i in 1..3) arc(this, p(0.18f, 0.5f), i * 0.21f * u, -42f, 84f, if (i == 3) accent else ink, if (i == 3) w else thin); line(0.92f, 0.2f, 0.92f, 0.8f) }
+            Tool.QUAKE -> { line(0.08f, 0.84f, 0.92f, 0.84f, ink, thin); poly(0.08f, 0.48f, 0.28f, 0.48f, 0.38f, 0.2f, 0.5f, 0.74f, 0.6f, 0.34f, 0.68f, 0.48f, 0.92f, 0.48f, c = accent, close = false) }
+            Tool.MOTOR -> { box(0.14f, 0.3f, 0.52f, 0.42f); line(0.66f, 0.51f, 0.88f, 0.51f, accent); line(0.24f, 0.72f, 0.24f, 0.84f); line(0.56f, 0.72f, 0.56f, 0.84f); for (i in 0..2) line(0.27f + i * 0.13f, 0.4f, 0.27f + i * 0.13f, 0.62f, accent, thin) }
+            Tool.AIR -> { for (i in 0..2) { val x = 0.28f + i * 0.22f; arc(this, p(x, 0.62f), 0.1f * u, 90f, 180f, accent, w); arc(this, p(x, 0.42f), 0.1f * u, -90f, 180f, accent, w); }; line(0.12f, 0.88f, 0.88f, 0.88f) }
+            Tool.SCOPE -> { box(0.08f, 0.18f, 0.84f, 0.64f); arc(this, p(0.35f, 0.5f), 0.15f * u, 180f, 180f, accent, w); arc(this, p(0.65f, 0.5f), 0.15f * u, 0f, 180f, accent, w) }
+            Tool.MOTION -> { arc(this, p(0.5f, 0.86f), 0.4f * u, 190f, 160f, soft, w); dot(0.13f, 0.74f, ink, 0.05f); dot(0.3f, 0.51f, ink, 0.05f); dot(0.52f, 0.46f, ink, 0.06f); dot(0.8f, 0.6f, accent, 0.1f) }
             Tool.FORMS -> { box(0.18f, 0.1f, 0.64f, 0.8f); for (i in 0..3) { line(0.3f, 0.28f + i * 0.16f, 0.48f, 0.28f + i * 0.16f, ink, thin); line(0.56f, 0.28f + i * 0.16f, 0.7f, 0.28f + i * 0.16f, accent, thin) } }
             Tool.CAPTURES -> { box(0.1f, 0.25f, 0.8f, 0.55f); ring(0.5f, 0.52f, 0.15f, accent); box(0.32f, 0.16f, 0.2f, 0.1f, ink, fill = true) }
             Tool.MEASUREMENTS -> { for (i in 0..2) { dot(0.2f, 0.25f + i * 0.25f, accent, 0.05f); line(0.33f, 0.25f + i * 0.25f, 0.85f, 0.25f + i * 0.25f) } }

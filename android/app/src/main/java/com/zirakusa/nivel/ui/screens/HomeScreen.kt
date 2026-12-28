@@ -49,7 +49,7 @@ private class HomeCard(val id: String, val title: String, val example: String, v
 @Composable fun HomeScreen(state: LevelState, actions: AppActions) {
     val b = state.build
     val system = Build.System.of(state.lengthUnit)
-    val tools = Tool.entries.filter { it.group != Tool.Group.AR || actions.arOffered }.associateWith { t ->
+    val tools = Tool.entries.filter { when { it.group == Tool.Group.AR -> actions.arOffered; it == Tool.AIR -> actions.labOffered && actions.airOffered; it.group == Tool.Group.LAB -> actions.labOffered; else -> true } }.associateWith { t ->
         val title = stringResource(titleOf(t)); val example = stringResource(exampleOf(t))
         HomeCard(t.name, title, example, listOf(title, example, stringResource(groupName(t.group))), { if (t.group == Tool.Group.AR && !state.cameraAllowed) actions.askCamera(); state.open(t) }) { ToolGlyph(t, it) }
     }
@@ -109,7 +109,7 @@ private class HomeCard(val id: String, val title: String, val example: String, v
 private fun groupName(g: Tool.Group) = when (g) {
     Tool.Group.BUILD -> R.string.group_build
     Tool.Group.LEVEL -> R.string.group_level; Tool.Group.MEASURE -> R.string.group_measure; Tool.Group.AR -> R.string.group_ar
-    Tool.Group.WORKSHOP -> R.string.group_workshop; Tool.Group.KEEP -> R.string.group_keep
+    Tool.Group.WORKSHOP -> R.string.group_workshop; Tool.Group.LAB -> R.string.group_lab; Tool.Group.KEEP -> R.string.group_keep
 }
 
 /** The tool's name on its card (and in Metro AR's mode row for the nine AR tools). */
@@ -123,6 +123,8 @@ fun titleOf(t: Tool): Int = when (t) {
     Tool.EMT -> R.string.emt_title; Tool.ROOM -> R.string.room_title; Tool.MATERIALS -> R.string.materials_title; Tool.PROJECTS -> R.string.projects_title
     Tool.CALC -> R.string.calc_title; Tool.CONVERT -> R.string.convert_title; Tool.BOARDS -> R.string.boards_title
     Tool.SHEETS -> R.string.sheets_title; Tool.MITER -> R.string.miter_title; Tool.PHOTO -> R.string.photo_title
+    Tool.SONAR -> R.string.lab_sonar; Tool.QUAKE -> R.string.lab_quake; Tool.MOTOR -> R.string.lab_motor
+    Tool.AIR -> R.string.lab_air; Tool.SCOPE -> R.string.lab_scope; Tool.MOTION -> R.string.lab_motion
     Tool.FORMS -> R.string.forms_title; Tool.CAPTURES -> R.string.captures_title; Tool.MEASUREMENTS -> R.string.measurements
 }
 
@@ -136,4 +138,6 @@ private fun exampleOf(t: Tool): Int = when (t) {
     Tool.CALC -> R.string.ex_calc; Tool.CONVERT -> R.string.ex_convert; Tool.BOARDS -> R.string.ex_boards; Tool.SHEETS -> R.string.ex_sheets
     Tool.MITER -> R.string.ex_miter; Tool.PHOTO -> R.string.ex_photo; Tool.FORMS -> R.string.ex_forms; Tool.CAPTURES -> R.string.ex_captures
     Tool.MEASUREMENTS -> R.string.ex_measurements
+    Tool.SONAR -> R.string.ex_sonar; Tool.QUAKE -> R.string.ex_quake; Tool.MOTOR -> R.string.ex_motor
+    Tool.AIR -> R.string.ex_air; Tool.SCOPE -> R.string.ex_scope; Tool.MOTION -> R.string.ex_motion
 }

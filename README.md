@@ -8,7 +8,7 @@ calcular** con ella por MCP.
 La app se llamó «Nivel» hasta la 0.10.0. Mantiene el paquete `com.zirakusa.nivel`, la firma y los nombres `level_*`
 de MCP, para que se actualice sin desinstalar y Arka no se rompa (ver `CHANGELOG.md`).
 
-## Estado (1.2.0)
+## Estado (1.3.0)
 
 Al abrir, **Herramientas**: buscador, favoritos (la estrella de cada tarjeta) y una cuadrícula de tarjetas por grupos, cada
 una con su dibujo, su nombre y un ejemplo.
@@ -61,6 +61,20 @@ en **Capturas**. El área usa la fórmula del cordón (en 3D, también figuras c
 - **Anotar foto o PDF:** escala (dos puntos de largo conocido) o perspectiva (las 4 esquinas de un rectángulo real);
   líneas, ángulos, áreas, **flechas y texto** con color y grosor; **girar** la página; se guarda como PNG o PDF. La foto se lee en memoria y no sale del teléfono.
 
+### Laboratorio (nuevo en 1.3.0, sin probar aún en un teléfono real)
+
+Reúne cuatro apps que estaban sueltas (Sonar, Seismic, Wind y Phys) con su mismo motor. Solo aparece en teléfonos ARM.
+
+- **Sonar:** con el altavoz y el micrófono. Radar de ecos, distancia a una pared, vigilar si algo se mueve y distinguir por
+  el golpe si es macizo o hueco. «Probar este teléfono» busca el sonido que mejor le va y lo recuerda.
+- **Sismógrafo:** vigila con la pantalla apagada (con su notificación) y guarda cada sacudida; se ve la onda y se comparte en
+  CSV o miniSEED. No es una alarma.
+- **Revisar un motor:** 60 segundos apoyado en él; da los mm/s, la zona A–D de ISO 10816-1 y si parece desbalance,
+  desalineación u holgura. Compara antes y después. Es una guía.
+- **Ver el aire** (Android 9 o más): el calor y las vibraciones pequeñas delante de un fondo con textura.
+- **Osciloscopio:** la onda del micrófono, su espectro y un generador de tonos.
+- **Movimiento en video:** sigue un objeto y da su aceleración, velocidad o el periodo de un péndulo; trae un ejemplo.
+
 ### Guardado
 
 - **Proyectos** (juntan lo ya guardado bajo un nombre) y **Lista de materiales** (a mano o desde una calculadora, con
@@ -107,14 +121,18 @@ Todas solo leen o calculan; ninguna escribe en el teléfono. Mismo canal IPC con
 | `level_room` | Habitación a mano: área, perímetro, pared que cierra, esquinas y volumen. |
 | `level_materials` | La lista de materiales. |
 | `level_projects` | Los proyectos y lo que junta cada uno. |
+| `level_lab_status` | Laboratorio: si el sismógrafo vigila, cuántas sacudidas hay y las últimas medidas de sonar, motor y video. |
+| `level_lab_events` | Las sacudidas guardadas, o una por su nombre. |
+| `level_machine_check` | Zona A–D de un motor por sus mm/s y tamaño, y en qué frecuencias mirar según sus RPM. |
+| `level_physics` | Péndulo, caída libre, velocidad del sonido y distancia por eco. |
 
 ### Privacidad
 
-Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara y, al encender la conexión con Arka, notificaciones). Ajustes, mediciones, capturas,
-formularios, tubos, materiales y proyectos se quedan en el teléfono, fuera de las copias en la nube. Solo se guarda una foto cuando tocas «Captura» en
+Sin anuncios, estadísticas, cuentas, servidor ni permiso de internet (solo cámara; micrófono, que se pide al abrir Sonar u Osciloscopio y no graba nada; y notificaciones, para Arka y el Sismógrafo). Ajustes, mediciones, capturas,
+formularios, tubos, materiales y proyectos se quedan en el teléfono, fuera de las copias en la nube. Las sacudidas del Sismógrafo también, hasta que las borres. Solo se guarda una foto cuando tocas «Captura» en
 Metro AR. ARCore es de Google y se rige por su política de privacidad.
 
-APK: [`android/Herramientas-1.2.0.apk`](android/Herramientas-1.2.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
+APK: [`android/Herramientas-1.3.0.apk`](android/Herramientas-1.3.0.apk) (`com.zirakusa.nivel`, firmado como Stone y
 Gateway Hub).
 
 ## Compilar y probar

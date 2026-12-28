@@ -65,7 +65,8 @@ import com.zirakusa.nivel.ui.theme.LevelColors
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(when (m.mode) { Mode.LEVEL -> R.string.mode_level; Mode.PLUMB -> R.string.mode_plumb; Mode.INCLINE -> R.string.mode_incline
-                Mode.DISTANCE -> R.string.mode_distance; Mode.AREA -> R.string.mode_area }),
+                Mode.DISTANCE -> R.string.mode_distance; Mode.AREA -> R.string.mode_area
+                Mode.SONAR -> R.string.lab_sonar; Mode.MOTOR -> R.string.lab_motor; Mode.MOTION -> R.string.lab_motion }),
                 fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(when (m.mode) {
                 Mode.LEVEL -> "X: ${Format.degrees(m.x)}   Y: ${Format.degrees(m.y)}"
@@ -73,6 +74,9 @@ import com.zirakusa.nivel.ui.theme.LevelColors
                 Mode.INCLINE -> "${Format.angle(m.x)}   < ${Format.angle(m.y)} >"
                 Mode.DISTANCE -> "↔ ${len(m.x)}" + if (m.y > 0) "   ↕ ${len(m.y)}" else ""
                 Mode.AREA -> "${sq(m.x)}   ⟲ ${len(m.y)}"
+                Mode.SONAR -> "↔ ${len(m.x)}   ± ${len(m.y)}"
+                Mode.MOTOR -> stringResource(R.string.lab_motor_mms, m.x) + if (m.y > 0) "   ${m.y.toInt()} RPM" else ""
+                Mode.MOTION -> stringResource(R.string.lab_motion_value, m.x) + "   " + stringResource(R.string.lab_motion_error, m.y)
             }, fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = LevelColors.AccentText)
             Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(m.at)), color = LevelColors.Muted, fontSize = 13.sp)
         }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.zirakusa.nivel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.2.0"
+        versionCode = 19
+        versionName = "1.3.0"
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
@@ -50,6 +50,9 @@ dependencies {
     // Metro AR (beta): Google's ARCore, optional (meta-data in the manifest). It adds no internet permission.
     implementation("com.google.ar:core:1.58.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+    // «Laboratorio»: the engine of the sonar, the seismograph, the air viewer and the physics tools, already built (Rust + its Kotlin
+    // bridge). Only arm64-v8a and armeabi-v7a. See ARQUITECTURA.md › Laboratorio.
+    implementation(files("libs/laboratorio.aar"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18")
     testImplementation("androidx.compose.ui:ui-test-junit4")

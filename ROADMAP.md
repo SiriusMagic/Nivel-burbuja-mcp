@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-Hecho hasta 1.2.0: ver [`README.md`](README.md) y [`CHANGELOG.md`](CHANGELOG.md). Todo lo de abajo está pendiente.
+Hecho hasta 1.3.0: ver [`README.md`](README.md) y [`CHANGELOG.md`](CHANGELOG.md). Todo lo de abajo está pendiente.
 Cada función nueva llega con su herramienta MCP y su intención en Arka (o el motivo de no tenerla).
 
 ## Siguiente: probar en teléfono y Metro AR fuera de beta
@@ -14,12 +14,17 @@ Cada función nueva llega con su herramienta MCP y su intención en Arka (o el m
 - Anotar en `laucher-mcp/MCP-MAPA.md` las 9 herramientas nuevas de 1.0.0 y las 6 de 1.1.0, con sus frases en Arka (ese mapa vive en otro repositorio, que no
   estaba disponible al hacer esta versión).
 
-## 1.3.0: precisión
+## Laboratorio, después de probarlo
+- Probar en teléfonos reales las seis herramientas: el sonar contra una pared medida con cinta, el sismógrafo una noche entera
+  (batería), un motor conocido y un video de caída libre.
+- Retirar de la Tienda las cuatro apps sueltas solo cuando los probadores confirmen que aquí hacen lo mismo.
+
+## 1.4.0: precisión
 - Calibración en dos pasos (girando el teléfono 180°) para anular el error del sensor y de la carcasa.
 - Bloquear la lectura («Retener») y medir con el teléfono de canto en el ojo de buey.
 - Vista previa de la cámara en horizontal sin recorte y con el giro del sensor de la cámara.
 
-## 1.4.0: mediciones
+## 1.5.0: mediciones
 - Nombre o nota en cada medición, compartir y exportar a CSV.
 - Herramienta MCP para que la IA pida guardar una medición (con permiso de escritura; hoy todas solo leen o calculan).
 

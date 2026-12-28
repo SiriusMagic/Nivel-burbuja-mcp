@@ -14,6 +14,9 @@
   guarda una foto cuando la persona toca «Captura»; las fotos y PDF que se anotan se leen en memoria. Nada sale salvo a
   Arka por IPC firmado (`familia` › hub, `FAMILIA.md` §3) con el interruptor que la persona enciende, o con «Guardar
   como» / «Compartir» que la persona toca; sin permiso de internet, sin anuncios, estadísticas ni cuentas.
+- Laboratorio: el motor llega compilado en `android/app/libs/laboratorio.aar`; su código vive en los repositorios privados de
+  Sonar, Seismic, Wind y Phys y **no se copia aquí** (este repositorio es público). El micrófono se pide solo al abrir Sonar u
+  Osciloscopio y no se graba. Ninguna herramienta MCP enciende micrófono, cámara ni sismógrafo.
 - Las herramientas MCP solo leen o calculan. Cada herramienta nueva lleva su prueba en `McpTest`: lista de
   herramientas, llamada correcta, argumentos malos y «no encontrado».
 - Prohibido: `eval`, motores de scripts, SQL concatenado. La calculadora y las fórmulas usan el analizador propio

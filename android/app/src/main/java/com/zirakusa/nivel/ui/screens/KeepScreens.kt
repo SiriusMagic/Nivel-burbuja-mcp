@@ -76,13 +76,14 @@ import com.zirakusa.nivel.ui.theme.LevelColors
 private class Thing(val ref: ProjectStore.Ref, val name: String, val open: () -> Unit)
 
 @Composable private fun things(state: LevelState): List<Thing> {
-    val modes = listOf(R.string.mode_level, R.string.mode_plumb, R.string.mode_incline, R.string.mode_distance, R.string.mode_area).map { stringResource(it) }
+    val modes = listOf(R.string.mode_level, R.string.mode_plumb, R.string.mode_incline, R.string.mode_distance, R.string.mode_area, R.string.lab_sonar, R.string.lab_motor, R.string.lab_motion).map { stringResource(it) }
     val b = state.build
     fun ref(k: ProjectStore.Kind, id: Long) = ProjectStore.Ref(k, id)
     return state.emt.saved.map { e -> Thing(ref(ProjectStore.Kind.EMT, e.id), "${e.name} · ${e.job.size.label}″") { state.emt.load(e); state.page = Page.EMT } } +
         state.planList.map { p -> Thing(ref(ProjectStore.Kind.PLAN, p.id), p.name) { state.workshop.load(p); state.page = when (p.kind) { com.zirakusa.nivel.data.SavedPlans.Kind.BOARDS -> Page.BOARDS; com.zirakusa.nivel.data.SavedPlans.Kind.SHEETS -> Page.SHEETS; else -> Page.MITER } } } +
         state.formList.map { f -> Thing(ref(ProjectStore.Kind.FORM, f.id), f.name) { state.formOpen = f.id; state.page = Page.FORMS } } +
-        state.measurements.map { m -> Thing(ref(ProjectStore.Kind.MEASUREMENT, m.id), modes[when (m.mode) { com.zirakusa.nivel.data.Mode.LEVEL -> 0; com.zirakusa.nivel.data.Mode.PLUMB -> 1; com.zirakusa.nivel.data.Mode.INCLINE -> 2; com.zirakusa.nivel.data.Mode.DISTANCE -> 3; com.zirakusa.nivel.data.Mode.AREA -> 4 }] + " · " +
+        state.measurements.map { m -> Thing(ref(ProjectStore.Kind.MEASUREMENT, m.id), modes[when (m.mode) { com.zirakusa.nivel.data.Mode.LEVEL -> 0; com.zirakusa.nivel.data.Mode.PLUMB -> 1; com.zirakusa.nivel.data.Mode.INCLINE -> 2; com.zirakusa.nivel.data.Mode.DISTANCE -> 3; com.zirakusa.nivel.data.Mode.AREA -> 4
+            com.zirakusa.nivel.data.Mode.SONAR -> 5; com.zirakusa.nivel.data.Mode.MOTOR -> 6; com.zirakusa.nivel.data.Mode.MOTION -> 7 }] + " · " +
             java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(m.at))) { state.page = Page.MEASUREMENTS } } +
         state.captureList.filter { !it.isFolder && it.deleted == null }.map { c -> Thing(ref(ProjectStore.Kind.CAPTURE, c.id), c.title) { state.captureFolder = c.folder; state.captureOpen = c.id; state.page = Page.CAPTURES } } +
         b.materials.map { m -> Thing(ref(ProjectStore.Kind.MATERIAL, m.id), "${m.name} ${m.quantity}".trim()) { state.page = Page.MATERIALS } }

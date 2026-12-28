@@ -55,6 +55,10 @@ class McpTest {
         override fun materials() = shopping
         var groups = emptyList<com.zirakusa.nivel.data.ProjectStore.Project>()
         override fun projects() = groups
+        var events = com.zirakusa.nivel.data.ShakeEvents(java.io.File(""))
+        override fun shakes() = events
+        var watching: Int? = null
+        override fun shakeWatch() = watching
     }
     private val reader = Token("niv_" + "r".repeat(40), Access.READ)
     private val handler = McpHandler({ listOf(reader) }, data, "0.1.0")
@@ -94,11 +98,45 @@ class McpTest {
         assertEquals(listOf("level_reading", "level_calibration", "level_measurements", "level_distance", "level_area", "level_plan", "level_ar_tape",
             "level_ar_shapes", "level_captures", "level_forms", "level_calc", "level_convert", "level_cut_boards", "level_cut_sheets", "level_miter",
             "level_photo_measure", "level_annotation", "level_saved_plans",
-            "level_emt_bend", "level_emt_routes", "level_build_calc", "level_room", "level_materials", "level_projects"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+            "level_emt_bend", "level_emt_routes", "level_build_calc", "level_room", "level_materials", "level_projects",
+            "level_lab_status", "level_lab_events", "level_machine_check", "level_physics"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue((0 until tools.length()).all { tools.getJSONObject(it).getJSONObject("annotations").getBoolean("readOnlyHint") })
         val init = rpc(reader, "initialize")
         assertEquals("nivel", init.getJSONObject("serverInfo").getString("name"))
         assertEquals("redirect", init.getJSONObject("_meta").getJSONObject(McpHandler.TOKEN_META).getString("kind"))
+    }
+
+    @Test fun labStatusAndEvents() {
+        ok("level_lab_status").let { assertFalse(it.getBoolean("seismograph_watching")); assertEquals(0, it.getInt("events_kept")); assertTrue(it.isNull("last_sonar")) }
+        val dir = java.nio.file.Files.createTempDirectory("lab").toFile(); val good = LabFiles.bytes("sacudida.sts")
+        try {
+            for (n in listOf("a", "b", "c")) java.io.File(dir, "$n.sts").writeBytes(good)
+            data.events = com.zirakusa.nivel.data.ShakeEvents(dir); data.watching = 2
+            data.saved = listOf(Measurement(3, Mode.MOTOR, 3.49, 1740.0, 1_763_600_000_000), Measurement(4, Mode.SONAR, 2.41, 0.01, 1_763_600_000_000), Measurement(5, Mode.MOTION, 9.8, 0.02, 1_763_600_000_000))
+            ok("level_lab_status").let { assertTrue(it.getBoolean("seismograph_watching")); assertEquals(2, it.getInt("kept_since_start")); assertEquals(3, it.getInt("events_kept"))
+                assertEquals(2.41, it.getJSONObject("last_sonar").getDouble("distance_m"), 0.0); assertEquals(1740.0, it.getJSONObject("last_motor").getDouble("rpm"), 0.0) }
+            val l = ok("level_lab_events", JSONObject().put("limit", 2)); assertEquals(3, l.getInt("total")); assertEquals(2, l.getJSONArray("events").length()); assertEquals("c", l.getJSONArray("events").getJSONObject(0).getString("event"))
+            ok("level_lab_events", JSONObject().put("event", "a")).let { assertEquals(37.88, it.getDouble("peak_mg"), 0.005); assertEquals("2025-11-20T00:53:20.055Z", it.getString("at")) }
+            for (n in listOf("z", "../a", "")) assertEquals("NOT_FOUND", code("level_lab_events", JSONObject().put("event", n)))
+            assertEquals("BAD_ARGUMENT", code("level_lab_events", JSONObject().put("event", 3))); assertEquals("BAD_ARGUMENT", code("level_lab_events", JSONObject().put("limit", 0)))
+            val m = ok("level_measurements").getJSONArray("measurements"); assertEquals(3.49, m.getJSONObject(0).getDouble("velocity_mm_s"), 0.0); assertEquals(9.8, m.getJSONObject(2).getDouble("acceleration_m_s2"), 0.0)
+            // Without a number, the last motor saved.
+            ok("level_machine_check").let { assertTrue(it.getBoolean("from_phone")); assertEquals("C", it.getString("zone")); assertEquals(29.0, it.getJSONObject("look_at_hz").getDouble("unbalance_1x"), 0.0) }
+            assertFalse(ok("level_machine_check", JSONObject().put("velocity_mm_s", 0.5)).has("rpm"))   // another motor: not the saved one's speed
+        } finally { dir.deleteRecursively() }
+    }
+
+    @Test fun labCalculations() {
+        assertEquals("NOTHING_SAVED", code("level_machine_check"))
+        ok("level_machine_check", JSONObject().put("velocity_mm_s", 4).put("size", "large").put("rpm", 1800)).let { assertEquals("B", it.getString("zone")); assertEquals(60.0, it.getJSONObject("look_at_hz").getDouble("misalignment_2x"), 0.0) }
+        for ((k, v) in listOf("velocity_mm_s" to -1, "velocity_mm_s" to "mucho", "velocity_mm_s" to 1e9, "size" to "enorme", "rpm" to 0)) assertEquals("$k $v", "BAD_ARGUMENT", code("level_machine_check", JSONObject().put("velocity_mm_s", 1).put(k, v)))
+        fun p(which: String, vararg a: Pair<String, Any>) = JSONObject().put("calculation", which).apply { a.forEach { (k, v) -> put(k, v) } }
+        assertEquals(9.87, ok("level_physics", p("pendulum", "length_m" to 1, "period_s" to 2)).getDouble("gravity_m_s2"), 1e-3)
+        assertEquals(2.006, ok("level_physics", p("pendulum", "length_m" to 1)).getDouble("period_s"), 1e-9)
+        assertEquals(50.4, ok("level_physics", p("fall", "height_m" to 10)).getDouble("speed_km_h"), 1e-9)
+        assertEquals(1029.6, ok("level_physics", p("sound", "seconds" to 3)).getDouble("distance_m"), 0.1)
+        assertEquals(1.656, ok("level_physics", p("echo", "seconds" to 0.01, "celsius" to 0)).getDouble("distance_m"), 1e-3)
+        for (bad in listOf(JSONObject(), p("magia"), p("pendulum"), p("fall", "height_m" to -1), p("echo"), p("sound", "celsius" to 200), p("fall", "height_m" to "alto"), p("fall", "x" to 1))) assertEquals(bad.toString(), "BAD_ARGUMENT", code("level_physics", bad))
     }
 
     @Test fun readsTheLevel() {

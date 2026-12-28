@@ -17,8 +17,10 @@ enum class Tool(val group: Group, val tab: Tab? = null, val page: Page? = null, 
     EMT(Group.BUILD, page = Page.EMT),
     CALC(Group.WORKSHOP, page = Page.CALC), CONVERT(Group.WORKSHOP, page = Page.CONVERT), BOARDS(Group.WORKSHOP, page = Page.BOARDS),
     SHEETS(Group.WORKSHOP, page = Page.SHEETS), MITER(Group.WORKSHOP, page = Page.MITER), PHOTO(Group.WORKSHOP, page = Page.PHOTO),
+    SONAR(Group.LAB, page = Page.SONAR), QUAKE(Group.LAB, page = Page.QUAKE), MOTOR(Group.LAB, page = Page.MOTOR),
+    AIR(Group.LAB, page = Page.AIR), SCOPE(Group.LAB, page = Page.SCOPE), MOTION(Group.LAB, page = Page.MOTION),
     PROJECTS(Group.KEEP, page = Page.PROJECTS), MATERIALS(Group.KEEP, page = Page.MATERIALS),
     FORMS(Group.KEEP, page = Page.FORMS), CAPTURES(Group.KEEP, page = Page.CAPTURES), MEASUREMENTS(Group.KEEP, page = Page.MEASUREMENTS);
 
-    enum class Group { BUILD, LEVEL, MEASURE, AR, WORKSHOP, KEEP }
+    enum class Group { BUILD, LEVEL, MEASURE, AR, WORKSHOP, LAB, KEEP }
 }

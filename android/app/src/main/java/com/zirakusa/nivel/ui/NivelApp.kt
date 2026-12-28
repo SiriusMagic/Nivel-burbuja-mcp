@@ -39,6 +39,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.nivel.R
 import com.zirakusa.nivel.ui.screens.AreaScreen
+import com.zirakusa.nivel.ui.screens.AirScreen
+import com.zirakusa.nivel.ui.screens.MotionScreen
+import com.zirakusa.nivel.ui.screens.MotorScreen
+import com.zirakusa.nivel.ui.screens.QuakeScreen
+import com.zirakusa.nivel.ui.screens.ScopeScreen
+import com.zirakusa.nivel.ui.screens.SonarScreen
 import com.zirakusa.nivel.ui.screens.PlanScreen
 import com.zirakusa.nivel.ui.screens.ArScreen
 import com.zirakusa.nivel.ui.screens.BoardsScreen
@@ -75,6 +81,9 @@ class AppActions(
     val copy: (String) -> Unit = {},
     /** Whether «Metro AR» is offered (ARCore can run here: not on phones Google lists as unsupported). */
     val arOffered: Boolean = false,
+    /** «Laboratorio»: its engine runs on this phone's processor; and «Ver el aire» also needs Android 9. */
+    val labOffered: Boolean = true,
+    val airOffered: Boolean = true,
     /** Android's «Guardar como» for a file named [name] ({date} becomes the date) of a MIME type, then [write] fills it. */
     val saveFile: (name: String, mime: String, write: (java.io.OutputStream) -> Unit) -> Unit = { _, _, _ -> },
     /** Android's «Compartir» for a file made now (the bending sheet, a list); the person picks the app. */
@@ -117,6 +126,12 @@ class AppActions(
         Page.ROOM -> return RoomScreen(state) { state.page = Page.MAIN }
         Page.MATERIALS -> return MaterialsScreen(state, actions) { state.page = Page.MAIN }
         Page.PROJECTS -> return ProjectsScreen(state) { state.back() }
+        Page.SONAR -> return SonarScreen(state, actions.toast) { state.page = Page.MAIN }
+        Page.QUAKE -> return QuakeScreen(actions) { state.page = Page.MAIN }
+        Page.MOTOR -> return MotorScreen(state, actions.toast) { state.page = Page.MAIN }
+        Page.AIR -> return AirScreen(state, actions) { state.page = Page.MAIN }
+        Page.SCOPE -> return ScopeScreen { state.page = Page.MAIN }
+        Page.MOTION -> return MotionScreen(state, actions) { state.page = Page.MAIN }
         Page.MAIN -> Unit
     }
     if (state.tab == Tab.CAMERA) return CameraScreen(state, actions, preview)

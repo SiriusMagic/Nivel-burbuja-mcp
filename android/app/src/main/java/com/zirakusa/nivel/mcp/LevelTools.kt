@@ -45,6 +45,9 @@ interface LevelData {
     /** Lista de materiales and Proyectos. */
     fun materials(): List<com.zirakusa.nivel.data.MaterialStore.Item> = emptyList()
     fun projects(): List<com.zirakusa.nivel.data.ProjectStore.Project> = emptyList()
+    /** Laboratorio › Sismógrafo: the shakes kept, and how many since it started (null = it is not watching). */
+    fun shakes(): com.zirakusa.nivel.data.ShakeEvents = com.zirakusa.nivel.data.ShakeEvents(java.io.File(""))
+    fun shakeWatch(): Int? = null
 }
 
 /** An expected failure the AI can read (structuredContent.error.code), never a crash. */
@@ -71,7 +74,8 @@ object LevelTools {
                 .put("description", "Slope unit; default the one chosen in Herramientas › Ajustes."))),
         Tool("level_calibration", "The zero the user set with «Calibrar»: offsets in degrees (0 and calibrated=false when never set).", false, schema()),
         Tool("level_measurements", "Measurements the user saved (newest first): mode level/plumb/incline with x and y in degrees, " +
-            "distance (Cámara › Metro) with distance_m and height_m (0 = not measured), or area (Área por puntos) with area_m2 and perimeter_m; date.", false,
+            "distance (Cámara › Metro) with distance_m and height_m (0 = not measured), area (Área por puntos) with area_m2 and perimeter_m, or from Laboratorio: sonar with distance_m and spread_m, " +
+            "motor with velocity_mm_s and rpm (0 = unknown), motion (video) with acceleration_m_s2 and error_m_s2; date.", false,
             schema("limit" to JSONObject().put("type", "integer").put("description", "How many, 1–100 (default 20)."))),
         Tool("level_distance", "Laser-free tape measure (Herramientas › Cámara › Metro): the distance along the floor to the point under " +
             "the camera's cross, from the camera's tilt and the height the phone is held at, with its ± (sensor error " +
@@ -110,7 +114,7 @@ object LevelTools {
         Tool("level_ar_tape", "Metro AR (beta, Google's ARCore): the distance from the phone to whatever the cross touches (a wall, the " +
             "ceiling, a roof, the floor) and, when the person marked a point, the tape from it: straight, level and upright metres and the " +
             "slope in degrees (a roof's pitch). Needs Herramientas › Metro AR open on the phone; read only.", false, schema()),
-    ) + WorkshopTools.tools + BuildTools.tools
+    ) + WorkshopTools.tools + BuildTools.tools + LabTools.tools
 
     private fun side(description: String) = JSONObject().put("type", "number").put("description", description)
 
@@ -128,6 +132,7 @@ object LevelTools {
             "level_ar_tape" -> arTape(data)
             in WorkshopTools.tools.map { it.name } -> WorkshopTools.call(name, args, data)
             in BuildTools.tools.map { it.name } -> BuildTools.call(name, args, data)
+            in LabTools.tools.map { it.name } -> LabTools.call(name, args, data)
             "level_calibration" -> data.calibration().let { c ->
                 JSONObject().put("calibrated", c != Tilt.ZERO).put("offset_x_degrees", Format.round1(c.x)).put("offset_y_degrees", Format.round1(c.y))
             }
@@ -270,6 +275,9 @@ object LevelTools {
                 when (it.mode) {
                     Mode.DISTANCE -> put("distance_m", it.x).put("height_m", it.y)
                     Mode.AREA -> put("area_m2", it.x).put("perimeter_m", it.y)
+                    Mode.SONAR -> put("distance_m", it.x).put("spread_m", it.y)
+                    Mode.MOTOR -> put("velocity_mm_s", it.x).put("rpm", it.y)
+                    Mode.MOTION -> put("acceleration_m_s2", it.x).put("error_m_s2", it.y)
                     else -> put("x_degrees", it.x).put("y_degrees", it.y)
                 }
             }.put("at", Instant.ofEpochMilli(it.at).toString())

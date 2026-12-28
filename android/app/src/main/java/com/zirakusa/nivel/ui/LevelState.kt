@@ -25,7 +25,7 @@ import com.zirakusa.nivel.ui.theme.ThemeMode
 enum class Tab { HOME, LEVEL, PLUMB, INCLINE, RULER, CAMERA, SETTINGS }
 
 /** Pages over the tabs. */
-enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS, EMT, BUILD, ROOM, MATERIALS, PROJECTS }
+enum class Page { MAIN, MEASUREMENTS, AREA, PLAN, AR, CAPTURES, CALC, CONVERT, BOARDS, SHEETS, MITER, PHOTO, FORMS, EMT, BUILD, ROOM, MATERIALS, PROJECTS, SONAR, QUAKE, MOTOR, AIR, SCOPE, MOTION }
 
 /**
  * The only owner of what the screens show: the smoothed gravity (in screen axes) and everything measured from it, the
@@ -234,6 +234,8 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
         val shape = area.result.shape ?: return null
         return store.add(Mode.AREA, Tilt(shape.area, shape.perimeter), now()).also { measurements = store.list() }
     }
+    /** «Laboratorio» › «Guardar medición»: null when there is no room. */
+    fun keep(mode: Mode, x: Double, y: Double): Measurement? = store.add(mode, Tilt(x, y), now()).also { measurements = store.list() }
     /** Where the back camera points around you (degrees, [com.zirakusa.nivel.HeadingSensor]); null without the sensor. */
     var heading by mutableStateOf<Double?>(null)
 
@@ -245,6 +247,6 @@ class LevelState(values: KeyValues, private val now: () -> Long = System::curren
      */
     fun metroPoint(): Int? { val d = distance ?: return null; val h = heading ?: return null; return area.addPolar(d, h) }
 
-    /** The last distance taken with the metro (saved in Mediciones), to fill a side; null when there is none. */
-    val lastMetro: Double? get() = measurements.firstOrNull { it.mode == Mode.DISTANCE }?.x
+    /** The last distance taken with the metro or the sonar (saved in Mediciones), to fill a side; null when there is none. */
+    val lastMetro: Double? get() = measurements.firstOrNull { it.mode == Mode.DISTANCE || it.mode == Mode.SONAR }?.x
 }
